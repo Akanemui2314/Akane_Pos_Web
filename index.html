@@ -158,6 +158,7 @@
         <div><h2 class="text-lg md:text-xl font-bold text-pastel-dark">รายการสินค้าและสต็อก</h2></div>
         <button onclick="openProductModal()" class="bg-pastel-green hover:bg-[#6c8f72] text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-md flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> เพิ่มสินค้าใหม่</button>
       </div>
+      <button type="button" onclick="openBundleEditor()" class="mb-4 rounded-xl bg-pastel-green text-white px-4 py-2 text-sm">+ เซ็ตโปรโมชั่น</button>
       <div id="inventory-summary" role="status" class="mb-2 text-xs text-slate-500"></div>
       <div class="flex flex-wrap items-end gap-4 mb-5 p-4 rounded-2xl border border-slate-200 bg-slate-50">
         <label class="flex flex-col gap-1 text-sm font-semibold">กรองตามผู้ขาย <select id="inventory-person" class="border border-slate-200 bg-white rounded-xl p-2 min-w-[180px]" onchange="inventoryPerson=this.value;renderInventoryTable()"></select></label>
@@ -225,6 +226,17 @@
     </form>
   </dialog>
 
+  <dialog id="bundle-dialog" class="m-auto w-[calc(100%_-_2rem)] max-w-xl max-h-[85dvh] overflow-auto rounded-2xl p-5 bg-white text-pastel-dark backdrop:bg-black/40">
+    <form id="bundle-form" class="space-y-4">
+      <h2 class="text-lg font-bold">เซ็ตโปรโมชั่น</h2>
+      <label class="block">ชื่อเซ็ต<input id="bundle-name" required maxlength="150" class="block w-full border rounded-xl p-2"></label>
+      <label class="block">ราคาเซ็ต (บาท)<input id="bundle-price" type="number" min="0" step="0.01" required class="block w-full border rounded-xl p-2"></label>
+      <p class="text-sm">ใส่จำนวนสินค้าต่อเซ็ต · 0 คือไม่รวมในเซ็ต · เลือกได้เฉพาะสินค้าเดี่ยว</p>
+      <div id="bundle-components" class="space-y-2"></div>
+      <p id="bundle-error" role="alert" class="text-sm text-rose-600"></p>
+      <div class="flex justify-end gap-2"><button id="bundle-cancel" type="button" class="p-3" onclick="document.getElementById('bundle-dialog').close()">ยกเลิก</button><button id="bundle-save" class="rounded-xl bg-pastel-green text-white p-3">บันทึกเซ็ต</button></div>
+    </form>
+  </dialog>
   <!-- MODAL PAYMENT -->
   <div id="modal-payment" onclick="if (event.target === this) closePaymentModal()" class="fixed inset-0 hidden flex justify-center items-center z-50 p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl relative border">
@@ -617,6 +629,7 @@
         window.fbOnSnapshot(window.fbCollection(window.db, "products"), snap => {
           products = []; snap.forEach(d => products.push({ ...d.data(), docId: d.id }));
           products.sort(compareProducts);
+          products.forEach(p => { if (p.kind === 'bundle') p.stock = bundleStock(p); });
           renderPOSProducts(); renderInventoryTable();
         }, showDataError);
         window.fbOnSnapshot(window.fbCollection(window.db, "salesHistory"), snap => {
@@ -854,23 +867,105 @@
       }).join('');
     }
 
+    function stockRequirements(items) {
+      const totals = new Map();
+      for (const item of items) {
+        if (!Number.isSafeInteger(item.qty) || item.qty < 1) throw new Error('จำนวนสินค้าไม่ถูกต้อง');
+        const parts = item.kind === 'bundle' ? item.components : [{ docId: item.docId, qty: 1 }];
+        if (!Array.isArray(parts) || !parts.length) throw new Error('เซ็ตไม่มีสินค้า');
+        for (const part of parts) {
+          if (typeof part.docId !== 'string' || !part.docId || part.docId.includes('/') || !Number.isSafeInteger(part.qty) || part.qty < 1) throw new Error('สินค้าในเซ็ตไม่ถูกต้อง');
+          const qty = (totals.get(part.docId) || 0) + part.qty * item.qty;
+          if (!Number.isSafeInteger(qty)) throw new Error('จำนวนสูงเกินไป');
+          totals.set(part.docId, qty);
+        }
+      }
+      return [...totals].map(([docId, qty]) => ({ docId, qty }));
+    }
+    function bundleStock(product) {
+      if (product.kind !== 'bundle') return product.stock;
+      try {
+        const parts = stockRequirements([{ ...product, qty: 1 }]);
+        return Math.min(...parts.map(part => {
+          const source = products.find(p => p.docId === part.docId && p.kind !== 'bundle');
+          return source ? Math.floor((Number(source.stock) || 0) / part.qty) : 0;
+        }));
+      } catch (_) { return 0; }
+    }
+    function cartFits(items) {
+      return stockRequirements(items).every(part => {
+        const product = products.find(p => p.docId === part.docId && p.kind !== 'bundle');
+        return product && Number(product.stock) >= part.qty;
+      });
+    }
     function addToCart(id) {
-      let p = products.find(x => x.docId === id);
-      if (!p || p.stock <= 0) return alert('สินค้าหมด');
-      let item = cart.find(x => x.docId === id);
-      if (item) { if(item.qty + 1 > p.stock) return alert('เกินสต็อก'); item.qty++; }
-      else cart.push({ ...p, qty: 1 });
-      renderCart();
+      if (savingPayment) return;
+      const product = products.find(p => p.docId === id);
+      if (!product) return;
+      const next = cart.map(p => ({ ...p }));
+      const existing = next.find(p => p.docId === id);
+      if (existing) existing.qty++; else next.push({ ...product, qty: 1 });
+      try {
+        if (!cartFits(next)) return alert('สินค้าในตะกร้าหรือในเซ็ตเกินสต็อก');
+        cart = next; renderCart();
+      } catch (error) { alert(error.message); }
+    }
+    function updateCartQty(id, delta) {
+      if (savingPayment) return;
+      const next = cart.map(p => ({ ...p }));
+      const item = next.find(p => p.docId === id);
+      if (!item) return;
+      item.qty += delta;
+      const remaining = next.filter(p => p.qty > 0);
+      try {
+        if (delta > 0 && !cartFits(remaining)) return alert('สินค้าในตะกร้าหรือในเซ็ตเกินสต็อก');
+        cart = remaining; renderCart();
+      } catch (error) { alert(error.message); }
     }
 
-    function updateCartQty(id, d) {
-      let item = cart.find(x => x.docId === id), p = products.find(x => x.docId === id);
-      if(item && !p) { cart = cart.filter(x => x.docId !== id); renderCart(); return; }
-      if(item) { item.qty += d; if(item.qty > p.stock) item.qty = p.stock; if(item.qty <= 0) cart = cart.filter(x => x.docId !== id); }
-      renderCart();
+    let bundleEditingId = '', bundleSaving = false;
+    function openBundleEditor(id = '') {
+      if (bundleSaving) return;
+      const product = products.find(p => p.docId === id);
+      bundleEditingId = id;
+      document.getElementById('bundle-name').value = product?.name || '';
+      document.getElementById('bundle-price').value = product?.price ?? '';
+      document.getElementById('bundle-error').textContent = '';
+      const list = document.getElementById('bundle-components'); list.replaceChildren();
+      const choices = products.filter(p => p.kind !== 'bundle');
+      // Preserve missing components so an existing recipe is never silently changed.
+      for (const part of product?.components || []) if (!choices.some(p => p.docId === part.docId)) choices.push({docId:part.docId,name:'สินค้าที่ถูกลบ (' + part.docId + ')'});
+      for (const choice of choices) {
+        const label = document.createElement('label'); label.className = 'flex justify-between items-center gap-3 text-sm';
+        const name = document.createElement('span'); name.textContent = choice.name;
+        const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.step = '1'; input.max = '9999';
+        input.dataset.component = choice.docId; input.value = product?.components?.find(p => p.docId === choice.docId)?.qty || 0;
+        input.className = 'w-24 border rounded-lg p-2'; input.setAttribute('aria-label', 'จำนวน ' + choice.name);
+        label.append(name, input); list.append(label);
+      }
+      document.getElementById('bundle-dialog').showModal();
     }
+    document.getElementById('bundle-dialog').addEventListener('cancel', event => { if (bundleSaving) event.preventDefault(); });
+    document.getElementById('bundle-form').addEventListener('submit', async event => {
+      event.preventDefault(); if (bundleSaving) return;
+      const name = document.getElementById('bundle-name').value.trim();
+      const price = Number(document.getElementById('bundle-price').value);
+      const components = [...document.querySelectorAll('[data-component]')].map(input => ({ docId: input.dataset.component, qty: Number(input.value) }));
+      try {
+        if (!name || !Number.isFinite(price) || price < 0 || components.some(p => !Number.isSafeInteger(p.qty) || p.qty < 0)) throw new Error('ตรวจชื่อ ราคา และจำนวนสินค้า');
+        const selected = components.filter(p => p.qty > 0);
+        if (!selected.length || selected.some(p => !products.some(source => source.docId === p.docId && source.kind !== 'bundle'))) throw new Error('เลือกสินค้าเดี่ยวที่ยังมีอยู่ อย่างน้อย 1 รายการ');
+        bundleSaving = true;
+        document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = true;
+        const data = { name, price, kind:'bundle', category:'เซ็ตโปรโมชั่น', components:selected };
+        if (bundleEditingId) await window.fbUpdateDoc(window.fbDoc(window.db, 'products', bundleEditingId), data);
+        else await window.fbAddDoc(window.fbCollection(window.db, 'products'), { ...data, createdAt:Date.now(), sortOrder:-Date.now() });
+        document.getElementById('bundle-dialog').close();
+      } catch (error) { document.getElementById('bundle-error').textContent = 'บันทึกไม่สำเร็จ: ' + error.message; }
+      finally { bundleSaving = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; }
+    });
 
-    function clearCart() { cart = []; renderCart(); }
+    function clearCart() { if (savingPayment) return; cart = []; renderCart(); }
 
     function renderCart() {
       document.getElementById('cart-items-container').innerHTML = cart.length === 0 ? `<div class="text-center text-slate-300 py-12 text-xs">ตะกร้าว่างเปล่า</div>` : cart.map(i => `
@@ -943,17 +1038,19 @@
       const change = (Math.round(received * 100) - Math.round(currentTotalAmount * 100)) / 100;
       savingPayment = true;
       updateCashChange();
-      let order = { id: 'ORD-' + Date.now().toString().slice(-6), timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '' })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
       try {
+      let order = { id: 'ORD-' + Date.now().toString().slice(-6), timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
+        order.stockItems = stockRequirements(order.items);
         const saleRef = window.fbDoc(window.fbCollection(window.db, 'salesHistory'));
         await window.fbRunTransaction(window.db, async transaction => {
           const entries = [];
-          for (const item of order.items) {
+          for (const item of order.stockItems) {
             const ref = window.fbDoc(window.db, 'products', item.docId);
             const snapshot = await transaction.get(ref);
-            if (!snapshot.exists()) throw new Error('สินค้า ' + item.name + ' ถูกลบแล้ว');
+            if (!snapshot.exists()) throw new Error('สินค้า ' + (item.name || item.docId) + ' ถูกลบแล้ว');
+            if (snapshot.data().kind === 'bundle') throw new Error('ตัดสต็อกได้เฉพาะสินค้าเดี่ยว');
             const stock = Number(snapshot.data().stock);
-            if (!Number.isFinite(stock) || stock < item.qty) throw new Error('สต็อก ' + item.name + ' ไม่พอ กรุณาตรวจตะกร้าใหม่');
+            if (!Number.isSafeInteger(stock) || stock < item.qty) throw new Error('สต็อก ' + (snapshot.data().name || item.docId) + ' ไม่พอ กรุณาตรวจตะกร้าใหม่');
             entries.push({ ref, stock: stock - item.qty });
           }
           entries.forEach(entry => transaction.update(entry.ref, { stock: entry.stock }));
@@ -1160,6 +1257,7 @@
     });
 
     function openProductModal(editDocId = null) {
+      if (products.find(p => p.docId === editDocId)?.kind === 'bundle') return openBundleEditor(editDocId);
       if (productSaving) return;
       imageProcessing = null;
       imageUploadToken++;
@@ -1371,7 +1469,7 @@
           const order = await transaction.get(orderRef);
           if (!order.exists()) return false;
 
-          const items = order.data().items;
+          const items = order.data().stockItems || order.data().items;
           if (!Array.isArray(items) || !items.length) throw new Error('ออเดอร์นี้ไม่มีรายการสินค้าสำหรับคืนสต็อก');
           const totals = new Map();
           for (const item of items) {
@@ -1390,6 +1488,7 @@
             const ref = window.fbDoc(window.db, 'products', productId);
             const product = await transaction.get(ref);
             if (!product.exists()) throw new Error('ไม่พบสินค้า ' + item.name + ' จึงยังคืนสต็อกไม่ได้');
+            if (product.data().kind === 'bundle') throw new Error('คืนสต็อกได้เฉพาะสินค้าเดี่ยว');
             const rawStock = product.data().stock;
             const stock = Number(rawStock);
             if (rawStock == null || rawStock === '' || !Number.isSafeInteger(stock) || stock < 0 ||
