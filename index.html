@@ -158,7 +158,7 @@
         <div><h2 class="text-lg md:text-xl font-bold text-pastel-dark">รายการสินค้าและสต็อก</h2></div>
         <button onclick="openProductModal()" class="bg-pastel-green hover:bg-[#6c8f72] text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-md flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> เพิ่มสินค้าใหม่</button>
       </div>
-      <div id="inventory-summary" role="status" class="mb-4 flex flex-wrap gap-3 text-sm font-semibold"></div>
+      <div id="inventory-summary" role="status" class="mb-2 text-xs text-slate-500"></div>
       <div class="flex flex-wrap items-end gap-4 mb-5 p-4 rounded-2xl border border-slate-200 bg-slate-50">
         <label class="flex flex-col gap-1 text-sm font-semibold">กรองตามผู้ขาย <select id="inventory-person" class="border border-slate-200 bg-white rounded-xl p-2 min-w-[180px]" onchange="inventoryPerson=this.value;renderInventoryTable()"></select></label>
         <label class="flex flex-col gap-1 text-sm font-semibold">กรองตามประเภทสินค้า <select id="inventory-category" class="border border-slate-200 bg-white rounded-xl p-2 min-w-[180px]" onchange="inventoryCategory=this.value;renderInventoryTable()"></select></label>
@@ -1061,19 +1061,9 @@
       const visibleProducts = products.filter(p =>
         (!inventoryPerson || (p.person || '') === inventoryPerson) &&
         (!inventoryCategory || (p.category || 'ทั่วไป') === inventoryCategory));
-      const countStock = list => list.reduce((sum, p) => sum + Math.max(0, Number(p.stock) || 0), 0);
-      const summary = document.getElementById('inventory-summary');
-      summary.replaceChildren();
-      for (const text of [
-        'สินค้าทั้งหมด ' + products.length.toLocaleString('th-TH') + ' รายการ',
-        'คงเหลือทั้งหมด ' + countStock(products).toLocaleString('th-TH') + ' ชิ้น',
-        ...(inventoryPerson || inventoryCategory ? ['ตามตัวกรอง ' + visibleProducts.length.toLocaleString('th-TH') + ' รายการ · ' + countStock(visibleProducts).toLocaleString('th-TH') + ' ชิ้น'] : [])
-      ]) {
-        const badge = document.createElement('span');
-        badge.className = 'rounded-xl bg-slate-100 px-4 py-3';
-        badge.textContent = text;
-        summary.append(badge);
-      }
+      document.getElementById('inventory-summary').textContent =
+        'สินค้าทั้งหมด ' + products.length.toLocaleString('th-TH') + ' รายการ · ตามตัวกรอง ' +
+        visibleProducts.length.toLocaleString('th-TH') + ' รายการ';
       document.getElementById('inventory-table-body').innerHTML = products.map((p, index) => {
         if ((inventoryPerson && (p.person || '') !== inventoryPerson) ||
             (inventoryCategory && (p.category || 'ทั่วไป') !== inventoryCategory)) return '';
