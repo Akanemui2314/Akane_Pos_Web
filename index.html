@@ -178,8 +178,13 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-pastel-orange/60 border border-pastel-orange p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">ยอดขายรวมทั้งหมด</p><p id="rpt-total-revenue" class="text-3xl font-extrabold mt-1 text-pastel-dark">฿0.00</p></div>
         <div class="bg-pastel-pink/60 border border-pastel-pink p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">จำนวนออเดอร์สำเร็จ</p><p id="rpt-total-orders" class="text-3xl font-extrabold mt-1 text-pastel-dark">0</p></div>
-        <div class="bg-pastel-blue/60 border border-pastel-blue p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">สินค้าที่ขายได้ทั้งหมด</p><p id="rpt-total-items" class="text-3xl font-extrabold mt-1 text-pastel-dark">0 ชิ้น</p></div>
+        <div class="bg-pastel-blue/60 border border-pastel-blue p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">สินค้าที่ขายได้ทั้งหมด (รวมสินค้าในเซ็ต)</p><p id="rpt-total-items" class="text-3xl font-extrabold mt-1 text-pastel-dark">0 ชิ้น</p></div>
       </div>
+      <section class="rounded-2xl border border-slate-100 p-4 space-y-3">
+        <h3 class="font-bold">เซ็ตโปรโมชั่นที่ขาย</h3>
+        <p class="text-xs text-slate-500">กดชื่อเซ็ตเพื่อดูจำนวนสินค้าข้างในที่ขายจริง รวมทุกออเดอร์</p>
+        <div id="bundle-sales-summary" class="space-y-2"></div>
+      </section>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-bold text-pastel-dark text-sm mb-4">สัดส่วนยอดขายตามประเภท</h4><div class="h-64 flex items-center justify-center relative"><canvas id="chart-category"></canvas></div></div>
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-bold text-pastel-dark text-sm mb-4">อันดับสินค้าขายดี</h4><div class="h-64 relative"><canvas id="chart-top-products"></canvas></div></div>
@@ -647,6 +652,7 @@
           products.sort(compareProducts);
           products.forEach(p => { if (p.kind === 'bundle') p.stock = bundleStock(p); });
           renderPOSProducts(); renderInventoryTable();
+          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
         }, showDataError);
         window.fbOnSnapshot(window.fbCollection(window.db, "salesHistory"), snap => {
           salesHistory = []; snap.forEach(d => salesHistory.push({ docId: d.id, ...d.data() }));
@@ -1145,8 +1151,8 @@
       savingPayment = true;
       updateCashChange();
       try {
-      let order = { id: 'ORD-' + Date.now().toString().slice(-6), timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
-        order.stockItems = stockRequirements(order.items);
+      let order = { id: 'ORD-' + Date.now().toString().slice(-6), timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p, name:products.find(source => source.docId === p.docId)?.name || p.name || p.docId})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
+        order.stockItems = stockRequirements(order.items).map(p => ({...p, name:saleProductName(p, order)}));
         const saleRef = window.fbDoc(window.fbCollection(window.db, 'salesHistory'));
         await window.fbRunTransaction(window.db, async transaction => {
           const entries = [];
@@ -1477,14 +1483,61 @@
     }
     async function deleteAccount(id) { if(confirm('ลบบัญชีนี้?')) await window.fbDeleteDoc(window.fbDoc(window.db, "accounts", id)); }
 
+    function saleProductName(part, order) {
+      if (part.name) return part.name;
+      for (const item of order.items || []) {
+        if (item.kind !== 'bundle' && item.docId === part.docId) return item.name || part.docId;
+        const saved = item.components?.find(p => p.docId === part.docId && p.name);
+        if (saved) return saved.name;
+      }
+      return products.find(p => p.docId === part.docId)?.name || 'สินค้า ' + part.docId;
+    }
+    function soldStockItems(order) {
+      // Use the recorded stock movement, never today's bundle recipe.
+      const source = Array.isArray(order.stockItems) ? order.stockItems : (order.items || []).flatMap(item =>
+        item.kind === 'bundle' ? (item.components || []).map(p => ({ ...p, qty:p.qty * item.qty })) : [item]);
+      return source.filter(p => Number.isSafeInteger(p.qty) && p.qty > 0).map(p => ({...p, name:saleProductName(p, order)}));
+    }
+    function soldBundleParts(item, order) {
+      return (item.components || []).filter(p => Number.isSafeInteger(p.qty) && p.qty > 0)
+        .map(p => ({ ...p, name:saleProductName(p, order), qty:p.qty * item.qty }));
+    }
+    function bundleDetailsHTML(name, sets, parts) {
+      const total = parts.reduce((sum, p) => sum + p.qty, 0);
+      return `<details class="border border-slate-200 rounded-xl p-3"><summary class="cursor-pointer font-semibold">${escapeHTML(name)} · ${sets} เซ็ต <span class="text-xs font-normal">(ดูรายละเอียด)</span></summary>
+        <div class="mt-2 text-xs space-y-1">${parts.length ? parts.map(p => `<p class="flex justify-between gap-4"><span>${escapeHTML(p.name)}</span><strong class="whitespace-nowrap">${p.qty} ชิ้น</strong></p>`).join('') + `<p class="pt-2 border-t font-semibold">รวมสินค้าในเซ็ต ${total} ชิ้น</p>` : '<p>ไม่มีรายละเอียดสินค้าในออเดอร์นี้</p>'}</div></details>`;
+    }
+    function reportOrderItems(order) {
+      return (order.items || []).map(item => item.kind === 'bundle'
+        ? bundleDetailsHTML(item.name, item.qty, soldBundleParts(item, order))
+        : `<p>${escapeHTML(item.name)} ×${item.qty} ชิ้น</p>`).join('');
+    }
+    function renderBundleSalesSummary() {
+      const groups = new Map();
+      for (const order of salesHistory) for (const item of order.items || []) {
+        if (item.kind !== 'bundle') continue;
+        const key = item.docId || item.name;
+        if (!groups.has(key)) groups.set(key, {name:item.name, sets:0, parts:new Map()});
+        const group = groups.get(key); group.sets += item.qty;
+        for (const part of soldBundleParts(item, order)) {
+          const saved = group.parts.get(part.docId);
+          if (saved) saved.qty += part.qty; else group.parts.set(part.docId, {...part});
+        }
+      }
+      document.getElementById('bundle-sales-summary').innerHTML = groups.size
+        ? [...groups.values()].map(group => bundleDetailsHTML(group.name, group.sets, [...group.parts.values()])).join('')
+        : '<p class="text-sm text-slate-400">ยังไม่มีการขายเซ็ตโปรโมชั่น</p>';
+    }
+
     function renderReports() {
-      let rev = salesHistory.reduce((s,o)=>s+o.totalAmount,0), ord = salesHistory.length, itm = salesHistory.reduce((s,o)=>s+o.totalQty,0);
+      let rev = salesHistory.reduce((s,o)=>s+o.totalAmount,0), ord = salesHistory.length, itm = salesHistory.reduce((s,o)=>s+soldStockItems(o).reduce((n,p)=>n+p.qty,0),0);
       document.getElementById('rpt-total-revenue').innerText = `฿${rev.toLocaleString('th-TH',{minimumFractionDigits:2})}`;
       document.getElementById('rpt-total-orders').innerText = ord;
       document.getElementById('rpt-total-items').innerText = `${itm} ชิ้น`;
       document.getElementById('sales-history-tbody').innerHTML = salesHistory.length === 0 ? `<tr><td colspan="6" class="text-center p-6 text-slate-300 text-xs">ไม่มีประวัติการขาย</td></tr>` : salesHistory.map(o => `
-        <tr class="border-b hover:bg-slate-50"><td class="p-3 text-slate-400 text-xs">${o.dateStr}</td><td class="p-3 font-mono text-xs font-bold">${o.id}<p class="font-normal mt-1">${o.paymentMethod === 'cash' ? 'เงินสด' : 'PromptPay'}</p></td><td class="p-3 text-xs">${o.items.map(i=>`${escapeHTML(i.name)} x${i.qty}`).join(', ')}${o.orderNote ? `<p class="mt-1 max-w-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-slate-600" data-order-note><span class="font-semibold">โน้ต:</span> ${escapeHTML(o.orderNote)}</p>` : ''}</td><td class="p-3 text-center text-xs">${o.totalQty}</td><td class="p-3 text-right font-bold text-emerald-700 text-xs">฿${o.totalAmount.toLocaleString()}</td><td class="p-3 text-center"><div class="flex items-center justify-center gap-2 whitespace-nowrap"><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="openOrderNote(this.dataset.orderId)" class="rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-pastel-dark">${o.orderNote ? 'แก้โน้ต' : '+ เพิ่มโน้ต'}</button><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="deleteOrder(this.dataset.orderId, this)" aria-label="ลบออเดอร์และคืนสต็อก" title="ลบออเดอร์และคืนสต็อก" class="text-rose-500 p-1 disabled:opacity-40"><i class="fa-solid fa-trash"></i></button></div></td></tr>
+        <tr class="border-b hover:bg-slate-50"><td class="p-3 text-slate-400 text-xs">${o.dateStr}</td><td class="p-3 font-mono text-xs font-bold">${o.id}<p class="font-normal mt-1">${o.paymentMethod === 'cash' ? 'เงินสด' : 'PromptPay'}</p></td><td class="p-3 text-xs">${reportOrderItems(o)}${o.orderNote ? `<p class="mt-1 max-w-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-slate-600" data-order-note><span class="font-semibold">โน้ต:</span> ${escapeHTML(o.orderNote)}</p>` : ''}</td><td class="p-3 text-center text-xs">${soldStockItems(o).reduce((n,p)=>n+p.qty,0)} ชิ้น</td><td class="p-3 text-right font-bold text-emerald-700 text-xs">฿${o.totalAmount.toLocaleString()}</td><td class="p-3 text-center"><div class="flex items-center justify-center gap-2 whitespace-nowrap"><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="openOrderNote(this.dataset.orderId)" class="rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-pastel-dark">${o.orderNote ? 'แก้โน้ต' : '+ เพิ่มโน้ต'}</button><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="deleteOrder(this.dataset.orderId, this)" aria-label="ลบออเดอร์และคืนสต็อก" title="ลบออเดอร์และคืนสต็อก" class="text-rose-500 p-1 disabled:opacity-40"><i class="fa-solid fa-trash"></i></button></div></td></tr>
       `).join('');
+      renderBundleSalesSummary();
       renderCharts();
     }
 
@@ -1533,16 +1586,20 @@
     });
 
     function renderCharts() {
-      const categorySalesMap = {}, productQtyMap = {};
+      const categorySalesMap = new Map(), productQtyMap = new Map();
       salesHistory.forEach(order => {
         order.items.forEach(item => {
           const cat = item.category || 'ทั่วไป';
-          categorySalesMap[cat] = (categorySalesMap[cat] || 0) + (item.price * item.qty);
-          productQtyMap[item.name] = (productQtyMap[item.name] || 0) + item.qty;
+          categorySalesMap.set(cat, (categorySalesMap.get(cat) || 0) + (item.price * item.qty));
+        });
+        soldStockItems(order).forEach(part => {
+          const key = part.docId || part.name;
+          const saved = productQtyMap.get(key);
+          if (saved) saved.qty += part.qty; else productQtyMap.set(key, {name:part.name, qty:part.qty});
         });
       });
 
-      const catLabels = Object.keys(categorySalesMap), catData = Object.values(categorySalesMap);
+      const catLabels = [...categorySalesMap.keys()], catData = [...categorySalesMap.values()];
       const ctxCat = document.getElementById('chart-category').getContext('2d');
       if (categoryChartInstance) categoryChartInstance.destroy();
       categoryChartInstance = new Chart(ctxCat, {
@@ -1551,8 +1608,8 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Kanit', size: 12 }, color: '#3A4D39' } } } }
       });
 
-      const sortedProducts = Object.entries(productQtyMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      const rawLabels = sortedProducts.map(p => p[0]), prodData = sortedProducts.map(p => p[1]);
+      const sortedProducts = [...productQtyMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
+      const rawLabels = sortedProducts.map(p => p.name), prodData = sortedProducts.map(p => p.qty);
       const ctxProd = document.getElementById('chart-top-products').getContext('2d');
       if (topProductsChartInstance) topProductsChartInstance.destroy();
       topProductsChartInstance = new Chart(ctxProd, {
