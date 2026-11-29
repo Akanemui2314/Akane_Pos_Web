@@ -185,7 +185,12 @@
             <button onclick="exportToCSV()" class="bg-pastel-green text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm">Export CSV</button>
           </div>
         </div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-slate-50 text-pastel-dark/80 border-b"><th class="p-3.5 font-semibold">เวลา</th><th class="p-3.5 font-semibold">Order ID</th><th class="p-3.5 font-semibold">รายการ</th><th class="p-3.5 font-semibold text-center">จำนวน</th><th class="p-3.5 font-semibold text-right">ยอดเงิน</th><th class="p-3.5 font-semibold text-center">จัดการ</th></tr></thead><tbody id="sales-history-tbody"></tbody></table></div>
+        <div class="flex flex-wrap gap-3 mb-4">
+        <label>ผู้ขาย <select id="inventory-person" class="border rounded-xl p-2" onchange="inventoryPerson=this.value;renderInventoryTable()"></select></label>
+        <label>ประเภทสินค้า <select id="inventory-category" class="border rounded-xl p-2" onchange="inventoryCategory=this.value;renderInventoryTable()"></select></label>
+        <span id="inventory-sort-status" role="status" class="text-sm"></span>
+      </div>
+      <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-slate-50 text-pastel-dark/80 border-b"><th class="p-3.5 font-semibold">เวลา</th><th class="p-3.5 font-semibold">Order ID</th><th class="p-3.5 font-semibold">รายการ</th><th class="p-3.5 font-semibold text-center">จำนวน</th><th class="p-3.5 font-semibold text-right">ยอดเงิน</th><th class="p-3.5 font-semibold text-center">จัดการ</th></tr></thead><tbody id="sales-history-tbody"></tbody></table></div>
       </div>
     </main>
   </div>
@@ -609,12 +614,14 @@
         }, error => { console.error('Category colors:', error); document.getElementById('category-color-status').textContent = 'โหลดสีไม่สำเร็จ'; });
         document.getElementById('pos-product-grid').innerHTML = '<div class="col-span-full text-center py-8 text-sm">กำลังโหลดสินค้า…</div>';
         window.fbOnSnapshot(window.fbCollection(window.db, "products"), snap => {
-          products = []; snap.forEach(d => products.push({ docId: d.id, ...d.data() }));
+          products = []; snap.forEach(d => products.push({ ...d.data(), docId: d.id }));
+          products.sort(compareProducts);
           renderPOSProducts(); renderInventoryTable();
         }, showDataError);
         window.fbOnSnapshot(window.fbCollection(window.db, "salesHistory"), snap => {
           salesHistory = []; snap.forEach(d => salesHistory.push({ docId: d.id, ...d.data() }));
-          salesHistory.sort((a, b) => b.timestamp - a.timestamp); renderReports();
+          salesHistory.sort((a, b) => b.timestamp - a.timestamp);
+          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
         });
         window.fbOnSnapshot(window.fbCollection(window.db, "accounts"), snap => {
           savedAccounts = []; snap.forEach(d => savedAccounts.push({ docId: d.id, ...d.data() }));
@@ -838,7 +845,7 @@
         return `
           <div onclick="addToCart('${p.docId}')" class="bg-white rounded-2xl border p-3 shadow-sm cursor-pointer hover:border-pastel-green transition flex flex-col justify-between relative group">
             <span class="absolute z-10 top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-bold ${p.stock > 0 ? 'bg-pastel-green text-white' : 'bg-rose-500 text-white'}">${p.stock > 0 ? `เหลือ ${p.stock}` : 'หมด'}</span>
-            <div class="product-crop-frame bg-slate-100 rounded-xl flex items-center justify-center mb-2">${p.image ? `<img src="${p.image}" style="${cropImageStyle(posY, p.imageZoom, p.focusX)}" class="w-full h-full object-cover">` : '<i class="fa-regular fa-image text-2xl text-slate-300"></i>'}</div>
+            <div class="product-crop-frame bg-slate-100 rounded-xl flex items-center justify-center mb-2">${p.image ? `<img loading="lazy" decoding="async" src="${p.image}" style="${cropImageStyle(posY, p.imageZoom, p.focusX)}" class="w-full h-full object-cover">` : '<i class="fa-regular fa-image text-2xl text-slate-300"></i>'}</div>
             <p class="font-semibold text-xs truncate">${escapeHTML(p.name)}</p>
             <div class="flex justify-between items-center mt-1"><span class="text-emerald-700 font-bold text-sm">฿${p.price.toLocaleString()}</span><i class="fa-solid fa-plus bg-pastel-lightgreen p-1.5 rounded-lg text-xs"></i></div>
           </div>
@@ -957,11 +964,105 @@
       finally { savingPayment = false; updateCashChange(); }
     }
 
+    let inventoryPerson = '', inventoryCategory = '', sortingProducts = false, draggedProduct = '';
+    function compareProducts(a, b) {
+      const rank = p => Number.isFinite(p.sortOrder) ? p.sortOrder : -(Number(p.createdAt) || 0);
+      return rank(a) - rank(b) || a.docId.localeCompare(b.docId);
+    }
+    function renderInventoryFilters() {
+      for (const [id, values, selected] of [
+        ['inventory-person', getPeople(), inventoryPerson],
+        ['inventory-category', getProductCategories(), inventoryCategory]
+      ]) {
+        const select = document.getElementById(id);
+        const options = ['', ...new Set([...values, ...(selected ? [selected] : [])])];
+        select.replaceChildren(...options.map(value => {
+          const option = document.createElement('option');
+          option.value = value; option.textContent = value || 'ทั้งหมด'; option.selected = value === selected;
+          return option;
+        }));
+      }
+    }
+    async function reorderProduct(source, target) {
+      if (sortingProducts || source === target) return;
+      const ids = products.map(p => p.docId), from = ids.indexOf(source), to = ids.indexOf(target);
+      if (from < 0 || to < 0) return;
+      ids.splice(to, 0, ids.splice(from, 1)[0]);
+      // Change only the moved document, avoiding large writes and partial batches.
+      const ranks = ids.filter(id => id !== source).map(id => products.find(p => p.docId === id));
+      const at = ids.indexOf(source);
+      const rank = p => Number.isFinite(p.sortOrder) ? p.sortOrder : -(Number(p.createdAt) || 0);
+      const before = at ? rank(ranks[at - 1]) : null;
+      const after = at < ranks.length ? rank(ranks[at]) : null;
+      let sortOrder = before == null ? after - 1 : after == null ? before + 1 : (before + after) / 2;
+      sortingProducts = true;
+      const status = document.getElementById('inventory-sort-status');
+      status.textContent = 'กำลังบันทึกลำดับ…';
+      try {
+        // Older products may have equal ranks: normalize those in one atomic batch.
+        if ((before != null && after != null && !(sortOrder > before && sortOrder < after))) {
+          if (ids.length > 450) throw new Error('รายการเดิมมีลำดับซ้ำมากเกินไป');
+          const batch = window.fbWriteBatch(window.db);
+          ids.forEach((id, index) => batch.update(window.fbDoc(window.db, 'products', id), { sortOrder: index }));
+          await batch.commit();
+        } else {
+          await window.fbUpdateDoc(window.fbDoc(window.db, 'products', source), { sortOrder });
+        }
+        status.textContent = 'บันทึกลำดับแล้ว';
+      } catch (error) { status.textContent = 'บันทึกลำดับไม่สำเร็จ: ' + error.message; }
+      finally { sortingProducts = false; }
+    }
+    const inventoryRows = document.getElementById('inventory-table-body');
+    inventoryRows.addEventListener('dragstart', event => {
+      const handle = event.target.closest('[data-sort-handle]');
+      if (!handle || sortingProducts) { event.preventDefault(); return; }
+      draggedProduct = handle.dataset.sortHandle;
+      event.dataTransfer.setData('text/plain', draggedProduct);
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    inventoryRows.addEventListener('dragover', event => {
+      if (draggedProduct && event.target.closest('[data-product-row]')) event.preventDefault();
+    });
+    inventoryRows.addEventListener('drop', event => {
+      event.preventDefault();
+      const row = event.target.closest('[data-product-row]');
+      if (row && draggedProduct) reorderProduct(draggedProduct, row.dataset.productRow);
+      draggedProduct = '';
+    });
+    inventoryRows.addEventListener('dragend', () => { draggedProduct = ''; });
+    let touchSort = null;
+    inventoryRows.addEventListener('pointerdown', event => {
+      const handle = event.target.closest('[data-sort-handle]');
+      if (!handle || event.pointerType === 'mouse' || sortingProducts) return;
+      touchSort = { id: event.pointerId, source: handle.dataset.sortHandle, x: event.clientX, y: event.clientY };
+      handle.setPointerCapture(event.pointerId);
+    });
+    inventoryRows.addEventListener('pointerup', event => {
+      if (touchSort?.id !== event.pointerId) return;
+      const drag = touchSort; touchSort = null;
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+      const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-product-row]');
+      if (row) reorderProduct(drag.source, row.dataset.productRow);
+    });
+    inventoryRows.addEventListener('pointercancel', () => { touchSort = null; });
+    inventoryRows.addEventListener('keydown', event => {
+      const handle = event.target.closest('[data-sort-handle]');
+      if (!handle || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      const visible = [...inventoryRows.querySelectorAll('[data-product-row]')];
+      const index = visible.indexOf(handle.closest('tr'));
+      const target = visible[index + (event.key === 'ArrowUp' ? -1 : 1)];
+      if (target) reorderProduct(handle.dataset.sortHandle, target.dataset.productRow);
+    });
+
     function renderInventoryTable() {
+      renderInventoryFilters();
       document.getElementById('inventory-table-body').innerHTML = products.map((p, index) => {
+        if ((inventoryPerson && (p.person || '') !== inventoryPerson) ||
+            (inventoryCategory && (p.category || 'ทั่วไป') !== inventoryCategory)) return '';
         const posY = p.focusY !== undefined ? p.focusY : 15;
         return `
-          <tr class="border-b hover:bg-slate-50"><td class="p-3"><div class="product-crop-frame w-16 bg-slate-100 rounded-xl flex items-center justify-center">${p.image?`<img src="${p.image}" style="${cropImageStyle(posY, p.imageZoom, p.focusX)}" class="w-full h-full object-cover">`:'<i class="fa-regular fa-image text-slate-300"></i>'}</div></td><td class="p-3 font-semibold">${escapeHTML(p.name)}</td><td class="p-3 text-xs"><span class="inline-block px-2.5 py-1 rounded-full font-medium" data-inventory-category="${escapeHTML(p.category || 'ทั่วไป')}">${escapeHTML(p.category || 'ทั่วไป')}</span></td><td class="p-3" data-seller-index="${index}"></td><td class="p-3 text-right font-bold">฿${p.price}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded text-xs font-bold ${p.stock>0?'bg-pastel-lightgreen':'bg-rose-100 text-rose-700'}">${p.stock}</span></td><td class="p-3 text-center"><button onclick="openProductModal('${p.docId}')" class="text-pastel-green p-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${p.docId}')" class="text-rose-500 p-1 ml-2"><i class="fa-solid fa-trash"></i></button></td></tr>
+          <tr data-product-row="${escapeHTML(p.docId)}" class="border-b hover:bg-slate-50"><td class="p-3"><button type="button" draggable="true" data-sort-handle="${escapeHTML(p.docId)}" style="touch-action:none" aria-label="ลากจัดลำดับ ${escapeHTML(p.name)}" title="ลากขึ้นลง หรือใช้ปุ่มลูกศร" class="p-2 cursor-grab">☰</button><div class="product-crop-frame w-16 bg-slate-100 rounded-xl flex items-center justify-center">${p.image?`<img loading="lazy" decoding="async" src="${p.image}" style="${cropImageStyle(posY, p.imageZoom, p.focusX)}" class="w-full h-full object-cover">`:'<i class="fa-regular fa-image text-slate-300"></i>'}</div></td><td class="p-3 font-semibold">${escapeHTML(p.name)}</td><td class="p-3 text-xs"><span class="inline-block px-2.5 py-1 rounded-full font-medium" data-inventory-category="${escapeHTML(p.category || 'ทั่วไป')}">${escapeHTML(p.category || 'ทั่วไป')}</span></td><td class="p-3" data-seller-index="${index}"></td><td class="p-3 text-right font-bold">฿${p.price}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded text-xs font-bold ${p.stock>0?'bg-pastel-lightgreen':'bg-rose-100 text-rose-700'}">${p.stock}</span></td><td class="p-3 text-center"><button onclick="openProductModal('${p.docId}')" class="text-pastel-green p-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${p.docId}')" class="text-rose-500 p-1 ml-2"><i class="fa-solid fa-trash"></i></button></td></tr>
         `;
       }).join('');
       renderInventorySellerBubbles();
@@ -1003,7 +1104,7 @@
         button.className = 'block w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-pastel-lightgreen';
         const tag = document.createElement('span');
         tag.className = 'inline-block rounded-md px-2 py-0.5';
-        tag.style.backgroundColor = getCategoryColor(name);
+        styleCategoryTag(tag, name);
         tag.textContent = name;
         if (create) button.append('＋ เพิ่มหมวดหมู่ใหม่ ');
         button.append(tag);
@@ -1131,7 +1232,7 @@
           throw new Error('ข้อมูลรูปยังใหญ่เกินไป กรุณาเลือกรูปใหม่');
         }
         if (id) await window.fbUpdateDoc(window.fbDoc(window.db, "products", id), data);
-        else await window.fbAddDoc(window.fbCollection(window.db, "products"), data);
+        else await window.fbAddDoc(window.fbCollection(window.db, "products"), { ...data, createdAt: Date.now(), sortOrder: -Date.now() });
         productSaving = false;
         closeProductModal();
       } catch(e) { alert('บันทึกไม่สำเร็จ: ' + e.message); }
