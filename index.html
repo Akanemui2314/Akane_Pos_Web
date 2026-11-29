@@ -231,8 +231,15 @@
       <h2 class="text-lg font-bold">เซ็ตโปรโมชั่น</h2>
       <label class="block">ชื่อเซ็ต<input id="bundle-name" required maxlength="150" class="block w-full border rounded-xl p-2"></label>
       <label class="block">ราคาเซ็ต (บาท)<input id="bundle-price" type="number" min="0" step="0.01" required class="block w-full border rounded-xl p-2"></label>
-      <p class="text-sm">ใส่จำนวนสินค้าต่อเซ็ต · 0 คือไม่รวมในเซ็ต · เลือกได้เฉพาะสินค้าเดี่ยว</p>
-      <div id="bundle-components" class="space-y-2"></div>
+      <fieldset id="bundle-recipe" class="space-y-3">
+        <legend class="text-sm font-semibold mb-2">สินค้าในเซ็ต</legend>
+        <div id="bundle-components" class="space-y-2" aria-live="polite"></div>
+        <button id="bundle-add-product" type="button" onclick="showBundlePicker()" class="border border-pastel-green rounded-xl px-4 py-2 text-sm font-semibold">+ เพิ่มสินค้า</button>
+        <div id="bundle-picker" class="hidden">
+          <label for="bundle-product-select" class="block text-sm mb-1">เลือกสินค้าจากสต็อก</label>
+          <select id="bundle-product-select" onchange="addBundleComponent(this.value)" class="w-full border rounded-xl p-3"></select>
+        </div>
+      </fieldset>
       <p id="bundle-error" role="alert" class="text-sm text-rose-600"></p>
       <div class="flex justify-end gap-2"><button id="bundle-cancel" type="button" class="p-3" onclick="document.getElementById('bundle-dialog').close()">ยกเลิก</button><button id="bundle-save" class="rounded-xl bg-pastel-green text-white p-3">บันทึกเซ็ต</button></div>
     </form>
@@ -923,26 +930,72 @@
       } catch (error) { alert(error.message); }
     }
 
-    let bundleEditingId = '', bundleSaving = false;
+    let bundleEditingId = '', bundleSaving = false, bundleDraft = [];
+    function renderBundleComponents() {
+      const list = document.getElementById('bundle-components'); list.replaceChildren();
+      if (!bundleDraft.length) {
+        const empty = document.createElement('p'); empty.className = 'text-sm text-slate-500';
+        empty.textContent = 'ยังไม่ได้เลือกสินค้า กด + เพิ่มสินค้าเพื่อเริ่มจัดเซ็ต'; list.append(empty);
+      }
+      for (const part of bundleDraft) {
+        const product = products.find(p => p.docId === part.docId && p.kind !== 'bundle');
+        const title = product?.name || 'สินค้าที่ถูกลบ (' + part.docId + ')';
+        const row = document.createElement('div'); row.className = 'flex flex-wrap items-center gap-2 border rounded-xl p-3 text-sm';
+        const name = document.createElement('span'); name.className = 'flex-1 min-w-0 break-words'; name.textContent = title;
+        row.append(name);
+        const controls = document.createElement('div'); controls.className = 'flex items-center gap-2';
+        const button = (label, text, action) => {
+          const el = document.createElement('button'); el.type = 'button'; el.textContent = text;
+          el.setAttribute('aria-label', label); el.className = 'min-w-[36px] min-h-[36px] border rounded-lg px-2';
+          el.onclick = action; controls.append(el); return el;
+        };
+        button('ลดจำนวน ' + title, '−', () => changeBundleQty(part.docId, -1)).disabled = part.qty <= 1;
+        const qty = document.createElement('span'); qty.textContent = part.qty + ' ชิ้น'; controls.append(qty);
+        button('เพิ่มจำนวน ' + title, '+', () => changeBundleQty(part.docId, 1)).disabled = part.qty >= 9999;
+        button('นำ ' + title + ' ออกจากเซ็ต', 'นำออก', () => {
+          if (bundleSaving) return;
+          bundleDraft = bundleDraft.filter(p => p.docId !== part.docId); renderBundleComponents();
+        });
+        row.append(controls); list.append(row);
+      }
+      const choices = products.filter(p => p.kind !== 'bundle' && !bundleDraft.some(part => part.docId === p.docId));
+      const select = document.getElementById('bundle-product-select'); select.replaceChildren();
+      const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'เลือกสินค้า…'; select.append(placeholder);
+      for (const product of choices) {
+        const option = document.createElement('option'); option.value = product.docId;
+        option.textContent = product.name + ' · คงเหลือ ' + product.stock + ' ชิ้น'; select.append(option);
+      }
+      document.getElementById('bundle-add-product').disabled = !choices.length;
+      if (!choices.length) document.getElementById('bundle-picker').classList.add('hidden');
+    }
+    function showBundlePicker() {
+      if (bundleSaving) return;
+      renderBundleComponents();
+      document.getElementById('bundle-picker').classList.remove('hidden');
+      document.getElementById('bundle-product-select').focus();
+    }
+    function addBundleComponent(id) {
+      if (bundleSaving || !id || bundleDraft.some(p => p.docId === id) || !products.some(p => p.docId === id && p.kind !== 'bundle')) return;
+      bundleDraft.push({ docId:id, qty:1 });
+      renderBundleComponents(); document.getElementById('bundle-picker').classList.add('hidden');
+      document.getElementById('bundle-add-product').focus();
+    }
+    function changeBundleQty(id, delta) {
+      if (bundleSaving) return;
+      const part = bundleDraft.find(p => p.docId === id);
+      if (part) part.qty = Math.max(1, Math.min(9999, part.qty + delta));
+      renderBundleComponents();
+    }
     function openBundleEditor(id = '') {
       if (bundleSaving) return;
       const product = products.find(p => p.docId === id);
       bundleEditingId = id;
+      bundleDraft = (product?.components || []).map(p => ({ docId:p.docId, qty:p.qty }));
       document.getElementById('bundle-name').value = product?.name || '';
       document.getElementById('bundle-price').value = product?.price ?? '';
       document.getElementById('bundle-error').textContent = '';
-      const list = document.getElementById('bundle-components'); list.replaceChildren();
-      const choices = products.filter(p => p.kind !== 'bundle');
-      // Preserve missing components so an existing recipe is never silently changed.
-      for (const part of product?.components || []) if (!choices.some(p => p.docId === part.docId)) choices.push({docId:part.docId,name:'สินค้าที่ถูกลบ (' + part.docId + ')'});
-      for (const choice of choices) {
-        const label = document.createElement('label'); label.className = 'flex justify-between items-center gap-3 text-sm';
-        const name = document.createElement('span'); name.textContent = choice.name;
-        const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.step = '1'; input.max = '9999';
-        input.dataset.component = choice.docId; input.value = product?.components?.find(p => p.docId === choice.docId)?.qty || 0;
-        input.className = 'w-24 border rounded-lg p-2'; input.setAttribute('aria-label', 'จำนวน ' + choice.name);
-        label.append(name, input); list.append(label);
-      }
+      document.getElementById('bundle-picker').classList.add('hidden');
+      renderBundleComponents();
       document.getElementById('bundle-dialog').showModal();
     }
     document.getElementById('bundle-dialog').addEventListener('cancel', event => { if (bundleSaving) event.preventDefault(); });
@@ -950,19 +1003,20 @@
       event.preventDefault(); if (bundleSaving) return;
       const name = document.getElementById('bundle-name').value.trim();
       const price = Number(document.getElementById('bundle-price').value);
-      const components = [...document.querySelectorAll('[data-component]')].map(input => ({ docId: input.dataset.component, qty: Number(input.value) }));
+      const components = bundleDraft.map(part => ({ docId:part.docId, qty:part.qty }));
       try {
-        if (!name || !Number.isFinite(price) || price < 0 || components.some(p => !Number.isSafeInteger(p.qty) || p.qty < 0)) throw new Error('ตรวจชื่อ ราคา และจำนวนสินค้า');
+        if (!name || !Number.isFinite(price) || price < 0 || components.some(p => !Number.isSafeInteger(p.qty) || p.qty < 1 || p.qty > 9999)) throw new Error('ตรวจชื่อ ราคา และจำนวนสินค้า');
         const selected = components.filter(p => p.qty > 0);
         if (!selected.length || selected.some(p => !products.some(source => source.docId === p.docId && source.kind !== 'bundle'))) throw new Error('เลือกสินค้าเดี่ยวที่ยังมีอยู่ อย่างน้อย 1 รายการ');
         bundleSaving = true;
+        document.getElementById('bundle-recipe').disabled = true;
         document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = true;
         const data = { name, price, kind:'bundle', category:'เซ็ตโปรโมชั่น', components:selected };
         if (bundleEditingId) await window.fbUpdateDoc(window.fbDoc(window.db, 'products', bundleEditingId), data);
         else await window.fbAddDoc(window.fbCollection(window.db, 'products'), { ...data, createdAt:Date.now(), sortOrder:-Date.now() });
         document.getElementById('bundle-dialog').close();
       } catch (error) { document.getElementById('bundle-error').textContent = 'บันทึกไม่สำเร็จ: ' + error.message; }
-      finally { bundleSaving = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; }
+      finally { bundleSaving = false; document.getElementById('bundle-recipe').disabled = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; }
     });
 
     function clearCart() { if (savingPayment) return; cart = []; renderCart(); }
