@@ -1,0 +1,4 @@
+node_modules/
+tests/results/*.tap
+tests/results/*.log
+tests/results/*.jpg

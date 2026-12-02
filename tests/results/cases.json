@@ -1,0 +1,872 @@
+[
+  {
+    "id": "AUTH-01",
+    "area": "Login",
+    "description": "ยอมรับผู้ใช้ที่อนุญาต akanezz2314",
+    "defect": null
+  },
+  {
+    "id": "AUTH-02",
+    "area": "Login",
+    "description": "ยอมรับผู้ใช้ที่อนุญาต Notton",
+    "defect": null
+  },
+  {
+    "id": "AUTH-03",
+    "area": "Login",
+    "description": "ยอมรับผู้ใช้ที่อนุญาต  AKANEZZ2314 ",
+    "defect": null
+  },
+  {
+    "id": "AUTH-04",
+    "area": "Login",
+    "description": "ปฏิเสธ Username \"\"",
+    "defect": null
+  },
+  {
+    "id": "AUTH-05",
+    "area": "Login",
+    "description": "ปฏิเสธ Username \"unknown\"",
+    "defect": null
+  },
+  {
+    "id": "AUTH-06",
+    "area": "Login",
+    "description": "ผู้ใช้ที่ล็อกอินแล้วถูกส่งไป index",
+    "defect": null
+  },
+  {
+    "id": "AUTH-07",
+    "area": "Login",
+    "description": "ออกจากระบบล้างสถานะ session",
+    "defect": null
+  },
+  {
+    "id": "AUTH-08",
+    "area": "Login",
+    "description": "ไม่อนุญาตปลอม sessionStorage โดยไม่มีการยืนยันตัวตน",
+    "defect": "DEF-01"
+  },
+  {
+    "id": "LOGIN-FX-01",
+    "area": "Login animation",
+    "description": "ภาพตกสลับไฟล์1.pngและ2.png",
+    "defect": null
+  },
+  {
+    "id": "LOGIN-FX-02",
+    "area": "Login animation",
+    "description": "physics เคลื่อนวัตถุและไม่เกิด NaN",
+    "defect": null
+  },
+  {
+    "id": "LOGIN-FX-03",
+    "area": "Login animation",
+    "description": "วัตถุหมดอายุถูกนำออกไม่สะสมในDOM",
+    "defect": null
+  },
+  {
+    "id": "NAV-01",
+    "area": "Navigation",
+    "description": "สลับ POS/สต็อก/รายงานและตะกร้าถูกต้อง",
+    "defect": null
+  },
+  {
+    "id": "DATA-01",
+    "area": "Cloud",
+    "description": "เริ่ม subscribe เพียงครั้งเดียว",
+    "defect": null
+  },
+  {
+    "id": "DATA-02",
+    "area": "Cloud",
+    "description": "อัปเดตสินค้าจาก snapshot และคำนวณจำนวนเซ็ต",
+    "defect": null
+  },
+  {
+    "id": "DATA-03",
+    "area": "Cloud",
+    "description": "snapshot ประวัติเรียงล่าสุดก่อน",
+    "defect": null
+  },
+  {
+    "id": "DATA-04",
+    "area": "Cloud",
+    "description": "โหลดสินค้าไม่สำเร็จแสดงปุ่มลองใหม่",
+    "defect": null
+  },
+  {
+    "id": "DATA-05",
+    "area": "Cloud",
+    "description": "โหลดสีหมวดหมู่ล้มเหลวมีข้อความ",
+    "defect": null
+  },
+  {
+    "id": "DATA-06",
+    "area": "Cloud",
+    "description": "โหลดประวัติไม่สำเร็จต้องแจ้งว่ารายงานไม่ครบ",
+    "defect": "DEF-02"
+  },
+  {
+    "id": "DATA-07",
+    "area": "Cloud",
+    "description": "โหลดบัญชีล้มเหลวต้องปิดการรับเงินโอน",
+    "defect": "DEF-03"
+  },
+  {
+    "id": "POS-01",
+    "area": "Storefront",
+    "description": "เซ็ตโปรโมชั่นมาก่อน ALL และไม่มีปุ่มซ้ำ",
+    "defect": null
+  },
+  {
+    "id": "POS-02",
+    "area": "Storefront",
+    "description": "เลือกประเภทแล้วแสดงเฉพาะสินค้าในประเภท",
+    "defect": null
+  },
+  {
+    "id": "POS-03",
+    "area": "Storefront",
+    "description": "กรองผู้ขายร่วมกับประเภท",
+    "defect": null
+  },
+  {
+    "id": "POS-04",
+    "area": "Storefront",
+    "description": "ค้นหาไม่แยกตัวพิมพ์เล็กใหญ่",
+    "defect": null
+  },
+  {
+    "id": "POS-05",
+    "area": "Storefront",
+    "description": "ค้นหาหน่วง 150ms หลังพิมพ์สุดท้าย",
+    "defect": null
+  },
+  {
+    "id": "POS-06",
+    "area": "Storefront",
+    "description": "ชื่อสินค้ามี HTML แสดงเป็นข้อความ",
+    "defect": null
+  },
+  {
+    "id": "CART-01",
+    "area": "Cart",
+    "description": "เพิ่มสินค้าเดี่ยวและรวมราคา",
+    "defect": null
+  },
+  {
+    "id": "CART-02",
+    "area": "Cart",
+    "description": "สินค้าสต็อกศูนย์เพิ่มไม่ได้",
+    "defect": null
+  },
+  {
+    "id": "CART-03",
+    "area": "Cart",
+    "description": "เพิ่มเกินสต็อกถูกปฏิเสธ",
+    "defect": null
+  },
+  {
+    "id": "CART-04",
+    "area": "Cart",
+    "description": "ลดเหลือศูนย์ลบรายการ",
+    "defect": null
+  },
+  {
+    "id": "CART-05",
+    "area": "Cart",
+    "description": "ล้างตะกร้า",
+    "defect": null
+  },
+  {
+    "id": "CART-06",
+    "area": "Cart",
+    "description": "เซ็ตกับสินค้าเดี่ยวใช้สต็อกร่วมกัน",
+    "defect": null
+  },
+  {
+    "id": "CART-07",
+    "area": "Cart",
+    "description": "ล็อกตะกร้าขณะชำระเงิน",
+    "defect": null
+  },
+  {
+    "id": "CART-08",
+    "area": "Cart",
+    "description": "ปฏิเสธจำนวนทศนิยม",
+    "defect": null
+  },
+  {
+    "id": "PAY-01",
+    "area": "Checkout",
+    "description": "ไม่เปิดรับเงินเมื่อตะกร้าว่าง",
+    "defect": null
+  },
+  {
+    "id": "PAY-02",
+    "area": "Checkout",
+    "description": "เงินสดไม่ครบยอดยืนยันไม่ได้",
+    "defect": null
+  },
+  {
+    "id": "PAY-03",
+    "area": "Checkout",
+    "description": "เงินสดพอดีตัดสต็อกและบันทึกเงินทอนศูนย์",
+    "defect": null
+  },
+  {
+    "id": "PAY-04",
+    "area": "Checkout",
+    "description": "เงินทอนทศนิยมคิดเป็นสตางค์",
+    "defect": null
+  },
+  {
+    "id": "PAY-05",
+    "area": "Checkout",
+    "description": "รับเงินโอนบันทึกบัญชีและจำนวนสินค้า",
+    "defect": null
+  },
+  {
+    "id": "PAY-06",
+    "area": "Checkout",
+    "description": "ขายเซ็ตและสินค้าเดี่ยวรวมรายการตัดสต็อกครั้งเดียว",
+    "defect": null
+  },
+  {
+    "id": "PAY-07",
+    "area": "Checkout",
+    "description": "สต็อกเปลี่ยนก่อนยืนยันไม่เขียนออเดอร์บางส่วน",
+    "defect": null
+  },
+  {
+    "id": "PAY-08",
+    "area": "Checkout",
+    "description": "สินค้าในตะกร้าถูกลบก่อนยืนยันไม่บันทึก",
+    "defect": null
+  },
+  {
+    "id": "PAY-09",
+    "area": "Checkout",
+    "description": "Firestore ปฏิเสธเขียนต้องคืนสถานะและเก็บตะกร้า",
+    "defect": null
+  },
+  {
+    "id": "PAY-10",
+    "area": "Checkout",
+    "description": "กดยืนยันพร้อมกันสองครั้งสร้างออเดอร์เดียว",
+    "defect": null
+  },
+  {
+    "id": "PAY-11",
+    "area": "Checkout",
+    "description": "ไม่คิดเงินจากยอดเก่าหลังแก้ตะกร้าในหน้ารับเงิน",
+    "defect": "DEF-04"
+  },
+  {
+    "id": "PAY-12",
+    "area": "Checkout",
+    "description": "Order ID ไม่ซ้ำเมื่อขายภายในมิลลิวินาทีเดียว",
+    "defect": "DEF-05"
+  },
+  {
+    "id": "PAY-13",
+    "area": "Checkout",
+    "description": "ล้างอักขระและทศนิยมเกินสองตำแหน่งจากยอดเงินสด",
+    "defect": null
+  },
+  {
+    "id": "PAY-14",
+    "area": "Checkout",
+    "description": "สต็อกไม่ใช่จำนวนเต็มไม่อนุญาตขาย",
+    "defect": null
+  },
+  {
+    "id": "QR-01",
+    "area": "PromptPay",
+    "description": "CRC16 ตรง known vector 123456789",
+    "defect": null
+  },
+  {
+    "id": "QR-02",
+    "area": "PromptPay",
+    "description": "Payload มีเบอร์ไทยและยอดเงินสองทศนิยม",
+    "defect": null
+  },
+  {
+    "id": "QR-03",
+    "area": "PromptPay",
+    "description": "QR อ้างอิงใหม่แต่ยอดเงินเดิม",
+    "defect": null
+  },
+  {
+    "id": "QR-04",
+    "area": "PromptPay",
+    "description": "reference ล้างอักขระและจำกัดความยาว",
+    "defect": null
+  },
+  {
+    "id": "INV-01",
+    "area": "Inventory",
+    "description": "กรองผู้ขายและประเภทและนับจำนวนรายการ",
+    "defect": null
+  },
+  {
+    "id": "INV-02",
+    "area": "Inventory",
+    "description": "ตัวกรองไม่มีผลลัพธ์มี empty state",
+    "defect": "DEF-12"
+  },
+  {
+    "id": "INV-03",
+    "area": "Inventory",
+    "description": "สร้างสินค้าเดี่ยวพร้อมราคาและสต็อก",
+    "defect": null
+  },
+  {
+    "id": "INV-04",
+    "area": "Inventory",
+    "description": "ปฏิเสธข้อมูลสินค้า {\"input-prod-name\":\"\"}",
+    "defect": null
+  },
+  {
+    "id": "INV-05",
+    "area": "Inventory",
+    "description": "ปฏิเสธข้อมูลสินค้า {\"input-prod-price\":-1}",
+    "defect": null
+  },
+  {
+    "id": "INV-06",
+    "area": "Inventory",
+    "description": "ปฏิเสธข้อมูลสินค้า {\"input-prod-stock\":-1}",
+    "defect": null
+  },
+  {
+    "id": "INV-07",
+    "area": "Inventory",
+    "description": "ปฏิเสธข้อมูลสินค้า {\"input-prod-stock\":1.5}",
+    "defect": null
+  },
+  {
+    "id": "INV-08",
+    "area": "Inventory",
+    "description": "แก้ราคา/ชื่อโดยไม่เปลี่ยนรูปเดิม",
+    "defect": null
+  },
+  {
+    "id": "INV-09",
+    "area": "Inventory",
+    "description": "ยกเลิกเพิ่มสินค้าไม่เขียนข้อมูล",
+    "defect": null
+  },
+  {
+    "id": "INV-10",
+    "area": "Inventory",
+    "description": "ลบสินค้าตามยืนยัน",
+    "defect": null
+  },
+  {
+    "id": "INV-11",
+    "area": "Inventory",
+    "description": "ไม่ลบสินค้าเมื่อยกเลิกยืนยัน",
+    "defect": null
+  },
+  {
+    "id": "INV-12",
+    "area": "Inventory",
+    "description": "ข้อผิดพลาดบันทึกสินค้าแสดงข้อความและปลดล็อก",
+    "defect": null
+  },
+  {
+    "id": "INV-13",
+    "area": "Inventory",
+    "description": "แก้สินค้าค้างไว้ต้องไม่ทับสต็อกที่ถูกขายไปแล้ว",
+    "defect": "DEF-06"
+  },
+  {
+    "id": "SORT-01",
+    "area": "Ordering",
+    "description": "สินค้าใหม่อยู่ก่อนสินค้าที่ไม่มี createdAt",
+    "defect": null
+  },
+  {
+    "id": "SORT-02",
+    "area": "Ordering",
+    "description": "ย้ายจากท้ายมาแรกเขียน rank ถูกต้อง",
+    "defect": null
+  },
+  {
+    "id": "SORT-03",
+    "area": "Ordering",
+    "description": "rank ซ้ำกลางรายการใช้ atomic batch",
+    "defect": null
+  },
+  {
+    "id": "SORT-04",
+    "area": "Ordering",
+    "description": "ย้ายตัวเองหรือ ID ไม่พบไม่เขียน",
+    "defect": null
+  },
+  {
+    "id": "SORT-05",
+    "area": "Ordering",
+    "description": "เขียนลำดับล้มเหลวแสดงข้อความ",
+    "defect": null
+  },
+  {
+    "id": "SORT-06",
+    "area": "Ordering",
+    "description": "ลูกศรคีย์บอร์ดย้ายลำดับ",
+    "defect": null
+  },
+  {
+    "id": "SORT-07",
+    "area": "Ordering",
+    "description": "drag and drop ส่ง target ถูกต้อง",
+    "defect": null
+  },
+  {
+    "id": "SORT-08",
+    "area": "Ordering",
+    "description": "touch drag จัดลำดับได้",
+    "defect": null
+  },
+  {
+    "id": "CAT-01",
+    "area": "Categories",
+    "description": "เลือกหมวดหมู่เดิมแบบไม่แยกตัวพิมพ์",
+    "defect": null
+  },
+  {
+    "id": "CAT-02",
+    "area": "Categories",
+    "description": "เพิ่มหมวดหมู่ใหม่และค้นหาได้",
+    "defect": null
+  },
+  {
+    "id": "CAT-03",
+    "area": "Categories",
+    "description": "คีย์บอร์ด Enter เพิ่มประเภทใหม่ Escape ปิด",
+    "defect": null
+  },
+  {
+    "id": "CAT-04",
+    "area": "Categories",
+    "description": "บันทึกสีแล้ว tag ทุกจุดใช้สีเดียวกัน",
+    "defect": null
+  },
+  {
+    "id": "CAT-05",
+    "area": "Categories",
+    "description": "สีพื้นสว่างใช้ตัวอักษรเข้ม",
+    "defect": null
+  },
+  {
+    "id": "CAT-06",
+    "area": "Categories",
+    "description": "สีผิดรูปแบบ fallback ปลอดภัย",
+    "defect": null
+  },
+  {
+    "id": "CAT-07",
+    "area": "Categories",
+    "description": "บันทึกสีล้มเหลวแจ้งและเปิดปุ่มคืน",
+    "defect": null
+  },
+  {
+    "id": "SELL-01",
+    "area": "Sellers",
+    "description": "เลือกผู้ขาย canonical และเพิ่มคนใหม่",
+    "defect": null
+  },
+  {
+    "id": "SELL-02",
+    "area": "Sellers",
+    "description": "assign ผู้ขายให้สินค้า",
+    "defect": null
+  },
+  {
+    "id": "SELL-03",
+    "area": "Sellers",
+    "description": "สีผู้ขายเข้มใช้สีตัวอักษรขาว",
+    "defect": null
+  },
+  {
+    "id": "SELL-04",
+    "area": "Sellers",
+    "description": "เปลี่ยนชื่อผู้ขายทุกสินค้าเป็น batch",
+    "defect": null
+  },
+  {
+    "id": "SELL-05",
+    "area": "Sellers",
+    "description": "ปฏิเสธชื่อซ้ำและชื่อว่าง",
+    "defect": null
+  },
+  {
+    "id": "SELL-06",
+    "area": "Sellers",
+    "description": "rename ล้มเหลวไม่อัปเดตบางสินค้า",
+    "defect": null
+  },
+  {
+    "id": "SELL-07",
+    "area": "Sellers",
+    "description": "rename ขณะกรองสต็อกย้ายตัวกรองตามชื่อใหม่",
+    "defect": "DEF-07"
+  },
+  {
+    "id": "SELL-08",
+    "area": "Sellers",
+    "description": "เปิด bubble ผู้ขายและค้นหาตัวเลือก",
+    "defect": null
+  },
+  {
+    "id": "IMG-01",
+    "area": "Images",
+    "description": "zoom จำกัด 25%-250%",
+    "defect": null
+  },
+  {
+    "id": "IMG-02",
+    "area": "Images",
+    "description": "zoom out ใช้ contain และ focus ถูก clamp",
+    "defect": null
+  },
+  {
+    "id": "IMG-03",
+    "area": "Images",
+    "description": "ลูกศรปรับ crop ได้ทั้งสองแกน",
+    "defect": null
+  },
+  {
+    "id": "IMG-04",
+    "area": "Images",
+    "description": "pointer drag ปรับ crop สองแกนและ cancel",
+    "defect": null
+  },
+  {
+    "id": "IMG-05",
+    "area": "Images",
+    "description": "compress image คุมขนาด payload",
+    "defect": null
+  },
+  {
+    "id": "IMG-06",
+    "area": "Images",
+    "description": "ไฟล์อ่านไม่ได้แจ้ง error",
+    "defect": null
+  },
+  {
+    "id": "IMG-07",
+    "area": "Images",
+    "description": "รูปใหญ่เกินแม้ย่อแล้วถูกปฏิเสธ",
+    "defect": null
+  },
+  {
+    "id": "IMG-08",
+    "area": "Images",
+    "description": "อัปโหลดสินค้าและบันทึก focus",
+    "defect": null
+  },
+  {
+    "id": "BND-01",
+    "area": "Bundles",
+    "description": "เซ็ตใหม่ยังไม่เลือกสินค้า ไม่แสดงเลขศูนย์ทุกสินค้า",
+    "defect": null
+  },
+  {
+    "id": "BND-02",
+    "area": "Bundles",
+    "description": "เพิ่มรายการเริ่มหนึ่งและไม่เลือกซ้ำ/ไม่เลือกเซ็ตซ้อน",
+    "defect": null
+  },
+  {
+    "id": "BND-03",
+    "area": "Bundles",
+    "description": "เพิ่มลดจำนวนจำกัด 1 ถึง 9999",
+    "defect": null
+  },
+  {
+    "id": "BND-04",
+    "area": "Bundles",
+    "description": "นำสินค้าออกจากเซ็ต",
+    "defect": null
+  },
+  {
+    "id": "BND-05",
+    "area": "Bundles",
+    "description": "เซ็ตว่างบันทึกไม่ได้",
+    "defect": null
+  },
+  {
+    "id": "BND-06",
+    "area": "Bundles",
+    "description": "บันทึกสูตรเฉพาะสินค้าที่เลือก",
+    "defect": null
+  },
+  {
+    "id": "BND-07",
+    "area": "Bundles",
+    "description": "แก้เซ็ตโหลดสูตรเดิม",
+    "defect": null
+  },
+  {
+    "id": "BND-08",
+    "area": "Bundles",
+    "description": "สูตรอ้างอิงสินค้าที่ถูกลบต้องไม่หายเงียบ",
+    "defect": null
+  },
+  {
+    "id": "BND-09",
+    "area": "Bundles",
+    "description": "คำนวณจำนวนเซ็ตจากส่วนประกอบที่น้อยสุด",
+    "defect": null
+  },
+  {
+    "id": "BND-10",
+    "area": "Bundles",
+    "description": "รวมส่วนประกอบซ้ำและปฏิเสธจำนวนผิด",
+    "defect": null
+  },
+  {
+    "id": "BND-11",
+    "area": "Bundles",
+    "description": "บันทึกผิดพลาดไม่ปิดฟอร์มและปลดปุ่ม",
+    "defect": null
+  },
+  {
+    "id": "BND-12",
+    "area": "Bundles",
+    "description": "อัปโหลด cover บันทึกและลบรูปปกได้",
+    "defect": null
+  },
+  {
+    "id": "BND-13",
+    "area": "Bundles",
+    "description": "cover ไฟล์ไม่ใช่รูปแจ้ง error และเก็บรูปเดิม",
+    "defect": null
+  },
+  {
+    "id": "BND-14",
+    "area": "Bundles",
+    "description": "ไม่เปลี่ยนรูปเมื่อแก้ชื่อเซ็ตอย่างเดียว",
+    "defect": null
+  },
+  {
+    "id": "ACC-01",
+    "area": "Accounts",
+    "description": "เพิ่มบัญชีใหม่และบัญชีแรกเป็น default",
+    "defect": null
+  },
+  {
+    "id": "ACC-02",
+    "area": "Accounts",
+    "description": "ปฏิเสธชื่อบัญชีว่างและเบอร์สั้น",
+    "defect": null
+  },
+  {
+    "id": "ACC-03",
+    "area": "Accounts",
+    "description": "เปลี่ยนบัญชีหลักอัปเดต QR",
+    "defect": null
+  },
+  {
+    "id": "ACC-04",
+    "area": "Accounts",
+    "description": "เปิดปิดการจัดการบัญชีและลบบัญชี",
+    "defect": null
+  },
+  {
+    "id": "ACC-05",
+    "area": "Accounts",
+    "description": "ปฏิเสธเบอร์ PromptPay ที่ไม่ใช่ตัวเลข",
+    "defect": "DEF-08"
+  },
+  {
+    "id": "ACC-06",
+    "area": "Accounts",
+    "description": "ลบบัญชีสุดท้ายต้องไม่ใช้บัญชีเดิมรับโอน",
+    "defect": "DEF-09"
+  },
+  {
+    "id": "RPT-01",
+    "area": "Reports",
+    "description": "ยอดรวมรายได้ ออเดอร์ และจำนวนชิ้นจริง",
+    "defect": null
+  },
+  {
+    "id": "RPT-02",
+    "area": "Reports",
+    "description": "รายละเอียดเซ็ตแสดง 3 เซ็ต A6 B3 รวม9",
+    "defect": null
+  },
+  {
+    "id": "RPT-03",
+    "area": "Reports",
+    "description": "สูตรเซ็ตปัจจุบันเปลี่ยนไม่กระทบประวัติ",
+    "defect": null
+  },
+  {
+    "id": "RPT-04",
+    "area": "Reports",
+    "description": "กราฟชิ้นขายดีรวมจาก stockItems ไม่ใช่จำนวนเซ็ต",
+    "defect": null
+  },
+  {
+    "id": "RPT-05",
+    "area": "Reports",
+    "description": "ยอดขายประเภทไม่รวมราคาเซ็ตซ้ำกับส่วนประกอบ",
+    "defect": null
+  },
+  {
+    "id": "RPT-06",
+    "area": "Reports",
+    "description": "ประวัติรุ่นเก่าไม่มี stockItems ยังนับถูก",
+    "defect": null
+  },
+  {
+    "id": "RPT-07",
+    "area": "Reports",
+    "description": "ไม่มีประวัติมี empty state",
+    "defect": null
+  },
+  {
+    "id": "NOTE-01",
+    "area": "Order notes",
+    "description": "บันทึกโน้ตและเว้นบรรทัด",
+    "defect": null
+  },
+  {
+    "id": "NOTE-02",
+    "area": "Order notes",
+    "description": "ยกเลิกโน้ตไม่เขียนข้อมูล",
+    "defect": null
+  },
+  {
+    "id": "NOTE-03",
+    "area": "Order notes",
+    "description": "บันทึกล้มเหลวแสดง error และเก็บ dialog",
+    "defect": null
+  },
+  {
+    "id": "NOTE-04",
+    "area": "Order notes",
+    "description": "โน้ตที่เป็น HTML ถูก escape",
+    "defect": null
+  },
+  {
+    "id": "CSV-01",
+    "area": "Export",
+    "description": "ไม่มีข้อมูลไม่ดาวน์โหลด CSV",
+    "defect": null
+  },
+  {
+    "id": "CSV-02",
+    "area": "Export",
+    "description": "CSV escape quotes และขึ้นบรรทัดใหม่",
+    "defect": null
+  },
+  {
+    "id": "CSV-03",
+    "area": "Export",
+    "description": "CSV จำนวนชิ้นตรงกับรายงานเมื่อขายเซ็ต",
+    "defect": "DEF-10"
+  },
+  {
+    "id": "CSV-04",
+    "area": "Export",
+    "description": "CSV มีโน้ตที่บันทึกในออเดอร์",
+    "defect": "DEF-11"
+  },
+  {
+    "id": "DEL-01",
+    "area": "Restore stock",
+    "description": "ลบออเดอร์เซ็ตคืนจำนวนจริง",
+    "defect": null
+  },
+  {
+    "id": "DEL-02",
+    "area": "Restore stock",
+    "description": "ลบซ้ำไม่คืนสต็อกซ้ำ",
+    "defect": null
+  },
+  {
+    "id": "DEL-03",
+    "area": "Restore stock",
+    "description": "ลบพร้อมกันคืนครั้งเดียว",
+    "defect": null
+  },
+  {
+    "id": "DEL-04",
+    "area": "Restore stock",
+    "description": "สินค้าที่ถูกลบคืนไม่ได้แต่ห้ามคืนบางส่วน",
+    "defect": null
+  },
+  {
+    "id": "DEL-05",
+    "area": "Restore stock",
+    "description": "คืนสต็อกไม่สำเร็จห้ามลบออเดอร์",
+    "defect": null
+  },
+  {
+    "id": "DEL-06",
+    "area": "Restore stock",
+    "description": "ยกเลิกยืนยันลบไม่เปลี่ยนข้อมูล",
+    "defect": null
+  },
+  {
+    "id": "DEL-07",
+    "area": "Restore stock",
+    "description": "ล้างประวัติอย่างเดียวไม่คืนสต็อก",
+    "defect": null
+  },
+  {
+    "id": "DEL-08",
+    "area": "Restore stock",
+    "description": "ออเดอร์เก่า items ซ้ำต้องรวมจำนวนก่อนคืน",
+    "defect": null
+  },
+  {
+    "id": "CON-01",
+    "area": "Concurrency",
+    "description": "สองเครื่องแย่งสต็อกสินค้าเดียวกันต้องไม่ขายเกิน",
+    "defect": null
+  },
+  {
+    "id": "CON-02",
+    "area": "Concurrency",
+    "description": "สองเครื่องลบออเดอร์เดียวกันคืนครั้งเดียว",
+    "defect": null
+  },
+  {
+    "id": "STAB-01",
+    "area": "Stability",
+    "description": "สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error",
+    "defect": null
+  },
+  {
+    "id": "STAB-02",
+    "area": "Stability",
+    "description": "render สินค้า500รายการและค้นหาถูกต้อง",
+    "defect": null
+  },
+  {
+    "id": "STAB-03",
+    "area": "Stability",
+    "description": "render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน",
+    "defect": null
+  },
+  {
+    "id": "VIEW-01",
+    "area": "Viewport",
+    "description": "resize ใช้ความสูง visualViewport เมื่อมี",
+    "defect": null
+  },
+  {
+    "id": "VIEW-02",
+    "area": "Viewport",
+    "description": "resize fallback window.innerHeight",
+    "defect": null
+  }
+]

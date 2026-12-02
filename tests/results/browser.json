@@ -1,0 +1,67 @@
+{
+  "environment": "CUA Chromium; isolated fixture; device-size emulation, not physical iPad/Safari",
+  "tests": [
+    {
+      "id": "BROWSER-01",
+      "description": "Payment focus and basket total remain consistent",
+      "status": "FAIL",
+      "defect": "DEF-04",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '฿170.00'\n- '฿130.00'\n     ^\n"
+    },
+    {
+      "id": "BROWSER-02",
+      "description": "Mixed basket cash sale reports physical units",
+      "status": "PASS"
+    },
+    {
+      "id": "BROWSER-03",
+      "description": "Save and display order note",
+      "status": "PASS"
+    },
+    {
+      "id": "BROWSER-04",
+      "description": "Expand historical bundle contents",
+      "status": "PASS"
+    },
+    {
+      "id": "BROWSER-05",
+      "description": "Delete restores underlying stock",
+      "status": "PASS"
+    },
+    {
+      "id": "BROWSER-06",
+      "description": "Tablet viewport contains checkout footer",
+      "status": "PASS",
+      "evidence": {
+        "bottom": 768,
+        "height": 768,
+        "scrollWidth": 1024,
+        "width": 1024
+      }
+    },
+    {
+      "id": "BROWSER-07",
+      "description": "Mobile viewport does not overflow horizontally",
+      "status": "PASS",
+      "evidence": {
+        "scrollWidth": 390,
+        "width": 390
+      }
+    },
+    {
+      "id": "BROWSER-08",
+      "description": "Decode/compress/save image and maintain 3:2 preview",
+      "status": "PASS",
+      "evidence": {
+        "bytes": 3695,
+        "loaded": true,
+        "ratio": 1.5000915583226515
+      }
+    },
+    {
+      "id": "BROWSER-09",
+      "description": "Remove saved bundle cover",
+      "status": "PASS"
+    }
+  ]
+}

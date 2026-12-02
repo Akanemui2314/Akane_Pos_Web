@@ -1,0 +1,17 @@
+{
+  "name": "akane-pos-web-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "test:tap": "node --test tests/site.test.cjs",
+    "test:browser-fixture": "node tests/browser-server.cjs",
+    "test:report": "node tests/build-report.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
