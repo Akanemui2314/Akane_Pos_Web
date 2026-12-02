@@ -1,0 +1,30 @@
+[
+  {
+    "file": "qr-default.jpg",
+    "phone": "0812345678",
+    "amount": 130,
+    "label": "TEST ACCOUNT ONLY",
+    "displayAmount": "฿130.00"
+  },
+  {
+    "file": "qr-refreshed.jpg",
+    "phone": "0812345678",
+    "amount": 130,
+    "label": "TEST ACCOUNT ONLY",
+    "displayAmount": "฿130.00"
+  },
+  {
+    "file": "qr-changed-receiver.jpg",
+    "phone": "0898765432",
+    "amount": 130,
+    "label": "TEST SECOND RECEIVER",
+    "displayAmount": "฿130.00"
+  },
+  {
+    "file": "qr-back-from-cash.jpg",
+    "phone": "0898765432",
+    "amount": 130,
+    "label": "TEST SECOND RECEIVER",
+    "displayAmount": "฿130.00"
+  }
+]

@@ -175,6 +175,7 @@
 
     <!-- TAB 3: REPORT -->
     <main id="tab-report" class="flex-1 p-4 md:p-6 hidden space-y-6 bg-white w-full">
+      <p id="report-data-status" role="status" class="hidden text-sm text-rose-600"></p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-pastel-orange/60 border border-pastel-orange p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">ยอดขายรวมทั้งหมด</p><p id="rpt-total-revenue" class="text-3xl font-extrabold mt-1 text-pastel-dark">฿0.00</p></div>
         <div class="bg-pastel-pink/60 border border-pastel-pink p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">จำนวนออเดอร์สำเร็จ</p><p id="rpt-total-orders" class="text-3xl font-extrabold mt-1 text-pastel-dark">0</p></div>
@@ -259,10 +260,10 @@
     </form>
   </dialog>
   <!-- MODAL PAYMENT -->
-  <div id="modal-payment" onclick="if (event.target === this) closePaymentModal()" class="fixed inset-0 hidden flex justify-center items-center z-50 p-4">
+  <div id="modal-payment" role="dialog" aria-modal="true" aria-labelledby="payment-title" tabindex="-1" onclick="if (event.target === this) closePaymentModal()" class="fixed inset-0 hidden flex justify-center items-center z-50 p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl relative border">
       <div class="bg-pastel-green -mx-6 -mt-6 p-4 text-white mb-4 rounded-t-3xl flex justify-between items-center">
-        <div><p class="text-[10px] tracking-widest uppercase opacity-80 text-left">ชำระเงิน</p><p class="text-xs font-medium text-left">เลือกเงินสดหรือสแกนจ่าย</p></div>
+        <div><p id="payment-title" class="text-[10px] tracking-widest uppercase opacity-80 text-left">ชำระเงิน</p><p class="text-xs font-medium text-left">เลือกเงินสดหรือสแกนจ่าย</p></div>
         <button onclick="openManageAccountsModal()" class="bg-white/20 text-white text-[11px] px-2 py-1 rounded-xl"><i class="fa-solid fa-gear"></i> บัญชี</button>
       </div>
       <div class="grid grid-cols-2 gap-2 mb-4">
@@ -274,7 +275,8 @@
       <div class="mb-3 text-left">
         <select id="acc-select-dropdown" onchange="changeActiveAccount(this.value)" class="w-full bg-slate-50 border text-pastel-dark text-xs font-semibold rounded-xl p-2"></select>
       </div>
-      <div class="p-2 border-2 border-slate-100 rounded-2xl bg-white mb-2 inline-block">
+      <p id="qr-status" role="status" class="hidden text-xs text-rose-600 mb-3"></p>
+      <div id="qr-display" class="p-2 border-2 border-slate-100 rounded-2xl bg-white mb-2 inline-block">
         <canvas id="qr-canvas" class="w-48 h-48 rounded-xl object-contain"></canvas>
       </div>
       <p class="text-xs text-slate-500 mb-3">ชื่อบัญชี: <strong id="pmt-acc-name" class="text-pastel-dark"></strong></p>
@@ -374,12 +376,13 @@
   <script>
     function handleLogout() { sessionStorage.clear(); window.location.replace('login.html'); }
 
-    let savedAccounts = [], activeAccount = { name: 'สุชานันท์ นิรันดร', promptpay: '0850914836' };
+    let savedAccounts = [], activeAccount = null, accountsStatus = 'loading', accountChanging = false, qrRenderFailed = false;
+    let salesHistoryStatus = 'loading';
     let products = [], salesHistory = [], cart = [], currentCategory = 'ALL';
     let currentTotalAmount = 0;
     let qrRefreshToken = '';
     let categoryChartInstance = null, topProductsChartInstance = null;
-    let currentImageBase64 = '', originalProductImage = '', currentFocusX = 50, currentFocusY = 15;
+    let currentImageBase64 = '', originalProductImage = '', originalProductStock = null, currentFocusX = 50, currentFocusY = 15;
     let searchTimer = null;
 
     // ⚡ ระบบ Debounce ช่วยให้พิมพ์ช่องค้นหาบน PC ไม่หน่วง
@@ -655,14 +658,21 @@
           if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
         }, showDataError);
         window.fbOnSnapshot(window.fbCollection(window.db, "salesHistory"), snap => {
+          salesHistoryStatus = 'ready';
           salesHistory = []; snap.forEach(d => salesHistory.push({ docId: d.id, ...d.data() }));
           salesHistory.sort((a, b) => b.timestamp - a.timestamp);
           if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
+        }, error => {
+          console.error('Sales history:', error); salesHistoryStatus = 'error';
+          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
         });
         window.fbOnSnapshot(window.fbCollection(window.db, "accounts"), snap => {
+          accountsStatus = 'ready';
           savedAccounts = []; snap.forEach(d => savedAccounts.push({ docId: d.id, ...d.data() }));
-          if (savedAccounts.length > 0) activeAccount = savedAccounts.find(a => a.isDefault) || savedAccounts[0];
-          renderAccountDropdown(); renderAccountsList();
+          selectValidAccount(); renderAccountDropdown(); renderAccountsList(); syncAccountPaymentUI();
+        }, error => {
+          console.error('Accounts:', error); accountsStatus = 'error'; activeAccount = null;
+          renderAccountDropdown(); syncAccountPaymentUI();
         });
     }
     window.addEventListener('firebase-ready', startCloudData);
@@ -790,6 +800,7 @@
         if (!extraSellers.includes(name)) extraSellers.push(name);
         products.forEach(p => { if ((p.person || '').trim() === oldName) p.person = name; });
         if (currentPerson === oldName) currentPerson = name;
+        if (inventoryPerson === oldName) inventoryPerson = name;
         const input = document.getElementById('input-prod-person');
         if (input.value.trim() === oldName) input.value = name;
         renderPersonFilters(); renderPOSProducts(); renderInventoryTable();
@@ -923,7 +934,7 @@
       });
     }
     function addToCart(id) {
-      if (savingPayment) return;
+      if (savingPayment || paymentIsOpen()) return;
       const product = products.find(p => p.docId === id);
       if (!product) return;
       const next = cart.map(p => ({ ...p }));
@@ -935,7 +946,7 @@
       } catch (error) { alert(error.message); }
     }
     function updateCartQty(id, delta) {
-      if (savingPayment) return;
+      if (savingPayment || paymentIsOpen()) return;
       const next = cart.map(p => ({ ...p }));
       const item = next.find(p => p.docId === id);
       if (!item) return;
@@ -1079,7 +1090,7 @@
       finally { bundleSaving = false; document.getElementById('bundle-recipe').disabled = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; }
     });
 
-    function clearCart() { if (savingPayment) return; cart = []; renderCart(); }
+    function clearCart() { if (savingPayment || paymentIsOpen()) return; cart = []; renderCart(); }
 
     function renderCart() {
       document.getElementById('cart-items-container').innerHTML = cart.length === 0 ? `<div class="text-center text-slate-300 py-12 text-xs">ตะกร้าว่างเปล่า</div>` : cart.map(i => `
@@ -1098,7 +1109,10 @@
     let savingPayment = false;
     const money = amount => `฿${amount.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
+    function paymentIsOpen() { return !document.getElementById('modal-payment').classList.contains('hidden'); }
+
     function setPaymentMethod(method) {
+      if (savingPayment || !['cash','promptpay'].includes(method)) return;
       paymentMethod = method;
       document.getElementById('promptpay-payment').classList.toggle('hidden', method !== 'promptpay');
       document.getElementById('cash-payment').classList.toggle('hidden', method !== 'cash');
@@ -1120,32 +1134,57 @@
       const valid = input.value !== '' && input.validity.valid && Number.isFinite(received) && Math.round(received * 100) >= Math.round(currentTotalAmount * 100);
       document.getElementById('cash-change').innerText = money(valid ? (Math.round(received * 100) - Math.round(currentTotalAmount * 100)) / 100 : 0);
       document.getElementById('cash-message').innerText = valid ? '' : 'กรอกยอดรับเงินให้ครบยอดชำระ';
-      document.getElementById('btn-confirm-payment').disabled = savingPayment || (paymentMethod === 'cash' && !valid);
+      document.getElementById('btn-confirm-payment').disabled = savingPayment || accountChanging || (paymentMethod === 'cash' ? !valid : !canUsePromptPay());
     }
 
     function openPaymentModal() {
-      if (!cart.length || savingPayment) return;
-      currentTotalAmount = cart.reduce((s,i)=>s+(i.price*i.qty),0);
+      if (!cart.length || savingPayment || paymentIsOpen()) return;
+      currentTotalAmount = cart.reduce((sum,item)=>sum+Math.round(item.price*100)*item.qty,0)/100;
       document.getElementById('pmt-amount').innerText = `฿${currentTotalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
-      document.getElementById('pmt-acc-name').innerText = activeAccount.name;
+      document.getElementById('pmt-acc-name').innerText = activeAccount?.name || '';
       renderAccountDropdown();
       document.getElementById('cash-received').value = '';
       setPaymentMethod('promptpay');
       document.getElementById('modal-payment').classList.remove('hidden');
+      document.getElementById('app-main').inert = document.getElementById('cart-side-panel').inert = true;
+      document.getElementById('modal-payment').focus();
     }
     function closePaymentModal() {
-      if (savingPayment) return;
+      if (savingPayment || !paymentIsOpen()) return;
+      document.getElementById('app-main').inert = document.getElementById('cart-side-panel').inert = false;
       document.getElementById('cash-received').blur();
       document.getElementById('modal-payment').classList.add('hidden');
+      document.getElementById('btn-checkout').focus();
     }
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closePaymentModal(); });
+    document.addEventListener('keydown', event => {
+      if (!paymentIsOpen()) return;
+      const managing = !document.getElementById('modal-manage-accounts').classList.contains('hidden');
+      if (event.key === 'Escape') { event.preventDefault(); if (managing) closeManageAccountsModal(); else closePaymentModal(); }
+      if (event.key !== 'Tab') return;
+      const modal = document.getElementById(managing ? 'modal-manage-accounts' : 'modal-payment');
+      const controls = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]')].filter(el => el.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (!first) { event.preventDefault(); return; }
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !controls.includes(active))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (active === last || !controls.includes(active))) { event.preventDefault(); first.focus(); }
+    });
     function refreshQRCode() {
-      qrRefreshToken = createQRReference();
-      generatePromptPayQR(currentTotalAmount, qrRefreshToken);
+      if (accountsStatus !== 'ready' || accountChanging || !validPromptPayAccount(activeAccount)) { syncAccountPaymentUI(false); return; }
+      try {
+        qrRenderFailed = false;
+        qrRefreshToken = createQRReference();
+        generatePromptPayQR(currentTotalAmount, qrRefreshToken);
+      } catch (error) { console.error('QR render:', error); qrRenderFailed = true; }
+      syncAccountPaymentUI(false);
     }
 
     async function confirmPayment() {
-      if (savingPayment || !cart.length) return;
+      if (savingPayment || !cart.length || !paymentIsOpen()) return;
+      const basketTotal = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.qty, 0) / 100;
+      if (!Number.isFinite(basketTotal) || Math.round(basketTotal * 100) !== Math.round(currentTotalAmount * 100)) {
+        alert('ตะกร้ามีการเปลี่ยนแปลง กรุณาเปิดหน้าชำระเงินใหม่'); closePaymentModal(); return;
+      }
       updateCashChange();
       if (document.getElementById('btn-confirm-payment').disabled) return;
       const received = paymentMethod === 'cash' ? Number(document.getElementById('cash-received').value) : currentTotalAmount;
@@ -1153,9 +1192,10 @@
       savingPayment = true;
       updateCashChange();
       try {
-      let order = { id: 'ORD-' + Date.now().toString().slice(-6), timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p, name:products.find(source => source.docId === p.docId)?.name || p.name || p.docId})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
+      const saleRef = window.fbDoc(window.fbCollection(window.db, 'salesHistory'));
+      const saleId = typeof saleRef === 'string' ? saleRef.split('/').at(-1) : saleRef.id;
+      let order = { id: 'ORD-' + saleId, timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p, name:products.find(source => source.docId === p.docId)?.name || p.name || p.docId})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
         order.stockItems = stockRequirements(order.items).map(p => ({...p, name:saleProductName(p, order)}));
-        const saleRef = window.fbDoc(window.fbCollection(window.db, 'salesHistory'));
         await window.fbRunTransaction(window.db, async transaction => {
           const entries = [];
           for (const item of order.stockItems) {
@@ -1282,10 +1322,12 @@
         return `
           <tr data-product-row="${escapeHTML(p.docId)}" class="border-b hover:bg-slate-50"><td class="p-3"><div class="product-crop-frame w-16 bg-slate-100 rounded-xl flex items-center justify-center">${p.image?`<img loading="lazy" decoding="async" src="${p.image}" style="${cropImageStyle(posY, p.imageZoom, p.focusX)}" class="w-full h-full object-cover">`:'<i class="fa-regular fa-image text-slate-300"></i>'}</div></td><td class="p-3 font-semibold">${escapeHTML(p.name)}</td><td class="p-3 text-xs"><span class="inline-block px-2.5 py-1 rounded-full font-medium" data-inventory-category="${escapeHTML(p.category || 'ทั่วไป')}">${escapeHTML(p.category || 'ทั่วไป')}</span></td><td class="p-3" data-seller-index="${index}"></td><td class="p-3 text-right font-bold">฿${p.price}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded text-xs font-bold ${p.stock>0?'bg-pastel-lightgreen':'bg-rose-100 text-rose-700'}">${p.stock}</span></td><td class="p-3 text-center"><button onclick="openProductModal('${p.docId}')" class="text-pastel-green p-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${p.docId}')" class="text-rose-500 p-1 ml-2"><i class="fa-solid fa-trash"></i></button><button type="button" draggable="true" data-sort-handle="${escapeHTML(p.docId)}" style="touch-action:none" aria-label="ลากจัดลำดับ ${escapeHTML(p.name)}" title="ลากขึ้นลง หรือใช้ปุ่มลูกศร" class="p-2 cursor-grab">☰</button></td></tr>
         `;
-      }).join('');
+      }).join('') || '<tr><td colspan="7" class="p-6 text-center text-sm text-slate-500">ไม่พบสินค้า <button type="button" onclick="clearInventoryFilters()" class="underline">ล้างตัวกรอง</button></td></tr>';
       renderInventorySellerBubbles();
       refreshInventoryCategoryTags();
     }
+
+    function clearInventoryFilters() { inventoryPerson = inventoryCategory = ''; renderInventoryTable(); }
 
     let extraCategories = [];
     let categoryOptionIndex = -1;
@@ -1379,6 +1421,7 @@
       cropDrag = null;
       cropPreview.removeAttribute('src');
       document.getElementById('input-prod-img').value = '';
+      originalProductStock = null;
       currentImageBase64 = originalProductImage = ''; currentFocusX = 50; currentFocusY = 15; currentImageZoom = 1.25;
       updateCropPreview();
       document.getElementById('edit-prod-id').value = '';
@@ -1401,6 +1444,7 @@
           document.getElementById('input-prod-name').value = p.name;
           document.getElementById('input-prod-price').value = p.price;
           document.getElementById('input-prod-stock').value = p.stock;
+          originalProductStock = Number(p.stock);
           document.getElementById('input-prod-category').value = p.category || '';
           document.getElementById('input-prod-person').value = p.person || '';
           currentImageZoom = cropNumber(p.imageZoom, 1, 0.25, 2.5);
@@ -1450,7 +1494,18 @@
         if (imageForSave.length > MAX_PRODUCT_IMAGE_BYTES || payloadBytes > 900000) {
           throw new Error('ข้อมูลรูปยังใหญ่เกินไป กรุณาเลือกรูปใหม่');
         }
-        if (id) await window.fbUpdateDoc(window.fbDoc(window.db, "products", id), data);
+        if (id) {
+          const ref = window.fbDoc(window.db, 'products', id);
+          const stockEdited = stock !== originalProductStock;
+          await window.fbRunTransaction(window.db, async transaction => {
+            const current = await transaction.get(ref);
+            if (!current.exists()) throw new Error('สินค้านี้ถูกลบแล้ว');
+            if (stockEdited && Number(current.data().stock) !== originalProductStock) throw new Error('สต็อกเปลี่ยนระหว่างแก้ไข กรุณาปิดแล้วเปิดสินค้าใหม่ก่อนปรับสต็อก');
+            const changes = { ...data };
+            if (!stockEdited) delete changes.stock;
+            transaction.update(ref, changes);
+          });
+        }
         else await window.fbAddDoc(window.fbCollection(window.db, "products"), { ...data, createdAt: Date.now(), sortOrder: -Date.now() });
         productSaving = false;
         closeProductModal();
@@ -1460,30 +1515,85 @@
 
     async function deleteProduct(id) { if(confirm('ลบสินค้านี้?')) await window.fbDeleteDoc(window.fbDoc(window.db, "products", id)); }
 
+    function validPromptPayAccount(account) { return !!account && /^0[0-9]{9}$/.test(String(account.promptpay || '').replace(/[- ]/g, '')); }
+    function canUsePromptPay() { return accountsStatus === 'ready' && !accountChanging && !qrRenderFailed && typeof QRious === 'function' && validPromptPayAccount(activeAccount); }
+    function selectValidAccount() {
+      const valid = savedAccounts.filter(validPromptPayAccount);
+      activeAccount = valid.find(a => a.isDefault) || valid.find(a => a.docId === activeAccount?.docId) || valid[0] || null;
+    }
+    function syncAccountPaymentUI(renderQR = true) {
+      const ready = canUsePromptPay();
+      const status = document.getElementById('qr-status');
+      status.textContent = (qrRenderFailed || typeof QRious !== 'function') ? 'โหลด QR ไม่สำเร็จ กรุณาโหลดหน้าใหม่ หรือเลือกรับเงินสด'
+        : accountsStatus === 'error' ? 'โหลดบัญชีรับโอนไม่สำเร็จ กรุณาโหลดหน้าใหม่ หรือเลือกรับเงินสด'
+        : accountsStatus === 'loading' ? 'กำลังโหลดบัญชีรับโอน…'
+        : accountChanging ? 'กำลังเปลี่ยนบัญชีรับโอน…' : ready ? '' : 'ยังไม่มีบัญชีรับโอนที่ถูกต้อง กรุณาเพิ่มบัญชี หรือเลือกรับเงินสด';
+      status.classList.toggle('hidden', ready);
+      document.getElementById('qr-display').classList.toggle('hidden', !ready);
+      document.getElementById('method-promptpay').disabled = !ready;
+      document.getElementById('btn-refresh-qr').disabled = !ready;
+      document.getElementById('pmt-acc-name').innerText = activeAccount?.name || '';
+      if (!ready) { const canvas = document.getElementById('qr-canvas'); canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height); }
+      else if (renderQR && paymentIsOpen()) refreshQRCode();
+      updateCashChange();
+    }
     function renderAccountDropdown() {
-      document.getElementById('acc-select-dropdown').innerHTML = savedAccounts.map(a => `<option value="${a.docId}" ${a.docId===activeAccount.docId?'selected':''}>${escapeHTML(a.name)} (${escapeHTML(a.promptpay)})</option>`).join('');
+      const select = document.getElementById('acc-select-dropdown'); select.replaceChildren();
+      if (!savedAccounts.length) { const option = document.createElement('option'); option.textContent = 'ยังไม่มีบัญชีรับโอน'; option.value = ''; select.append(option); }
+      savedAccounts.forEach(account => {
+        const option = document.createElement('option'); option.value = account.docId;
+        option.textContent = account.name + ' (' + account.promptpay + ')';
+        option.selected = account.docId === activeAccount?.docId; option.disabled = !validPromptPayAccount(account); select.append(option);
+      });
+      select.disabled = !canUsePromptPay() || savingPayment;
     }
     async function changeActiveAccount(id) {
-      for(let a of savedAccounts) await window.fbUpdateDoc(window.fbDoc(window.db, "accounts", a.docId), { isDefault: a.docId === id });
-      activeAccount = savedAccounts.find(a => a.docId === id) || activeAccount;
-      document.getElementById('pmt-acc-name').innerText = activeAccount.name;
-      qrRefreshToken = createQRReference();
-      generatePromptPayQR(currentTotalAmount, qrRefreshToken);
+      if (savingPayment || accountChanging) return;
+      const chosen = savedAccounts.find(a => a.docId === id);
+      if (accountsStatus !== 'ready' || !validPromptPayAccount(chosen)) return;
+      accountChanging = true; renderAccountDropdown(); syncAccountPaymentUI();
+      try {
+        const batch = window.fbWriteBatch(window.db);
+        savedAccounts.forEach(account => batch.update(window.fbDoc(window.db, 'accounts', account.docId), { isDefault:account.docId === id }));
+        await batch.commit();
+        savedAccounts = savedAccounts.map(account => ({...account,isDefault:account.docId === id}));
+        activeAccount = savedAccounts.find(account => account.docId === id);
+      } catch (error) { alert('เปลี่ยนบัญชีไม่สำเร็จ: ' + error.message); }
+      finally { accountChanging = false; renderAccountDropdown(); syncAccountPaymentUI(); }
     }
-    function openManageAccountsModal() { renderAccountsList(); document.getElementById('modal-manage-accounts').classList.remove('hidden'); }
-    function closeManageAccountsModal() { document.getElementById('modal-manage-accounts').classList.add('hidden'); renderAccountDropdown(); }
+    function openManageAccountsModal() {
+      if (savingPayment) return;
+      renderAccountsList(); document.getElementById('modal-manage-accounts').classList.remove('hidden');
+      document.getElementById('modal-payment').inert = true;
+      document.getElementById('acc-new-name').focus();
+    }
+    function closeManageAccountsModal() {
+      document.getElementById('modal-manage-accounts').classList.add('hidden'); document.getElementById('modal-payment').inert = false;
+      renderAccountDropdown(); if (paymentIsOpen()) document.getElementById('modal-payment').focus();
+    }
     function renderAccountsList() {
       document.getElementById('accounts-list-container').innerHTML = savedAccounts.map(a => `
         <div class="flex justify-between items-center bg-slate-50 p-2 rounded-xl border text-xs"><div><p class="font-bold">${escapeHTML(a.name)}</p><p class="text-slate-500 font-mono">${escapeHTML(a.promptpay)}</p></div><button onclick="deleteAccount('${a.docId}')" class="text-rose-500 p-1"><i class="fa-solid fa-trash"></i></button></div>
       `).join('');
     }
     async function addNewAccount() {
+      if (savingPayment || accountChanging) return;
       let name = document.getElementById('acc-new-name').value.trim(), pp = document.getElementById('acc-new-pp').value.trim().replace(/[- ]/g,'');
-      if(!name || pp.length < 10) return alert('กรอกข้อมูลบัญชีไม่ถูกต้อง');
-      await window.fbAddDoc(window.fbCollection(window.db, "accounts"), { name, promptpay: pp, isDefault: savedAccounts.length === 0 });
-      document.getElementById('acc-new-name').value = ''; document.getElementById('acc-new-pp').value = ''; renderAccountsList();
+      if (!name || !validPromptPayAccount({promptpay:pp})) return alert('กรอกชื่อบัญชีและเบอร์โทรพร้อมเพย์ 10 หลักให้ถูกต้อง');
+      try {
+        await window.fbAddDoc(window.fbCollection(window.db, 'accounts'), { name, promptpay:pp, isDefault:!savedAccounts.some(validPromptPayAccount) });
+        document.getElementById('acc-new-name').value = ''; document.getElementById('acc-new-pp').value = ''; renderAccountsList();
+      } catch (error) { alert('เพิ่มบัญชีไม่สำเร็จ: ' + error.message); }
     }
-    async function deleteAccount(id) { if(confirm('ลบบัญชีนี้?')) await window.fbDeleteDoc(window.fbDoc(window.db, "accounts", id)); }
+    async function deleteAccount(id) {
+      if (savingPayment || accountChanging || !confirm('ลบบัญชีนี้?')) return;
+      accountChanging = true; syncAccountPaymentUI();
+      try {
+        await window.fbDeleteDoc(window.fbDoc(window.db, 'accounts', id));
+        savedAccounts = savedAccounts.filter(account => account.docId !== id); selectValidAccount();
+      } catch (error) { alert('ลบบัญชีไม่สำเร็จ: ' + error.message); }
+      finally { accountChanging = false; renderAccountDropdown(); renderAccountsList(); syncAccountPaymentUI(); }
+    }
 
     function saleProductName(part, order) {
       if (part.name) return part.name;
@@ -1532,6 +1642,10 @@
     }
 
     function renderReports() {
+      const dataStatus = document.getElementById('report-data-status');
+      dataStatus.textContent = salesHistoryStatus === 'error' ? 'โหลดประวัติไม่สำเร็จ รายงานอาจไม่ครบ กรุณาโหลดหน้าใหม่'
+        : salesHistoryStatus === 'loading' ? 'กำลังโหลดประวัติการขาย…' : '';
+      dataStatus.classList.toggle('hidden', salesHistoryStatus === 'ready');
       let rev = salesHistory.reduce((s,o)=>s+o.totalAmount,0), ord = salesHistory.length, itm = salesHistory.reduce((s,o)=>s+soldStockItems(o).reduce((n,p)=>n+p.qty,0),0);
       document.getElementById('rpt-total-revenue').innerText = `฿${rev.toLocaleString('th-TH',{minimumFractionDigits:2})}`;
       document.getElementById('rpt-total-orders').innerText = ord;
@@ -1680,11 +1794,17 @@
     }
     function exportToCSV() {
       if(salesHistory.length === 0) return alert('ไม่มีข้อมูล');
-      let csv = "data:text/csv;charset=utf-8,\uFEFFTimestamp,Order ID,Items,Total Qty,Amount,Payment Method,Cash Received,Change\n";
+      if (salesHistoryStatus === 'error') return alert('โหลดประวัติไม่สำเร็จ กรุณาโหลดใหม่ก่อนส่งออก');
+      let csv = "data:text/csv;charset=utf-8,\uFEFFTimestamp,Order ID,Items,Total Qty,Amount,Payment Method,Cash Received,Change,Sale Units,Bundle Breakdown,Order Note\n";
       const csvText = value => String(value ?? '').replace(/"/g, '""');
-      salesHistory.forEach(o => { csv += `"${csvText(o.dateStr)}","${csvText(o.id)}","${csvText(o.items.map(i=>i.name).join(';'))}",${o.totalQty},${o.totalAmount},${o.paymentMethod === 'cash' ? 'Cash' : 'PromptPay'},${o.cashReceived ?? ''},${o.changeAmount ?? ''}\n`; });
-      let a = document.createElement("a"); a.href = encodeURI(csv); a.download = `sales.csv`; a.click();
+      salesHistory.forEach(order => {
+        const physicalQty = soldStockItems(order).reduce((sum, item) => sum + item.qty, 0);
+        const breakdown = order.items.filter(item => item.kind === 'bundle').map(item => item.name + ' x' + item.qty + ' เซ็ต: ' + soldBundleParts(item, order).map(part => part.name + ' x' + part.qty + ' ชิ้น').join('; ')).join(' | ');
+        csv += `"${csvText(order.dateStr)}","${csvText(order.id)}","${csvText(order.items.map(item=>item.name).join(';'))}",${physicalQty},${order.totalAmount},${order.paymentMethod === 'cash' ? 'Cash' : 'PromptPay'},${order.cashReceived ?? ''},${order.changeAmount ?? ''},${order.totalQty},"${csvText(breakdown)}","${csvText(order.orderNote)}"\n`;
+      });
+      let a = document.createElement('a'); a.href = encodeURI(csv); a.download = 'sales.csv'; a.click();
     }
+
   </script>
 </body>
 </html>

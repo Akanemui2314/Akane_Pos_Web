@@ -12,6 +12,7 @@ const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 const store=(${createStore.toString()})();
 for(const item of ${JSON.stringify(fixtures())}){const{docId,...data}=item;store.put('products',docId,data)}
 store.put('accounts','qa',{name:'TEST ACCOUNT ONLY',promptpay:'0812345678',isDefault:true});
+store.put('accounts','qb',{name:'TEST SECOND RECEIVER',promptpay:'0898765432',isDefault:false});
 Object.assign(window,store.api);
 window.fetch=async()=>{throw Error('External fetch blocked in test fixture')};
 window.alert=message=>{document.getElementById('qa-status').textContent=message};window.confirm=()=>true;

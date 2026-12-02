@@ -1,6 +1,16 @@
-# Defect report — 2 ธันวาคม 2569
+# Defect report and fixes — 2 ธันวาคม 2569
 
-Source: `59bc394137163701cbc8fb003cd855a85ad8e183` ไม่มีการแก้ runtime code ระหว่าง audit
+Audit baseline: `59bc394137163701cbc8fb003cd855a85ad8e183`
+
+## สถานะหลังแก้และทดสอบซ้ำ
+
+DEF-02–DEF-12 แก้แล้วและผ่าน regression assertions ทั้งหมด รวม 163 Node/JSDOM cases, 9 browser acceptance cases และ 4 ภาพ QR ที่ถอดข้อมูลได้จริง ผู้รับ/ยอดตรงกับตัวสร้าง QR เดิม
+
+DEF-01 (ล็อกอินฝั่ง client) **ไม่แก้ตามคำขอผู้ใช้** แยก assertion ไว้ใน `security-not-in-scope.test.cjs` และยัง fail ตามข้อเท็จจริง ไม่รวมใน functional pass count
+
+รายละเอียดด้านล่างเก็บพฤติกรรมก่อนแก้ไว้เป็นประวัติ audit; ภาพและผลล่าสุดใน results เป็นผลหลังแก้แล้ว ระบบล็อกอินและห้าฟังก์ชัน/API สร้าง QR เดิมไม่เปลี่ยน
+
+## ประวัติ audit ก่อนแก้
 
 พบ 12 ประเด็นจาก failed assertions ตามเกณฑ์ด้านล่าง ประเด็นด้าน security เป็นการยืนยันพฤติกรรม client เท่านั้น ยังไม่ได้ตรวจ Firestore Rules; เรื่องโน้ตใน CSV และ empty state เป็นช่องว่างด้านการส่งออก/UX ไม่ใช่ยอดเงินหรือสต็อกเสียหาย
 

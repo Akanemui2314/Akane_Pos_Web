@@ -1,6 +1,6 @@
 # Akane POS test suite
 
-ทดสอบ source `59bc394137163701cbc8fb003cd855a85ad8e183` ของ Akane_Pos_Web วันที่ 2 ธันวาคม 2569 (Asia/Bangkok)
+แก้จาก baseline `59bc394137163701cbc8fb003cd855a85ad8e183` ของ Akane_Pos_Web วันที่ 2 ธันวาคม 2569 (Asia/Bangkok)
 
 ## รัน automated tests
 
@@ -49,4 +49,12 @@ await suite.runBrowserAcceptance({
 - Firestore จริง, Security Rules, authentication server, transaction retry/offline persistence, Google Sheets endpoint acknowledgement, mobile banking scan/payment, physical iPad/iPhone/Safari ยังไม่ทดสอบ การตรวจสิทธิ์และการโอนเงินจริงต้องใช้ staging/บัญชีทดสอบของเจ้าของ
 - Stress tests เป็น JSDOM บนเครื่องนี้ ไม่ใช่การวัด FPS, Core Web Vitals หรือ performance ของอุปกรณ์จริง
 
-`index.html`, `login.html` และข้อมูลร้านจริงไม่ได้ถูกแก้จากการ audit นี้ ชุดนี้บันทึก defect ตามคำขอ ยังไม่ได้แก้ defect เหล่านั้น
+แก้ DEF-02–DEF-12 ใน index.html แล้ว; login.html และกระบวนการล็อกอินคงเดิมตามคำขอผู้ใช้ `npm run test:security` เก็บ known failure DEF-01 ไว้ต่างหาก ไม่รวมใน functional suite
+
+## QR compatibility และภาพที่แสดงจริง
+
+QR-SAFE-01 ตรวจห้าฟังก์ชันสร้าง QR และ script URLs ให้ตรง baseline ทุกไบต์; เปรียบเทียบ payload 81 ชุดและตรวจ TLV/CRC แยก ตัว API/library ไม่เปลี่ยน
+
+หลังรัน fixture ให้เรียก `capturePaymentQRs` จาก `capture-payment-qr.mjs` ภายใน CUA โดยส่ง cua, assert, fs, resultDir และ url ของ fixture เพื่อเก็บสี่ภาพ QR: ปกติ, refresh, เปลี่ยนผู้รับ, สลับเงินสดกลับ QR (สลับซ้ำ 5 รอบ) แล้วรัน `npm run test:qr-scan` ถอดภาพด้วย jsQR และเปรียบเทียบผู้รับ/ยอด/ข้อมูลกับ generator เดิม ไฟล์ JPG ถูก gitignore ให้ capture ใหม่บนเครื่องทดสอบ
+
+ผลล่าสุด: 163/163 Node, 9/9 browser และ 4/4 QR screenshot decode ผ่านทั้งหมด การถอด QR ไม่ใช่การโอนเงินจริงหรือการยืนยันแอปธนาคาร และ viewport emulation ไม่ใช่ Safari บน iPad จริง

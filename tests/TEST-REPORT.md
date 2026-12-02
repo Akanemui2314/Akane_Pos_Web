@@ -1,70 +1,66 @@
-# Test run report — Akane POS
+# Test report — functional bug fixes
 
 วันที่ 2 ธันวาคม 2569 (Asia/Bangkok)
 
-## ผล automated tests
+## ผลทดสอบหลังแก้
 
-- Source commit: `59bc394137163701cbc8fb003cd855a85ad8e183`
-- Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df40`
-- Node/JSDOM: **145 cases — PASS 133, FAIL 12, SKIP 0**
-- CUA browser acceptance: **9 cases — PASS 8, FAIL 1**
-- รวม 154 executions: PASS 141, FAIL 13; BROWSER-01 ยืนยัน DEF-04 ซ้ำ จึงมี12ประเด็น ไม่ใช่13defects
-- ผล FAIL เก็บไว้จริง; npm test จบด้วย exit1 จนกว่าจะแก้ defect ไม่มี todo/skip กลบปัญหา
+- Audit baseline: 59bc394137163701cbc8fb003cd855a85ad8e183
+- Tested index.html SHA-256: 68224e909247929969619ece513ca3d9a61aaf9366306f26fd0615c6f063b93e
+- Node/JSDOM: 163/163 PASS; 0 FAIL; 0 SKIP
+- Browser acceptance: 9/9 PASS
+- QR screenshot decoding: 4/4 PASS
+- DEF-02–DEF-12 แก้แล้วและผ่าน regression tests; DEF-01 ล็อกอินไม่แก้ตามคำขอผู้ใช้ แยก known failing assertion เป็น test:security ไม่รวมในจำนวน functional tests
 
 | Functional area | Cases | PASS | FAIL |
 |---|---:|---:|---:|
-| Login | 8 | 7 | 1 |
+| Login | 7 | 7 | 0 |
 | Login animation | 3 | 3 | 0 |
 | Navigation | 1 | 1 | 0 |
-| Cloud | 7 | 5 | 2 |
+| Cloud | 7 | 7 | 0 |
 | Storefront | 6 | 6 | 0 |
 | Cart | 8 | 8 | 0 |
-| Checkout | 14 | 12 | 2 |
+| Checkout | 14 | 14 | 0 |
 | PromptPay | 4 | 4 | 0 |
-| Inventory | 13 | 11 | 2 |
+| Inventory | 13 | 13 | 0 |
 | Ordering | 8 | 8 | 0 |
 | Categories | 7 | 7 | 0 |
-| Sellers | 8 | 7 | 1 |
+| Sellers | 8 | 8 | 0 |
 | Images | 8 | 8 | 0 |
 | Bundles | 14 | 14 | 0 |
-| Accounts | 6 | 4 | 2 |
+| Accounts | 6 | 6 | 0 |
 | Reports | 7 | 7 | 0 |
 | Order notes | 4 | 4 | 0 |
-| Export | 4 | 2 | 2 |
+| Export | 4 | 4 | 0 |
 | Restore stock | 8 | 8 | 0 |
 | Concurrency | 2 | 2 | 0 |
 | Stability | 3 | 3 | 0 |
+| Checkout regression | 3 | 3 | 0 |
+| Stock regression | 2 | 2 | 0 |
+| Accounts regression | 4 | 4 | 0 |
+| Reports regression | 1 | 1 | 0 |
+| Export regression | 1 | 1 | 0 |
+| Inventory regression | 1 | 1 | 0 |
+| QR compatibility | 7 | 7 | 0 |
 | Viewport | 2 | 2 | 0 |
 
-## รายการส่งมอบ
+## QR compatibility
 
-- [Test case matrix](TEST-CASES.md) และ Arrange/Act/Assert ที่ [site.test.cjs](site.test.cjs)
-- [Defects พร้อมขั้นตอนทำซ้ำ](DEFECTS.md)
-- [วิธีรันทดสอบและขอบเขต](README.md)
-- [ผล machine-readable](results/latest.json), [browser results](results/browser.json)
-- [Automated CUA scenario](browser-acceptance.mjs) และ local fixture server
+ห้าฟังก์ชันสร้าง QR และ URL ของ library ตรง baseline ทุกไบต์ เปรียบเทียบ payload 81 ชุด ตรวจ TLV/CRC และถอดภาพ QR ที่แสดงจริงด้วย jsQR ผู้รับ/ยอด/THB ตรงกับ generator เดิมทั้งกรณีปกติ โหลด QR ใหม่ เปลี่ยนบัญชี และสลับกลับจากเงินสด (สลับซ้ำ 5 รอบ) ไม่ได้โอนเงินจริงหรือทดสอบกับ mobile banking
 
-## ตรวจเสถียรภาพและปริมาณข้อมูล
+| Screenshot | Result | Amount |
+|---|---|---|
+| qr-default.jpg | PASS | 130.00 |
+| qr-refreshed.jpg | PASS | 130.00 |
+| qr-changed-receiver.jpg | PASS | 130.00 |
+| qr-back-from-cash.jpg | PASS | 130.00 |
 
-| Check | Result | Duration บนเครื่องนี้ (ms) |
-|---|---|---:|
-| สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error | PASS | 226.9 |
-| render สินค้า500รายการและค้นหาถูกต้อง | PASS | 280.0 |
-| render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน | PASS | 414.1 |
+## Browser acceptance
 
-Concurrency2เคสผ่านในserialized in-memory transaction adapter: ไม่ขายเกินและไม่คืนซ้ำ ไม่ใช่การทดสอบ Firestore contention/retries จริง
-
-## การครอบคลุมฟังก์ชัน
-
-เรียก named top-level functions ของ index.html ได้ 91/91 ฟังก์ชัน; nested helpers option, addOption ใช้ผ่าน parent และไม่ได้ instrument แยก มี tests ของ handleLogin/spawnPhysicsObject/updatePhysics ใน login.html เพิ่มด้วย ตัวเลขนี้เป็น function exercise **ไม่ใช่ statement/branch coverage 100%** และไม่ยืนยันว่า input path ทั้งหมดถูกทดสอบ
-
-## Browser / responsive checks
-
-ทดสอบ Chromium ผ่าน CUA ที่ desktop, 1024×768 และ390×844: เส้นทางขายเซ็ต+สินค้าเดี่ยว รับเงินสด รายงาน โน้ต คืนสต็อก รูปปก3:2และการลบรูป ผ่าน8เคส และพบ focus/ยอดชำระค้าง1เคส ขนาดไอแพด/มือถือเป็นviewport emulation ไม่ใช่เครื่องจริงหรือSafari
+ทดสอบ CUA Chromium ด้วยข้อมูลสังเคราะห์: เงินสด ยอดทอน เซ็ต+สินค้าเดี่ยว รายงาน โน้ต ลบออเดอร์คืนสต็อก รูปปก และ payment focus ที่ desktop/tablet1024×768/mobile390×844
 
 | Case | Result | Description |
 |---|---|---|
-| BROWSER-01 | FAIL | Payment focus and basket total remain consistent |
+| BROWSER-01 | PASS | Payment focus and basket total remain consistent |
 | BROWSER-02 | PASS | Mixed basket cash sale reports physical units |
 | BROWSER-03 | PASS | Save and display order note |
 | BROWSER-04 | PASS | Expand historical bundle contents |
@@ -74,13 +70,21 @@ Concurrency2เคสผ่านในserialized in-memory transaction adapter:
 | BROWSER-08 | PASS | Decode/compress/save image and maintain 3:2 preview |
 | BROWSER-09 | PASS | Remove saved bundle cover |
 
-## ขอบเขตที่ยังไม่ยืนยัน
+## เสถียรภาพ
 
-- Firestore production/Rules/Firebase Auth server, network partitions, SDK retry/offline persistence
-- Google Sheets delivery acknowledgement, QRสแกนกับmobile bankingและการโอนเงินจริง
-- Physical iPad/iPhone/Safari, accessibility audit เต็มรูปแบบ และ Core Web Vitals/FPS
-- ชุดทดสอบใช้ source/DOM จริง แต่ backend เป็นmock และ Canvas/Chart/QR renderer ในNodeเป็นmock; browser acceptanceใช้rendererจริง
+| Check | Result | Duration ms |
+|---|---|---:|
+| สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error | PASS | 228.1 |
+| render สินค้า500รายการและค้นหาถูกต้อง | PASS | 276.4 |
+| render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน | PASS | 416.3 |
 
-## สถานะโค้ดร้านจริง
+Named top-level functions exercised: 97/97. เป็น function exercise ไม่ใช่ statement/branch coverage 100%
 
-ไม่แก้ index.html/login.html และไม่ส่งธุรกรรมไปข้อมูลร้านจริง ชุดทดสอบและรายงานอยู่branchทดสอบแยก เพื่อให้ตรวจdefectก่อนแก้พฤติกรรมจริง
+## ขอบเขตและหลักฐาน
+
+- ฐานข้อมูลเป็น in-memory atomic/serialized Firestore adapter; ไม่ใช่ production contention/retries หรือ Security Rules validation
+- Viewport emulation ไม่ใช่ iPad/Safari จริง; ยังไม่ได้วัด Core Web Vitals/FPS หรือ offline/network partition จริง
+- Google Sheets acknowledgement และการรับเงินผ่านธนาคารจริงยังไม่ยืนยัน
+- ไม่แก้ login.html; คงข้อจำกัดล็อกอินตามคำขอผู้ใช้
+- [Test cases](TEST-CASES.md), [defect history/status](DEFECTS.md), [runner instructions](README.md)
+- [Node results](results/latest.json), [browser results](results/browser.json), [QR scan](results/qr-scan.json)

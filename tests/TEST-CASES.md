@@ -1,6 +1,6 @@
 # Test cases — Akane POS
 
-Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df40`
+Source SHA-256: `68224e909247929969619ece513ca3d9a61aaf9366306f26fd0615c6f063b93e`
 
 | ID | Area | Test case / expected behavior | Result | Defect |
 |---|---|---|---|---|
@@ -11,7 +11,6 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | AUTH-05 | Login | ปฏิเสธ Username "unknown" | PASS |  |
 | AUTH-06 | Login | ผู้ใช้ที่ล็อกอินแล้วถูกส่งไป index | PASS |  |
 | AUTH-07 | Login | ออกจากระบบล้างสถานะ session | PASS |  |
-| AUTH-08 | Login | ไม่อนุญาตปลอม sessionStorage โดยไม่มีการยืนยันตัวตน | FAIL | DEF-01 |
 | LOGIN-FX-01 | Login animation | ภาพตกสลับไฟล์1.pngและ2.png | PASS |  |
 | LOGIN-FX-02 | Login animation | physics เคลื่อนวัตถุและไม่เกิด NaN | PASS |  |
 | LOGIN-FX-03 | Login animation | วัตถุหมดอายุถูกนำออกไม่สะสมในDOM | PASS |  |
@@ -21,8 +20,8 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | DATA-03 | Cloud | snapshot ประวัติเรียงล่าสุดก่อน | PASS |  |
 | DATA-04 | Cloud | โหลดสินค้าไม่สำเร็จแสดงปุ่มลองใหม่ | PASS |  |
 | DATA-05 | Cloud | โหลดสีหมวดหมู่ล้มเหลวมีข้อความ | PASS |  |
-| DATA-06 | Cloud | โหลดประวัติไม่สำเร็จต้องแจ้งว่ารายงานไม่ครบ | FAIL | DEF-02 |
-| DATA-07 | Cloud | โหลดบัญชีล้มเหลวต้องปิดการรับเงินโอน | FAIL | DEF-03 |
+| DATA-06 | Cloud | โหลดประวัติไม่สำเร็จต้องแจ้งว่ารายงานไม่ครบ | PASS |  |
+| DATA-07 | Cloud | โหลดบัญชีล้มเหลวต้องปิดการรับเงินโอน | PASS |  |
 | POS-01 | Storefront | เซ็ตโปรโมชั่นมาก่อน ALL และไม่มีปุ่มซ้ำ | PASS |  |
 | POS-02 | Storefront | เลือกประเภทแล้วแสดงเฉพาะสินค้าในประเภท | PASS |  |
 | POS-03 | Storefront | กรองผู้ขายร่วมกับประเภท | PASS |  |
@@ -47,8 +46,8 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | PAY-08 | Checkout | สินค้าในตะกร้าถูกลบก่อนยืนยันไม่บันทึก | PASS |  |
 | PAY-09 | Checkout | Firestore ปฏิเสธเขียนต้องคืนสถานะและเก็บตะกร้า | PASS |  |
 | PAY-10 | Checkout | กดยืนยันพร้อมกันสองครั้งสร้างออเดอร์เดียว | PASS |  |
-| PAY-11 | Checkout | ไม่คิดเงินจากยอดเก่าหลังแก้ตะกร้าในหน้ารับเงิน | FAIL | DEF-04 |
-| PAY-12 | Checkout | Order ID ไม่ซ้ำเมื่อขายภายในมิลลิวินาทีเดียว | FAIL | DEF-05 |
+| PAY-11 | Checkout | ไม่คิดเงินจากยอดเก่าหลังแก้ตะกร้าในหน้ารับเงิน | PASS |  |
+| PAY-12 | Checkout | Order ID ไม่ซ้ำเมื่อขายภายในมิลลิวินาทีเดียว | PASS |  |
 | PAY-13 | Checkout | ล้างอักขระและทศนิยมเกินสองตำแหน่งจากยอดเงินสด | PASS |  |
 | PAY-14 | Checkout | สต็อกไม่ใช่จำนวนเต็มไม่อนุญาตขาย | PASS |  |
 | QR-01 | PromptPay | CRC16 ตรง known vector 123456789 | PASS |  |
@@ -56,7 +55,7 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | QR-03 | PromptPay | QR อ้างอิงใหม่แต่ยอดเงินเดิม | PASS |  |
 | QR-04 | PromptPay | reference ล้างอักขระและจำกัดความยาว | PASS |  |
 | INV-01 | Inventory | กรองผู้ขายและประเภทและนับจำนวนรายการ | PASS |  |
-| INV-02 | Inventory | ตัวกรองไม่มีผลลัพธ์มี empty state | FAIL | DEF-12 |
+| INV-02 | Inventory | ตัวกรองไม่มีผลลัพธ์มี empty state | PASS |  |
 | INV-03 | Inventory | สร้างสินค้าเดี่ยวพร้อมราคาและสต็อก | PASS |  |
 | INV-04 | Inventory | ปฏิเสธข้อมูลสินค้า {"input-prod-name":""} | PASS |  |
 | INV-05 | Inventory | ปฏิเสธข้อมูลสินค้า {"input-prod-price":-1} | PASS |  |
@@ -67,7 +66,7 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | INV-10 | Inventory | ลบสินค้าตามยืนยัน | PASS |  |
 | INV-11 | Inventory | ไม่ลบสินค้าเมื่อยกเลิกยืนยัน | PASS |  |
 | INV-12 | Inventory | ข้อผิดพลาดบันทึกสินค้าแสดงข้อความและปลดล็อก | PASS |  |
-| INV-13 | Inventory | แก้สินค้าค้างไว้ต้องไม่ทับสต็อกที่ถูกขายไปแล้ว | FAIL | DEF-06 |
+| INV-13 | Inventory | แก้สินค้าค้างไว้ต้องไม่ทับสต็อกที่ถูกขายไปแล้ว | PASS |  |
 | SORT-01 | Ordering | สินค้าใหม่อยู่ก่อนสินค้าที่ไม่มี createdAt | PASS |  |
 | SORT-02 | Ordering | ย้ายจากท้ายมาแรกเขียน rank ถูกต้อง | PASS |  |
 | SORT-03 | Ordering | rank ซ้ำกลางรายการใช้ atomic batch | PASS |  |
@@ -89,7 +88,7 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | SELL-04 | Sellers | เปลี่ยนชื่อผู้ขายทุกสินค้าเป็น batch | PASS |  |
 | SELL-05 | Sellers | ปฏิเสธชื่อซ้ำและชื่อว่าง | PASS |  |
 | SELL-06 | Sellers | rename ล้มเหลวไม่อัปเดตบางสินค้า | PASS |  |
-| SELL-07 | Sellers | rename ขณะกรองสต็อกย้ายตัวกรองตามชื่อใหม่ | FAIL | DEF-07 |
+| SELL-07 | Sellers | rename ขณะกรองสต็อกย้ายตัวกรองตามชื่อใหม่ | PASS |  |
 | SELL-08 | Sellers | เปิด bubble ผู้ขายและค้นหาตัวเลือก | PASS |  |
 | IMG-01 | Images | zoom จำกัด 25%-250% | PASS |  |
 | IMG-02 | Images | zoom out ใช้ contain และ focus ถูก clamp | PASS |  |
@@ -117,8 +116,8 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | ACC-02 | Accounts | ปฏิเสธชื่อบัญชีว่างและเบอร์สั้น | PASS |  |
 | ACC-03 | Accounts | เปลี่ยนบัญชีหลักอัปเดต QR | PASS |  |
 | ACC-04 | Accounts | เปิดปิดการจัดการบัญชีและลบบัญชี | PASS |  |
-| ACC-05 | Accounts | ปฏิเสธเบอร์ PromptPay ที่ไม่ใช่ตัวเลข | FAIL | DEF-08 |
-| ACC-06 | Accounts | ลบบัญชีสุดท้ายต้องไม่ใช้บัญชีเดิมรับโอน | FAIL | DEF-09 |
+| ACC-05 | Accounts | ปฏิเสธเบอร์ PromptPay ที่ไม่ใช่ตัวเลข | PASS |  |
+| ACC-06 | Accounts | ลบบัญชีสุดท้ายต้องไม่ใช้บัญชีเดิมรับโอน | PASS |  |
 | RPT-01 | Reports | ยอดรวมรายได้ ออเดอร์ และจำนวนชิ้นจริง | PASS |  |
 | RPT-02 | Reports | รายละเอียดเซ็ตแสดง 3 เซ็ต A6 B3 รวม9 | PASS |  |
 | RPT-03 | Reports | สูตรเซ็ตปัจจุบันเปลี่ยนไม่กระทบประวัติ | PASS |  |
@@ -132,8 +131,8 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | NOTE-04 | Order notes | โน้ตที่เป็น HTML ถูก escape | PASS |  |
 | CSV-01 | Export | ไม่มีข้อมูลไม่ดาวน์โหลด CSV | PASS |  |
 | CSV-02 | Export | CSV escape quotes และขึ้นบรรทัดใหม่ | PASS |  |
-| CSV-03 | Export | CSV จำนวนชิ้นตรงกับรายงานเมื่อขายเซ็ต | FAIL | DEF-10 |
-| CSV-04 | Export | CSV มีโน้ตที่บันทึกในออเดอร์ | FAIL | DEF-11 |
+| CSV-03 | Export | CSV จำนวนชิ้นตรงกับรายงานเมื่อขายเซ็ต | PASS |  |
+| CSV-04 | Export | CSV มีโน้ตที่บันทึกในออเดอร์ | PASS |  |
 | DEL-01 | Restore stock | ลบออเดอร์เซ็ตคืนจำนวนจริง | PASS |  |
 | DEL-02 | Restore stock | ลบซ้ำไม่คืนสต็อกซ้ำ | PASS |  |
 | DEL-03 | Restore stock | ลบพร้อมกันคืนครั้งเดียว | PASS |  |
@@ -147,5 +146,24 @@ Source SHA-256: `3b194535404581f0792f7d892f1efa03436add0a0f62e40cb0ccbc217e26df4
 | STAB-01 | Stability | สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error | PASS |  |
 | STAB-02 | Stability | render สินค้า500รายการและค้นหาถูกต้อง | PASS |  |
 | STAB-03 | Stability | render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน | PASS |  |
+| FIX-01 | Checkout regression | เปิดชำระเงินแล้วล็อกเพิ่ม/ลด/ล้างตะกร้า | PASS |  |
+| FIX-02 | Checkout regression | ปฏิเสธตะกร้าที่ถูกเปลี่ยนก่อน confirm แม้ข้ามUIlock | PASS |  |
+| FIX-03 | Checkout regression | QR และเงินสดใช้ยอดเป็นสตางค์เดียวกัน | PASS |  |
+| FIX-04 | Stock regression | เปลี่ยนสต็อกโดยตั้งใจเมื่อไม่มี conflict | PASS |  |
+| FIX-05 | Stock regression | แจ้ง stock conflict และไม่เขียน metadata บางส่วน | PASS |  |
+| FIX-06 | Accounts regression | เปลี่ยนบัญชีล้มเหลวคงผู้รับและ default เดิมแบบatomic | PASS |  |
+| FIX-07 | Accounts regression | บัญชีโหลดerrorยังขายเงินสดได้แต่ไม่สร้างQRใหม่ | PASS |  |
+| FIX-08 | Accounts regression | บัญชีที่เคยถูกลบสร้างQRเก่าไม่ได้ | PASS |  |
+| FIX-09 | Accounts regression | เลือกบัญชีใหม่ระหว่างกำลังรับเงินไม่ได้ | PASS |  |
+| FIX-10 | Reports regression | โหลดประวัติสำเร็จหลังerrorล้างข้อความ error | PASS |  |
+| FIX-11 | Export regression | CSV มีส่วนประกอบเซ็ตและหน่วยขายแยกจากจำนวนชิ้น | PASS |  |
+| FIX-12 | Inventory regression | ปุ่มล้างตัวกรองกลับมาเห็นสินค้าทั้งหมด | PASS |  |
+| QR-SAFE-01 | QR compatibility | ฟังก์ชัน QR ทั้ง5และURLไลบรารีตรงกับเวอร์ชันเดิมทุกอักขระ | PASS |  |
+| QR-SAFE-02 | QR compatibility | payload ตรง baseline สำหรับ9ยอดเงินและ3ผู้รับ | PASS |  |
+| QR-SAFE-03 | QR compatibility | ผู้รับ ยอดเงิน และ THB ถูกต้องโดยparserอิสระ | PASS |  |
+| QR-SAFE-04 | QR compatibility | QR payload checksumตรวจอิสระและการrefreshไม่เปลี่ยนยอดหรือผู้รับ | PASS |  |
+| QR-SAFE-05 | QR compatibility | QR library โหลดไม่ได้ต้องไม่เปิดยืนยันโอนแต่เงินสดยังขายได้ | PASS |  |
+| QR-SAFE-06 | QR compatibility | QR renderer error ล้างภาพและปิดยืนยันโอน | PASS |  |
+| QR-SAFE-07 | QR compatibility | เปิดหน้ารับเงินใหม่ต้องสร้างQRสำหรับยอดใหม่หลังปิดแก้ตะกร้า | PASS |  |
 | VIEW-01 | Viewport | resize ใช้ความสูง visualViewport เมื่อมี | PASS |  |
 | VIEW-02 | Viewport | resize fallback window.innerHeight | PASS |  |

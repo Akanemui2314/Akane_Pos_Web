@@ -42,12 +42,6 @@
     "defect": null
   },
   {
-    "id": "AUTH-08",
-    "area": "Login",
-    "description": "ไม่อนุญาตปลอม sessionStorage โดยไม่มีการยืนยันตัวตน",
-    "defect": "DEF-01"
-  },
-  {
     "id": "LOGIN-FX-01",
     "area": "Login animation",
     "description": "ภาพตกสลับไฟล์1.pngและ2.png",
@@ -105,13 +99,13 @@
     "id": "DATA-06",
     "area": "Cloud",
     "description": "โหลดประวัติไม่สำเร็จต้องแจ้งว่ารายงานไม่ครบ",
-    "defect": "DEF-02"
+    "defect": null
   },
   {
     "id": "DATA-07",
     "area": "Cloud",
     "description": "โหลดบัญชีล้มเหลวต้องปิดการรับเงินโอน",
-    "defect": "DEF-03"
+    "defect": null
   },
   {
     "id": "POS-01",
@@ -261,13 +255,13 @@
     "id": "PAY-11",
     "area": "Checkout",
     "description": "ไม่คิดเงินจากยอดเก่าหลังแก้ตะกร้าในหน้ารับเงิน",
-    "defect": "DEF-04"
+    "defect": null
   },
   {
     "id": "PAY-12",
     "area": "Checkout",
     "description": "Order ID ไม่ซ้ำเมื่อขายภายในมิลลิวินาทีเดียว",
-    "defect": "DEF-05"
+    "defect": null
   },
   {
     "id": "PAY-13",
@@ -315,7 +309,7 @@
     "id": "INV-02",
     "area": "Inventory",
     "description": "ตัวกรองไม่มีผลลัพธ์มี empty state",
-    "defect": "DEF-12"
+    "defect": null
   },
   {
     "id": "INV-03",
@@ -381,7 +375,7 @@
     "id": "INV-13",
     "area": "Inventory",
     "description": "แก้สินค้าค้างไว้ต้องไม่ทับสต็อกที่ถูกขายไปแล้ว",
-    "defect": "DEF-06"
+    "defect": null
   },
   {
     "id": "SORT-01",
@@ -513,7 +507,7 @@
     "id": "SELL-07",
     "area": "Sellers",
     "description": "rename ขณะกรองสต็อกย้ายตัวกรองตามชื่อใหม่",
-    "defect": "DEF-07"
+    "defect": null
   },
   {
     "id": "SELL-08",
@@ -681,13 +675,13 @@
     "id": "ACC-05",
     "area": "Accounts",
     "description": "ปฏิเสธเบอร์ PromptPay ที่ไม่ใช่ตัวเลข",
-    "defect": "DEF-08"
+    "defect": null
   },
   {
     "id": "ACC-06",
     "area": "Accounts",
     "description": "ลบบัญชีสุดท้ายต้องไม่ใช้บัญชีเดิมรับโอน",
-    "defect": "DEF-09"
+    "defect": null
   },
   {
     "id": "RPT-01",
@@ -771,13 +765,13 @@
     "id": "CSV-03",
     "area": "Export",
     "description": "CSV จำนวนชิ้นตรงกับรายงานเมื่อขายเซ็ต",
-    "defect": "DEF-10"
+    "defect": null
   },
   {
     "id": "CSV-04",
     "area": "Export",
     "description": "CSV มีโน้ตที่บันทึกในออเดอร์",
-    "defect": "DEF-11"
+    "defect": null
   },
   {
     "id": "DEL-01",
@@ -855,6 +849,120 @@
     "id": "STAB-03",
     "area": "Stability",
     "description": "render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน",
+    "defect": null
+  },
+  {
+    "id": "FIX-01",
+    "area": "Checkout regression",
+    "description": "เปิดชำระเงินแล้วล็อกเพิ่ม/ลด/ล้างตะกร้า",
+    "defect": null
+  },
+  {
+    "id": "FIX-02",
+    "area": "Checkout regression",
+    "description": "ปฏิเสธตะกร้าที่ถูกเปลี่ยนก่อน confirm แม้ข้ามUIlock",
+    "defect": null
+  },
+  {
+    "id": "FIX-03",
+    "area": "Checkout regression",
+    "description": "QR และเงินสดใช้ยอดเป็นสตางค์เดียวกัน",
+    "defect": null
+  },
+  {
+    "id": "FIX-04",
+    "area": "Stock regression",
+    "description": "เปลี่ยนสต็อกโดยตั้งใจเมื่อไม่มี conflict",
+    "defect": null
+  },
+  {
+    "id": "FIX-05",
+    "area": "Stock regression",
+    "description": "แจ้ง stock conflict และไม่เขียน metadata บางส่วน",
+    "defect": null
+  },
+  {
+    "id": "FIX-06",
+    "area": "Accounts regression",
+    "description": "เปลี่ยนบัญชีล้มเหลวคงผู้รับและ default เดิมแบบatomic",
+    "defect": null
+  },
+  {
+    "id": "FIX-07",
+    "area": "Accounts regression",
+    "description": "บัญชีโหลดerrorยังขายเงินสดได้แต่ไม่สร้างQRใหม่",
+    "defect": null
+  },
+  {
+    "id": "FIX-08",
+    "area": "Accounts regression",
+    "description": "บัญชีที่เคยถูกลบสร้างQRเก่าไม่ได้",
+    "defect": null
+  },
+  {
+    "id": "FIX-09",
+    "area": "Accounts regression",
+    "description": "เลือกบัญชีใหม่ระหว่างกำลังรับเงินไม่ได้",
+    "defect": null
+  },
+  {
+    "id": "FIX-10",
+    "area": "Reports regression",
+    "description": "โหลดประวัติสำเร็จหลังerrorล้างข้อความ error",
+    "defect": null
+  },
+  {
+    "id": "FIX-11",
+    "area": "Export regression",
+    "description": "CSV มีส่วนประกอบเซ็ตและหน่วยขายแยกจากจำนวนชิ้น",
+    "defect": null
+  },
+  {
+    "id": "FIX-12",
+    "area": "Inventory regression",
+    "description": "ปุ่มล้างตัวกรองกลับมาเห็นสินค้าทั้งหมด",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-01",
+    "area": "QR compatibility",
+    "description": "ฟังก์ชัน QR ทั้ง5และURLไลบรารีตรงกับเวอร์ชันเดิมทุกอักขระ",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-02",
+    "area": "QR compatibility",
+    "description": "payload ตรง baseline สำหรับ9ยอดเงินและ3ผู้รับ",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-03",
+    "area": "QR compatibility",
+    "description": "ผู้รับ ยอดเงิน และ THB ถูกต้องโดยparserอิสระ",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-04",
+    "area": "QR compatibility",
+    "description": "QR payload checksumตรวจอิสระและการrefreshไม่เปลี่ยนยอดหรือผู้รับ",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-05",
+    "area": "QR compatibility",
+    "description": "QR library โหลดไม่ได้ต้องไม่เปิดยืนยันโอนแต่เงินสดยังขายได้",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-06",
+    "area": "QR compatibility",
+    "description": "QR renderer error ล้างภาพและปิดยืนยันโอน",
+    "defect": null
+  },
+  {
+    "id": "QR-SAFE-07",
+    "area": "QR compatibility",
+    "description": "เปิดหน้ารับเงินใหม่ต้องสร้างQRสำหรับยอดใหม่หลังปิดแก้ตะกร้า",
     "defect": null
   },
   {

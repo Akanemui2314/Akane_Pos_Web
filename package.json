@@ -6,10 +6,15 @@
     "test": "node tests/run.cjs",
     "test:tap": "node --test tests/site.test.cjs",
     "test:browser-fixture": "node tests/browser-server.cjs",
-    "test:report": "node tests/build-report.cjs"
+    "test:report": "node tests/build-report.cjs",
+    "test:security": "node --test tests/security-not-in-scope.test.cjs",
+    "test:qr-scan": "node tests/check-rendered-qr.cjs"
   },
   "devDependencies": {
-    "jsdom": "26.1.0"
+    "jpeg-js": "^0.4.4",
+    "jsdom": "26.1.0",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
   },
   "engines": {
     "node": ">=22"

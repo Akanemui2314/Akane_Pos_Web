@@ -1,9 +1,9 @@
 // Run ONLY from a cua_repl session, with the documented CUA runtime handles.
 // Start `npm run test:browser-fixture` first. Never point this at production.
-export async function runBrowserAcceptance({cua,agent,assert,fs,resultDir,coverPath}) {
+export async function runBrowserAcceptance({cua,agent,assert,fs,resultDir,coverPath,url='http://127.0.0.1:8775/'}) {
   const browser=await agent.browsers.get('2');
   const viewport=await browser.capabilities.get('viewport');
-  let tab=await cua.createBrowserTab('iab','http://127.0.0.1:8775/',{visible:false});
+  let tab=await cua.createBrowserTab('iab',url,{visible:false});
   const results=[];
   async function check(id,description,fn,defect) {
     try {const evidence=await fn();results.push({id,description,status:'PASS',evidence});}
@@ -11,9 +11,11 @@ export async function runBrowserAcceptance({cua,agent,assert,fs,resultDir,coverP
   }
   const chooseBasket=async()=>{await tab.playwright.getByText('เซ็ต AB',{exact:true}).click();await tab.playwright.getByText('อะคริลิก A',{exact:true}).click();await tab.playwright.locator('#btn-checkout').click();};
   try {
-    await chooseBasket();await tab.pressKey(null,'shift+Tab');await tab.pressKey(null,'Return');
+    await chooseBasket();await tab.pressKey(null,'shift+Tab');
     await tab.getAXState({emit:false});
     await check('BROWSER-01','Payment focus and basket total remain consistent',async()=>{
+      assert.equal(await tab.playwright.locator('#app-main').evaluate(el=>el.hasAttribute('inert')),true);
+      assert.equal(await tab.playwright.locator('#modal-payment').evaluate(el=>el.contains(document.activeElement)),true);
       const cart=await tab.playwright.locator('#cart-amount-total').innerText(),payment=await tab.playwright.locator('#pmt-amount').innerText();
       await fs.writeFile(resultDir+'/payment-stale.jpg',await tab.getScreenshot({emit:false}));assert.equal(cart,payment);return {cart,payment};
     },'DEF-04');

@@ -4,9 +4,11 @@
     {
       "id": "BROWSER-01",
       "description": "Payment focus and basket total remain consistent",
-      "status": "FAIL",
-      "defect": "DEF-04",
-      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '฿170.00'\n- '฿130.00'\n     ^\n"
+      "status": "PASS",
+      "evidence": {
+        "cart": "฿130.00",
+        "payment": "฿130.00"
+      }
     },
     {
       "id": "BROWSER-02",
