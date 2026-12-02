@@ -864,7 +864,9 @@
       renderPersonFilters();
       renderPersonOptions();
       const grid = document.getElementById('pos-product-grid'), search = document.getElementById('search-pos').value.toLowerCase();
-      const categories = ['ALL', ...getProductCategories()];
+      const availableCategories = getProductCategories();
+      const promotionCategory = 'เซ็ตโปรโมชั่น';
+      const categories = [...(availableCategories.includes(promotionCategory) ? [promotionCategory] : []), 'ALL', ...availableCategories.filter(category => category !== promotionCategory)];
       
       const categoryPills = document.getElementById('category-pills'); categoryPills.replaceChildren();
       categories.forEach(cat => {
