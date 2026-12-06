@@ -194,7 +194,7 @@
       </section>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-bold text-pastel-dark text-sm mb-4">สัดส่วนยอดขายตามประเภท</h4><div class="h-64 flex items-center justify-center relative"><canvas id="chart-category"></canvas></div></div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-bold text-pastel-dark text-sm mb-4">อันดับสินค้าขายดี</h4><div class="h-64 relative"><canvas id="chart-top-products"></canvas></div></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-bold text-pastel-dark text-sm mb-2">จำนวนสินค้าที่ขายทั้งหมด</h4><p class="text-xs text-slate-500 mb-3">รวมสินค้าเดี่ยวและสินค้าภายในเซ็ต · ชิ้น</p><div class="h-64 relative"><canvas id="chart-top-products"></canvas></div><div id="product-sales-list" class="mt-3 text-xs"></div><nav id="product-sales-pagination" aria-label="หน้ารายการสินค้าที่ขาย" class="mt-3 flex items-center justify-center gap-2 flex-wrap text-xs"></nav></div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
@@ -1798,17 +1798,27 @@
       }
     });
 
+    let productSalesPage = 1;
+    const productSalesPageSize = 5;
+    function productSalesSummary() {
+      const rows = new Map(products.filter(p => p.kind !== 'bundle').map(p => [p.docId, {name:p.name, qty:0}]));
+      salesHistory.forEach(order => soldStockItems(order).forEach(part => {
+        const key = part.docId || part.name;
+        if (!rows.has(key)) rows.set(key, {name:part.name, qty:0});
+        rows.get(key).qty += part.qty;
+      }));
+      return [...rows.values()].sort((a,b) => b.qty-a.qty || a.name.localeCompare(b.name,'th'));
+    }
+    function changeProductSalesPage(page) {
+      productSalesPage = page;
+      renderCharts();
+    }
     function renderCharts() {
-      const categorySalesMap = new Map(), productQtyMap = new Map();
+      const categorySalesMap = new Map();
       salesHistory.forEach(order => {
         order.items.forEach(item => {
           const cat = item.category || 'ทั่วไป';
           categorySalesMap.set(cat, (categorySalesMap.get(cat) || 0) + (item.price * item.qty));
-        });
-        soldStockItems(order).forEach(part => {
-          const key = part.docId || part.name;
-          const saved = productQtyMap.get(key);
-          if (saved) saved.qty += part.qty; else productQtyMap.set(key, {name:part.name, qty:part.qty});
         });
       });
 
@@ -1821,14 +1831,19 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Kanit', size: 12 }, color: '#3A4D39' } } } }
       });
 
-      const sortedProducts = [...productQtyMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
+      const allProducts = productSalesSummary();
+      const pageCount = Math.max(1, Math.ceil(allProducts.length / productSalesPageSize));
+      productSalesPage = Math.min(pageCount, Math.max(1, productSalesPage));
+      const sortedProducts = allProducts.slice((productSalesPage-1)*productSalesPageSize, productSalesPage*productSalesPageSize);
+      document.getElementById('product-sales-list').innerHTML = sortedProducts.map(p => `<div class="flex gap-3 justify-between py-1" data-product-sales-row><span class="truncate min-w-0" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</span><strong class="whitespace-nowrap">${p.qty} ชิ้น</strong></div>`).join('') || 'ยังไม่มีสินค้า';
+      document.getElementById('product-sales-pagination').innerHTML = `<button type="button" onclick="changeProductSalesPage(${productSalesPage-1})" ${productSalesPage===1?'disabled':''} class="rounded-lg border px-3 py-2 disabled:opacity-40">ก่อนหน้า</button><span aria-live="polite">หน้า ${productSalesPage} / ${pageCount} · ${allProducts.length} รายการ</span><button type="button" onclick="changeProductSalesPage(${productSalesPage+1})" ${productSalesPage===pageCount?'disabled':''} class="rounded-lg border px-3 py-2 disabled:opacity-40">ถัดไป</button>`;
       const rawLabels = sortedProducts.map(p => p.name), prodData = sortedProducts.map(p => p.qty);
       const ctxProd = document.getElementById('chart-top-products').getContext('2d');
       if (topProductsChartInstance) topProductsChartInstance.destroy();
       topProductsChartInstance = new Chart(ctxProd, {
         type: 'bar',
         data: { labels: rawLabels.length ? rawLabels : ['ไม่มีข้อมูล'], datasets: [{ label: 'จำนวนชิ้นที่ขายได้', data: prodData.length ? prodData : [0], backgroundColor: '#FFD8A8', borderRadius: 8 }] },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Kanit', size: 11 }, color: '#3A4D39' } }, y: { ticks: { font: { family: 'Kanit', size: 12 }, color: '#3A4D39' } } } }
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Kanit', size: 11 }, color: '#3A4D39' } }, y: { ticks: { callback: function(value) { const name=this.getLabelForValue(value); return name.length>22?name.slice(0,22)+'…':name; }, font: { family: 'Kanit', size: 12 }, color: '#3A4D39' } } } }
       });
     }
 
