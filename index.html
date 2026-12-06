@@ -181,6 +181,12 @@
         <div class="bg-pastel-pink/60 border border-pastel-pink p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">จำนวนออเดอร์สำเร็จ</p><p id="rpt-total-orders" class="text-3xl font-extrabold mt-1 text-pastel-dark">0</p></div>
         <div class="bg-pastel-blue/60 border border-pastel-blue p-5 rounded-2xl shadow-sm"><p class="text-xs font-semibold text-pastel-dark/80">สินค้าที่ขายได้ทั้งหมด (รวมสินค้าในเซ็ต)</p><p id="rpt-total-items" class="text-3xl font-extrabold mt-1 text-pastel-dark">0 ชิ้น</p></div>
       </div>
+      <section id="seller-revenue-section" class="rounded-2xl border border-slate-100 bg-white p-4 space-y-3">
+        <h3 class="font-bold">ยอดขายแยกตามผู้ขาย</h3>
+        <p class="text-xs text-slate-500">อิงผู้ขายที่ระบุในสินค้า · โปรโมชั่นแบ่งเท่ากันตามจำนวนผู้ขายที่ไม่ซ้ำในเซ็ต (2 คนแบ่งคนละครึ่ง)</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">ผู้ขาย</th><th class="p-3 text-right whitespace-nowrap">สินค้าเดี่ยว</th><th class="p-3 text-right whitespace-nowrap">ส่วนแบ่งโปรโมชั่น</th><th class="p-3 text-right whitespace-nowrap">ยอดรวมที่ได้รับ</th></tr></thead><tbody id="seller-revenue-body"></tbody><tfoot><tr class="bg-slate-50 font-bold"><td colspan="3" class="p-3">รวมทุกผู้ขาย</td><td id="seller-revenue-total" class="p-3 text-right whitespace-nowrap text-emerald-700">฿0.00</td></tr></tfoot></table></div>
+        <p id="seller-revenue-note" class="hidden text-xs text-slate-500" role="status"></p>
+      </section>
       <section class="rounded-2xl border border-slate-100 p-4 space-y-3">
         <h3 class="font-bold">เซ็ตโปรโมชั่นที่ขาย</h3>
         <p class="text-xs text-slate-500">กดชื่อเซ็ตเพื่อดูจำนวนสินค้าข้างในที่ขายจริง รวมทุกออเดอร์</p>
@@ -202,6 +208,12 @@
       </div>
     </main>
   </div>
+
+  <dialog id="seller-revenue-dialog" style="width:calc(100% - 2rem)" class="rounded-2xl p-5 max-w-2xl max-h-[85vh] overflow-y-auto text-pastel-dark backdrop:bg-black/30">
+    <div class="flex items-start justify-between gap-4 mb-3"><div><h3 id="seller-revenue-title" class="font-bold text-lg"></h3><p id="seller-revenue-detail-total" class="font-semibold text-emerald-700 mt-1"></p></div><form method="dialog"><button class="px-3 py-2 bg-slate-100 rounded-xl" aria-label="ปิดรายละเอียดผู้ขาย">ปิด</button></form></div>
+    <p class="text-xs text-slate-500 mb-3">ส่วนแบ่งเซ็ตในแต่ละรายการหารเท่ากันตามจำนวนผู้ขายที่ไม่ซ้ำ</p>
+    <div id="seller-revenue-detail-items" class="space-y-2"></div>
+  </dialog>
 
   <!-- RIGHT PANEL: CART -->
   <div id="cart-side-panel" class="w-full md:w-80 lg:w-96 bg-white flex flex-col border-l border-slate-100 shadow-xl md:min-h-screen md:sticky md:top-0 md:h-screen">
@@ -1641,6 +1653,90 @@
         : '<p class="text-sm text-slate-400">ยังไม่มีการขายเซ็ตโปรโมชั่น</p>';
     }
 
+    // Integer satang allocation keeps every seller share equal to the recorded order total.
+    function allocateRevenueCents(total, weights) {
+      const sum = weights.reduce((value, weight) => value + weight, 0);
+      if (!sum) return weights.map(() => 0);
+      const sign = total < 0 ? -1 : 1, amount = Math.abs(total);
+      const exact = weights.map(weight => amount * weight / sum);
+      const shares = exact.map(Math.floor);
+      const ranked = exact.map((value, index) => ({index, remainder:value - shares[index]}))
+        .sort((a,b) => b.remainder - a.remainder || a.index - b.index);
+      const remaining = amount - shares.reduce((value, share) => value + share, 0);
+      for (let index = 0; index < remaining; index++) shares[ranked[index].index]++;
+      return shares.map(share => sign * share);
+    }
+    function sellerRevenueSummary(orders = salesHistory) {
+      const rows = new Map(), adjustedOrders = new Set();
+      const byProduct = new Map(products.map(product => [product.docId, product]));
+      const cents = value => Number.isFinite(Number(value)) ? Math.round(Number(value) * 100) : 0;
+      const sellerName = value => typeof value === 'string' ? value.trim() : '';
+      const hasSeller = value => value && Object.prototype.hasOwnProperty.call(value, 'person');
+      const add = (person, kind, amount, order, item) => {
+        const name = sellerName(person);
+        if (!rows.has(name)) rows.set(name, {name, singleCents:0, bundleCents:0, totalCents:0, entries:[]});
+        const row = rows.get(name); row[kind] += amount; row.totalCents += amount;
+        if (order) row.entries.push({orderId:order.id || order.docId || 'ไม่ระบุ Order ID', dateStr:order.dateStr || '', name:item?.name || 'ยอดออร์เดอร์ที่ไม่มีรายละเอียด', qty:item?.qty || 0, bundle:kind === 'bundleCents', amountCents:amount});
+      };
+      getPeople().forEach(name => add(name, 'singleCents', 0));
+      let totalCents = 0;
+      orders.forEach(order => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const weights = items.map(item => Math.max(0, cents(item.price) * (Number(item.qty) || 0)));
+        const amount = cents(order.totalAmount); totalCents += amount;
+        if (!items.length || !weights.some(weight => weight > 0)) { add('', 'singleCents', amount, order); return; }
+        if (weights.reduce((sum, weight) => sum + weight, 0) !== amount) adjustedOrders.add(order);
+        const amounts = allocateRevenueCents(amount, weights);
+        items.forEach((item, index) => {
+          if (item.kind !== 'bundle') {
+            const source = byProduct.get(item.docId);
+            add(hasSeller(source) ? source.person : item.person, 'singleCents', amounts[index], order, item);
+            return;
+          }
+          const parts = (Array.isArray(item.components) ? item.components : []).filter(part => Number(part.qty) > 0);
+          const owners = parts.map(part => {
+            const source = byProduct.get(part.docId);
+            if (hasSeller(source)) return sellerName(source.person);
+            if (hasSeller(part)) return sellerName(part.person);
+            const saved = (order.stockItems || []).find(stock => stock.docId === part.docId && hasSeller(stock));
+            if (saved) return sellerName(saved.person);
+            return sellerName(byProduct.get(part.docId)?.person);
+          });
+          if (!owners.length) owners.push(sellerName(item.person));
+          const sellers = [...new Set(owners)].sort((a,b) => a.localeCompare(b, 'th'));
+          const shares = allocateRevenueCents(amounts[index], sellers.map(() => 1));
+          sellers.forEach((name, sellerIndex) => add(name, 'bundleCents', shares[sellerIndex], order, item));
+        });
+      });
+      const entries = [...rows.values()].sort((a,b) => Number(!a.name) - Number(!b.name) || b.totalCents - a.totalCents || a.name.localeCompare(b.name, 'th'));
+      return {rows:entries, totalCents, adjustedOrders:adjustedOrders.size};
+    }
+    function renderSellerRevenueSummary() {
+      const summary = sellerRevenueSummary();
+      const body = document.getElementById('seller-revenue-body');
+      body.innerHTML = salesHistory.length ? summary.rows.map(row => `<tr class="border-b border-slate-100" data-revenue-seller="${escapeHTML(row.name)}">
+        <td class="p-3"><button type="button" data-seller-name="${escapeHTML(row.name)}" onclick="showSellerRevenueDetails(this.dataset.sellerName)" class="rounded-full px-3 py-1 text-xs font-semibold">${escapeHTML(row.name || 'ยังไม่ระบุผู้ขาย')}</button><span class="block mt-1 text-xs text-slate-400">กดดูรายการ</span></td>
+        <td class="p-3 text-right whitespace-nowrap">${money(row.singleCents / 100)}</td>
+        <td class="p-3 text-right whitespace-nowrap">${money(row.bundleCents / 100)}</td>
+        <td class="p-3 text-right whitespace-nowrap font-bold text-emerald-700">${money(row.totalCents / 100)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลการขาย</td></tr>';
+      body.querySelectorAll('[data-seller-name]').forEach(element => styleSellerBubble(element, element.dataset.sellerName));
+      document.getElementById('seller-revenue-total').textContent = money(summary.totalCents / 100);
+      const notes = [];
+      if (summary.rows.some(row => !row.name && row.totalCents)) notes.push('ยอดที่หาผู้ขายไม่ได้แสดงในแถว “ยังไม่ระบุผู้ขาย” เพื่อไม่ให้ยอดหายไป');
+      if (summary.adjustedOrders) notes.push(`${summary.adjustedOrders} ออร์เดอร์มียอดต่างจากราคารายการ จึงแบ่งตามสัดส่วนราคาโดยยึดยอดออร์เดอร์ที่บันทึกจริง`);
+      const note = document.getElementById('seller-revenue-note'); note.textContent = notes.join(' · '); note.classList.toggle('hidden', !notes.length);
+    }
+
+    function showSellerRevenueDetails(name) {
+      const row = sellerRevenueSummary().rows.find(seller => seller.name === name);
+      if (!row) return;
+      document.getElementById('seller-revenue-title').textContent = row.name || 'ยังไม่ระบุผู้ขาย';
+      document.getElementById('seller-revenue-detail-total').textContent = 'ยอดรวมที่ได้รับ ' + money(row.totalCents / 100);
+      document.getElementById('seller-revenue-detail-items').innerHTML = row.entries.length ? row.entries.map(entry => `<div class="border rounded-xl p-3 text-sm"><div class="flex justify-between gap-3"><strong class="min-w-0 break-words">${escapeHTML(entry.name)}${entry.qty ? ' ×' + escapeHTML(String(entry.qty)) : ''}</strong><strong class="whitespace-nowrap text-emerald-700">${money(entry.amountCents / 100)}</strong></div><p class="text-xs text-slate-500 mt-1">${entry.bundle ? 'ส่วนแบ่งโปรโมชั่น' : 'สินค้าเดี่ยว'} · ${escapeHTML(entry.orderId)}</p><p class="text-xs text-slate-400 mt-1">${escapeHTML(entry.dateStr)}</p></div>`).join('') : '<p class="text-sm text-slate-400">ยังไม่มีรายการขายของผู้ขายนี้</p>';
+      document.getElementById('seller-revenue-dialog').showModal();
+    }
+
     function renderReports() {
       const dataStatus = document.getElementById('report-data-status');
       dataStatus.textContent = salesHistoryStatus === 'error' ? 'โหลดประวัติไม่สำเร็จ รายงานอาจไม่ครบ กรุณาโหลดหน้าใหม่'
@@ -1654,6 +1750,7 @@
         <tr class="border-b hover:bg-slate-50"><td class="p-3 text-slate-400 text-xs">${o.dateStr}</td><td class="p-3 font-mono text-xs font-bold">${o.id}<p class="font-normal mt-1">${o.paymentMethod === 'cash' ? 'เงินสด' : 'PromptPay'}</p></td><td class="p-3 text-xs">${reportOrderItems(o)}${o.orderNote ? `<p class="mt-1 max-w-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-slate-600" data-order-note><span class="font-semibold">โน้ต:</span> ${escapeHTML(o.orderNote)}</p>` : ''}</td><td class="p-3 text-center text-xs">${soldStockItems(o).reduce((n,p)=>n+p.qty,0)} ชิ้น</td><td class="p-3 text-right font-bold text-emerald-700 text-xs">฿${o.totalAmount.toLocaleString()}</td><td class="p-3 text-center"><div class="flex items-center justify-center gap-2 whitespace-nowrap"><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="openOrderNote(this.dataset.orderId)" class="rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-pastel-dark">${o.orderNote ? 'แก้โน้ต' : '+ เพิ่มโน้ต'}</button><button type="button" data-order-id="${escapeHTML(o.docId)}" onclick="deleteOrder(this.dataset.orderId, this)" aria-label="ลบออเดอร์และคืนสต็อก" title="ลบออเดอร์และคืนสต็อก" class="text-rose-500 p-1 disabled:opacity-40"><i class="fa-solid fa-trash"></i></button></div></td></tr>
       `).join('');
       renderBundleSalesSummary();
+      renderSellerRevenueSummary();
       renderCharts();
     }
 
