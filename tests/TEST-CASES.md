@@ -1,6 +1,6 @@
 # Test cases — Akane POS
 
-Source SHA-256: `68224e909247929969619ece513ca3d9a61aaf9366306f26fd0615c6f063b93e`
+Source SHA-256: `99eb205e074eb685e3f65d8791ca1cd387ba1c3e2c94d9e10567aace28fac443`
 
 | ID | Area | Test case / expected behavior | Result | Defect |
 |---|---|---|---|---|
@@ -165,5 +165,23 @@ Source SHA-256: `68224e909247929969619ece513ca3d9a61aaf9366306f26fd0615c6f063b93
 | QR-SAFE-05 | QR compatibility | QR library โหลดไม่ได้ต้องไม่เปิดยืนยันโอนแต่เงินสดยังขายได้ | PASS |  |
 | QR-SAFE-06 | QR compatibility | QR renderer error ล้างภาพและปิดยืนยันโอน | PASS |  |
 | QR-SAFE-07 | QR compatibility | เปิดหน้ารับเงินใหม่ต้องสร้างQRสำหรับยอดใหม่หลังปิดแก้ตะกร้า | PASS |  |
+| SELLER-01 | Seller revenue | สินค้าเดี่ยวอิงเจ้าของสินค้าปัจจุบันตามช่องผู้ขาย | PASS |  |
+| SELLER-02 | Seller revenue | ตะกร้าผสมแบ่งเซ็ตครึ่งและรวมสินค้าเดี่ยวรายคน | PASS |  |
+| SELLER-03 | Seller revenue | เซ็ตเจ้าของเดียวได้เต็มยอดแม้มีหลายสินค้า | PASS |  |
+| SELLER-04 | Seller revenue | เซ็ต3เจ้าของแบ่งเท่ากันไม่ถ่วงจำนวนและรวมสตางค์ครบ | PASS |  |
+| SELLER-05 | Seller revenue | หาผู้ขายบางชิ้นในเซ็ตไม่ได้เก็บส่วนแบ่งในแถวไม่ระบุ | PASS |  |
+| SELLER-06 | Seller revenue | สินค้าที่ถูกลบยังใช้ผู้ขายที่มีบันทึกในออร์เดอร์ได้ | PASS |  |
+| SELLER-07 | Seller revenue | สินค้าเดี่ยวที่ไม่มีเจ้าของไม่ทำยอดหาย | PASS |  |
+| SELLER-08 | Seller revenue | เซ็ตเดิมไม่มีpersonในcomponentsอ่านเจ้าของจากสต็อกได้ | PASS |  |
+| SELLER-09 | Seller revenue | ยึดยอดออร์เดอร์จริงแม้ต่างจากราคารายการและแจ้งหมายเหตุ | PASS |  |
+| SELLER-10 | Seller revenue | ออร์เดอร์ไม่มีรายการเก็บยอดไว้ในแถวไม่ระบุ | PASS |  |
+| SELLER-11 | Seller revenue | เปิดรายงานและรายละเอียดไม่เขียนฐานข้อมูลหรือแก้ออร์เดอร์สต็อก | PASS |  |
+| SELLER-12 | Seller revenue | ลบออร์เดอร์แล้วส่วนแบ่งหายจากรายงานและคืนสต็อกตามเดิม | PASS |  |
+| SELLER-13 | Seller revenue | ราคาสินค้าปัจจุบันไม่เปลี่ยนยอดของออร์เดอร์เก่า | PASS |  |
+| SELLER-14 | Seller revenue | เปลี่ยนเจ้าของสินค้าแล้วรายงานย้ายส่วนแบ่งโดยไม่แก้ออร์เดอร์ | PASS |  |
+| SELLER-15 | Seller revenue | ไม่ใช้สูตรเซ็ตปัจจุบันแทนรายการที่ขายจริง | PASS |  |
+| SELLER-16 | Seller revenue | รองรับชื่อมีอักขระHTMLโดยไม่สร้างแท็กในรายงาน | PASS |  |
+| SELLER-17 | Seller revenue | สะสมยอดหลายออร์เดอร์แล้วรวมตรงทุกรายการระดับสตางค์ | PASS |  |
+| SELLER-18 | Seller revenue | ยังไม่มีออร์เดอร์แสดงempty stateและผลรวมศูนย์ | PASS |  |
 | VIEW-01 | Viewport | resize ใช้ความสูง visualViewport เมื่อมี | PASS |  |
 | VIEW-02 | Viewport | resize fallback window.innerHeight | PASS |  |

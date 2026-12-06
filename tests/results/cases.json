@@ -966,6 +966,114 @@
     "defect": null
   },
   {
+    "id": "SELLER-01",
+    "area": "Seller revenue",
+    "description": "สินค้าเดี่ยวอิงเจ้าของสินค้าปัจจุบันตามช่องผู้ขาย",
+    "defect": null
+  },
+  {
+    "id": "SELLER-02",
+    "area": "Seller revenue",
+    "description": "ตะกร้าผสมแบ่งเซ็ตครึ่งและรวมสินค้าเดี่ยวรายคน",
+    "defect": null
+  },
+  {
+    "id": "SELLER-03",
+    "area": "Seller revenue",
+    "description": "เซ็ตเจ้าของเดียวได้เต็มยอดแม้มีหลายสินค้า",
+    "defect": null
+  },
+  {
+    "id": "SELLER-04",
+    "area": "Seller revenue",
+    "description": "เซ็ต3เจ้าของแบ่งเท่ากันไม่ถ่วงจำนวนและรวมสตางค์ครบ",
+    "defect": null
+  },
+  {
+    "id": "SELLER-05",
+    "area": "Seller revenue",
+    "description": "หาผู้ขายบางชิ้นในเซ็ตไม่ได้เก็บส่วนแบ่งในแถวไม่ระบุ",
+    "defect": null
+  },
+  {
+    "id": "SELLER-06",
+    "area": "Seller revenue",
+    "description": "สินค้าที่ถูกลบยังใช้ผู้ขายที่มีบันทึกในออร์เดอร์ได้",
+    "defect": null
+  },
+  {
+    "id": "SELLER-07",
+    "area": "Seller revenue",
+    "description": "สินค้าเดี่ยวที่ไม่มีเจ้าของไม่ทำยอดหาย",
+    "defect": null
+  },
+  {
+    "id": "SELLER-08",
+    "area": "Seller revenue",
+    "description": "เซ็ตเดิมไม่มีpersonในcomponentsอ่านเจ้าของจากสต็อกได้",
+    "defect": null
+  },
+  {
+    "id": "SELLER-09",
+    "area": "Seller revenue",
+    "description": "ยึดยอดออร์เดอร์จริงแม้ต่างจากราคารายการและแจ้งหมายเหตุ",
+    "defect": null
+  },
+  {
+    "id": "SELLER-10",
+    "area": "Seller revenue",
+    "description": "ออร์เดอร์ไม่มีรายการเก็บยอดไว้ในแถวไม่ระบุ",
+    "defect": null
+  },
+  {
+    "id": "SELLER-11",
+    "area": "Seller revenue",
+    "description": "เปิดรายงานและรายละเอียดไม่เขียนฐานข้อมูลหรือแก้ออร์เดอร์สต็อก",
+    "defect": null
+  },
+  {
+    "id": "SELLER-12",
+    "area": "Seller revenue",
+    "description": "ลบออร์เดอร์แล้วส่วนแบ่งหายจากรายงานและคืนสต็อกตามเดิม",
+    "defect": null
+  },
+  {
+    "id": "SELLER-13",
+    "area": "Seller revenue",
+    "description": "ราคาสินค้าปัจจุบันไม่เปลี่ยนยอดของออร์เดอร์เก่า",
+    "defect": null
+  },
+  {
+    "id": "SELLER-14",
+    "area": "Seller revenue",
+    "description": "เปลี่ยนเจ้าของสินค้าแล้วรายงานย้ายส่วนแบ่งโดยไม่แก้ออร์เดอร์",
+    "defect": null
+  },
+  {
+    "id": "SELLER-15",
+    "area": "Seller revenue",
+    "description": "ไม่ใช้สูตรเซ็ตปัจจุบันแทนรายการที่ขายจริง",
+    "defect": null
+  },
+  {
+    "id": "SELLER-16",
+    "area": "Seller revenue",
+    "description": "รองรับชื่อมีอักขระHTMLโดยไม่สร้างแท็กในรายงาน",
+    "defect": null
+  },
+  {
+    "id": "SELLER-17",
+    "area": "Seller revenue",
+    "description": "สะสมยอดหลายออร์เดอร์แล้วรวมตรงทุกรายการระดับสตางค์",
+    "defect": null
+  },
+  {
+    "id": "SELLER-18",
+    "area": "Seller revenue",
+    "description": "ยังไม่มีออร์เดอร์แสดงempty stateและผลรวมศูนย์",
+    "defect": null
+  },
+  {
     "id": "VIEW-01",
     "area": "Viewport",
     "description": "resize ใช้ความสูง visualViewport เมื่อมี",

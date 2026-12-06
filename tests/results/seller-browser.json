@@ -1,0 +1,30 @@
+{
+  "environment": "CUA Chromium, isolated mock data, no production writes",
+  "tests": [
+    {
+      "id": "SELLER-UI-01",
+      "status": "PASS",
+      "description": "Mixed basket: 40 + 45 = 85 for Akane, 45 for Notton; total 130"
+    },
+    {
+      "id": "SELLER-UI-02",
+      "status": "PASS",
+      "description": "Open/close order breakdown leaves order count unchanged"
+    },
+    {
+      "id": "SELLER-UI-1024",
+      "status": "PASS",
+      "description": "Report contained in viewport 1024"
+    },
+    {
+      "id": "SELLER-UI-390",
+      "status": "PASS",
+      "description": "Report contained in viewport 390"
+    },
+    {
+      "id": "SELLER-UI-03",
+      "status": "PASS",
+      "description": "Deleting fixture sale resets allocated totals"
+    }
+  ]
+}

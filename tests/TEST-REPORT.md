@@ -1,12 +1,12 @@
 # Test report — functional bug fixes
 
-วันที่ 2 ธันวาคม 2569 (Asia/Bangkok)
+วันที่ 6 ธันวาคม 2569 (Asia/Bangkok)
 
 ## ผลทดสอบหลังแก้
 
 - Audit baseline: 59bc394137163701cbc8fb003cd855a85ad8e183
-- Tested index.html SHA-256: 68224e909247929969619ece513ca3d9a61aaf9366306f26fd0615c6f063b93e
-- Node/JSDOM: 163/163 PASS; 0 FAIL; 0 SKIP
+- Tested index.html SHA-256: 99eb205e074eb685e3f65d8791ca1cd387ba1c3e2c94d9e10567aace28fac443
+- Node/JSDOM: 181/181 PASS; 0 FAIL; 0 SKIP
 - Browser acceptance: 9/9 PASS
 - QR screenshot decoding: 4/4 PASS
 - DEF-02–DEF-12 แก้แล้วและผ่าน regression tests; DEF-01 ล็อกอินไม่แก้ตามคำขอผู้ใช้ แยก known failing assertion เป็น test:security ไม่รวมในจำนวน functional tests
@@ -41,6 +41,7 @@
 | Export regression | 1 | 1 | 0 |
 | Inventory regression | 1 | 1 | 0 |
 | QR compatibility | 7 | 7 | 0 |
+| Seller revenue | 18 | 18 | 0 |
 | Viewport | 2 | 2 | 0 |
 
 ## QR compatibility
@@ -74,11 +75,11 @@
 
 | Check | Result | Duration ms |
 |---|---|---:|
-| สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error | PASS | 228.1 |
-| render สินค้า500รายการและค้นหาถูกต้อง | PASS | 276.4 |
-| render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน | PASS | 416.3 |
+| สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error | PASS | 271.1 |
+| render สินค้า500รายการและค้นหาถูกต้อง | PASS | 305.9 |
+| render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน | PASS | 433.3 |
 
-Named top-level functions exercised: 97/97. เป็น function exercise ไม่ใช่ statement/branch coverage 100%
+Named top-level functions exercised: 101/101. เป็น function exercise ไม่ใช่ statement/branch coverage 100%
 
 ## ขอบเขตและหลักฐาน
 
@@ -88,3 +89,7 @@ Named top-level functions exercised: 97/97. เป็น function exercise ไ�
 - ไม่แก้ login.html; คงข้อจำกัดล็อกอินตามคำขอผู้ใช้
 - [Test cases](TEST-CASES.md), [defect history/status](DEFECTS.md), [runner instructions](README.md)
 - [Node results](results/latest.json), [browser results](results/browser.json), [QR scan](results/qr-scan.json)
+
+## Seller revenue addition
+
+ดู [ขอบเขตและผลทดสอบยอดผู้ขาย](SELLER-REVENUE.md) และ [CUA seller results](results/seller-browser.json). QR screenshot captures เป็นหลักฐานเดิมวันที่ 2 ธันวาคม; รอบนี้ตรวจ generator/API compatibility และคงโค้ดชำระเงินเดิมทุกบรรทัด

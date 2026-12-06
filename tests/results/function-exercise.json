@@ -1,6 +1,6 @@
 {
-  "declared": 99,
-  "instrumentable": 97,
+  "declared": 103,
+  "instrumentable": 101,
   "notInstrumented": [
     "option",
     "addOption"
@@ -9,6 +9,7 @@
     "addBundleComponent",
     "addNewAccount",
     "addToCart",
+    "allocateRevenueCents",
     "assignProductSeller",
     "bundleDetailsHTML",
     "bundleStock",
@@ -76,6 +77,7 @@
     "renderPersonFilters",
     "renderPersonOptions",
     "renderReports",
+    "renderSellerRevenueSummary",
     "reorderProduct",
     "reportOrderItems",
     "resizeApp",
@@ -86,9 +88,11 @@
     "saveSellerColor",
     "selectValidAccount",
     "sellerNames",
+    "sellerRevenueSummary",
     "setPaymentMethod",
     "showBundlePicker",
     "showDataError",
+    "showSellerRevenueDetails",
     "soldBundleParts",
     "soldStockItems",
     "startCloudData",
@@ -154,7 +158,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderInventoryFilters": [
       "NAV-01",
@@ -195,7 +201,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "getPeople": [
       "NAV-01",
@@ -236,8 +244,12 @@
       "BND-08",
       "BND-14",
       "ACC-06",
+      "RPT-01",
+      "RPT-02",
+      "RPT-07",
       "NOTE-01",
       "NOTE-03",
+      "NOTE-04",
       "DEL-01",
       "DEL-02",
       "DEL-03",
@@ -250,6 +262,7 @@
       "CON-02",
       "STAB-01",
       "STAB-02",
+      "STAB-03",
       "FIX-03",
       "FIX-04",
       "FIX-05",
@@ -257,7 +270,25 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-01",
+      "SELLER-02",
+      "SELLER-03",
+      "SELLER-04",
+      "SELLER-05",
+      "SELLER-06",
+      "SELLER-07",
+      "SELLER-08",
+      "SELLER-09",
+      "SELLER-10",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-13",
+      "SELLER-14",
+      "SELLER-15",
+      "SELLER-16",
+      "SELLER-17",
+      "SELLER-18"
     ],
     "getProductCategories": [
       "NAV-01",
@@ -317,7 +348,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderInventorySellerBubbles": [
       "NAV-01",
@@ -358,7 +391,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "styleSellerBubble": [
       "NAV-01",
@@ -395,8 +430,11 @@
       "BND-08",
       "BND-14",
       "ACC-06",
+      "RPT-01",
+      "RPT-02",
       "NOTE-01",
       "NOTE-03",
+      "NOTE-04",
       "DEL-01",
       "DEL-02",
       "DEL-03",
@@ -409,6 +447,7 @@
       "CON-02",
       "STAB-01",
       "STAB-02",
+      "STAB-03",
       "FIX-03",
       "FIX-04",
       "FIX-05",
@@ -416,7 +455,13 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-16"
     ],
     "getSellerColor": [
       "NAV-01",
@@ -454,8 +499,11 @@
       "BND-08",
       "BND-14",
       "ACC-06",
+      "RPT-01",
+      "RPT-02",
       "NOTE-01",
       "NOTE-03",
+      "NOTE-04",
       "DEL-01",
       "DEL-02",
       "DEL-03",
@@ -468,6 +516,7 @@
       "CON-02",
       "STAB-01",
       "STAB-02",
+      "STAB-03",
       "FIX-03",
       "FIX-04",
       "FIX-05",
@@ -475,7 +524,13 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-16"
     ],
     "refreshInventoryCategoryTags": [
       "NAV-01",
@@ -517,7 +572,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "styleCategoryTag": [
       "NAV-01",
@@ -564,7 +621,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "getCategoryColor": [
       "NAV-01",
@@ -625,7 +684,9 @@
       "FIX-07",
       "FIX-08",
       "FIX-10",
-      "FIX-12"
+      "FIX-12",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderReports": [
       "NAV-01",
@@ -636,7 +697,12 @@
       "NOTE-04",
       "STAB-01",
       "STAB-03",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16",
+      "SELLER-18"
     ],
     "renderBundleSalesSummary": [
       "NAV-01",
@@ -647,7 +713,57 @@
       "NOTE-04",
       "STAB-01",
       "STAB-03",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16",
+      "SELLER-18"
+    ],
+    "renderSellerRevenueSummary": [
+      "NAV-01",
+      "DATA-06",
+      "RPT-01",
+      "RPT-02",
+      "RPT-07",
+      "NOTE-04",
+      "STAB-01",
+      "STAB-03",
+      "FIX-10",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16",
+      "SELLER-18"
+    ],
+    "sellerRevenueSummary": [
+      "NAV-01",
+      "DATA-06",
+      "RPT-01",
+      "RPT-02",
+      "RPT-07",
+      "NOTE-04",
+      "STAB-01",
+      "STAB-03",
+      "FIX-10",
+      "SELLER-01",
+      "SELLER-02",
+      "SELLER-03",
+      "SELLER-04",
+      "SELLER-05",
+      "SELLER-06",
+      "SELLER-07",
+      "SELLER-08",
+      "SELLER-09",
+      "SELLER-10",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-13",
+      "SELLER-14",
+      "SELLER-15",
+      "SELLER-16",
+      "SELLER-17",
+      "SELLER-18"
     ],
     "renderCharts": [
       "NAV-01",
@@ -660,7 +776,12 @@
       "NOTE-04",
       "STAB-01",
       "STAB-03",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16",
+      "SELLER-18"
     ],
     "startCloudData": [
       "DATA-01",
@@ -675,7 +796,8 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-12"
     ],
     "renderCart": [
       "DATA-01",
@@ -736,7 +858,9 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderPOSProducts": [
       "DATA-01",
@@ -778,7 +902,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderPersonFilters": [
       "DATA-01",
@@ -820,7 +946,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "renderPersonOptions": [
       "DATA-01",
@@ -873,7 +1001,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "fillSellerChoices": [
       "DATA-01",
@@ -927,7 +1057,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "sellerNames": [
       "DATA-01",
@@ -985,7 +1117,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "matchesPerson": [
       "DATA-01",
@@ -1027,7 +1161,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "updateCategoryColorInput": [
       "DATA-01",
@@ -1058,7 +1194,8 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-12"
     ],
     "compareProducts": [
       "DATA-01",
@@ -1090,7 +1227,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "bundleStock": [
       "DATA-01",
@@ -1121,7 +1260,9 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "stockRequirements": [
       "DATA-01",
@@ -1182,7 +1323,9 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-04",
+      "SELLER-12"
     ],
     "selectValidAccount": [
       "DATA-01",
@@ -1198,7 +1341,8 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-12"
     ],
     "renderAccountDropdown": [
       "DATA-01",
@@ -1236,7 +1380,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "canUsePromptPay": [
       "DATA-01",
@@ -1274,7 +1419,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "validPromptPayAccount": [
       "DATA-01",
@@ -1313,7 +1459,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "renderAccountsList": [
       "DATA-01",
@@ -1330,7 +1477,8 @@
       "FIX-06",
       "FIX-07",
       "FIX-08",
-      "FIX-10"
+      "FIX-10",
+      "SELLER-12"
     ],
     "syncAccountPaymentUI": [
       "DATA-01",
@@ -1368,7 +1516,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "updateCashChange": [
       "DATA-01",
@@ -1406,7 +1555,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "showDataError": [
       "DATA-04"
@@ -1444,7 +1594,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "paymentIsOpen": [
       "DATA-07",
@@ -1483,7 +1634,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "cartFits": [
       "DATA-07",
@@ -1518,7 +1670,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "openPaymentModal": [
       "DATA-07",
@@ -1546,7 +1699,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "setPaymentMethod": [
       "DATA-07",
@@ -1573,7 +1727,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "refreshQRCode": [
       "DATA-07",
@@ -1601,7 +1756,8 @@
       "QR-SAFE-04",
       "QR-SAFE-05",
       "QR-SAFE-06",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "closeCategoryOptions": [
       "POS-02",
@@ -1655,7 +1811,8 @@
       "FIX-01",
       "FIX-03",
       "FIX-07",
-      "QR-SAFE-05"
+      "QR-SAFE-05",
+      "SELLER-12"
     ],
     "createQRReference": [
       "PAY-02",
@@ -1808,7 +1965,8 @@
       "FIX-03",
       "FIX-07",
       "QR-SAFE-05",
-      "QR-SAFE-06"
+      "QR-SAFE-06",
+      "SELLER-12"
     ],
     "saleProductName": [
       "PAY-03",
@@ -1837,7 +1995,12 @@
       "FIX-03",
       "FIX-07",
       "FIX-11",
-      "QR-SAFE-05"
+      "QR-SAFE-05",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-16"
     ],
     "closePaymentModal": [
       "PAY-03",
@@ -1853,7 +2016,8 @@
       "FIX-03",
       "FIX-07",
       "QR-SAFE-05",
-      "QR-SAFE-07"
+      "QR-SAFE-07",
+      "SELLER-12"
     ],
     "sanitizeCashInput": [
       "PAY-13"
@@ -2126,13 +2290,21 @@
       "CSV-03",
       "CSV-04",
       "STAB-03",
-      "FIX-11"
+      "FIX-11",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16"
     ],
     "reportOrderItems": [
       "RPT-01",
       "RPT-02",
       "NOTE-04",
-      "STAB-03"
+      "STAB-03",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-16"
     ],
     "soldBundleParts": [
       "RPT-01",
@@ -2142,13 +2314,41 @@
       "CSV-03",
       "CSV-04",
       "STAB-03",
-      "FIX-11"
+      "FIX-11",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11"
     ],
     "bundleDetailsHTML": [
       "RPT-01",
       "RPT-02",
       "NOTE-04",
-      "STAB-03"
+      "STAB-03",
+      "SELLER-05",
+      "SELLER-09",
+      "SELLER-11"
+    ],
+    "allocateRevenueCents": [
+      "RPT-01",
+      "RPT-02",
+      "NOTE-04",
+      "STAB-03",
+      "SELLER-01",
+      "SELLER-02",
+      "SELLER-03",
+      "SELLER-04",
+      "SELLER-05",
+      "SELLER-06",
+      "SELLER-07",
+      "SELLER-08",
+      "SELLER-09",
+      "SELLER-11",
+      "SELLER-12",
+      "SELLER-13",
+      "SELLER-14",
+      "SELLER-15",
+      "SELLER-16",
+      "SELLER-17"
     ],
     "openOrderNote": [
       "NOTE-01",
@@ -2170,13 +2370,17 @@
       "DEL-05",
       "DEL-06",
       "DEL-08",
-      "CON-02"
+      "CON-02",
+      "SELLER-12"
     ],
     "clearAllSalesHistory": [
       "DEL-07"
     ],
     "clearInventoryFilters": [
       "FIX-12"
+    ],
+    "showSellerRevenueDetails": [
+      "SELLER-11"
     ],
     "resizeApp": [
       "VIEW-01",
