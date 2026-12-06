@@ -77,7 +77,7 @@
       html, body { height: 100%; overflow: hidden; }
       body { height: var(--app-height, 100dvh); min-height: 0; }
       #app-main { height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
-      #app-main > header { flex-shrink: 0; }
+      #app-main > header, #event-bar { flex-shrink: 0; }
       #app-main > main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
       #cart-side-panel { height: 100%; min-height: 0; flex-shrink: 0; overflow: hidden; }
       #cart-items-container { min-height: 0; max-height: none; overscroll-behavior: contain; }
@@ -138,6 +138,14 @@
         <button onclick="handleLogout()" class="p-2 text-slate-400 hover:text-rose-500 rounded-xl text-xs transition" title="ออกจากระบบ"><i class="fa-solid fa-right-from-bracket text-base"></i></button>
       </div>
     </header>
+
+    <section id="event-bar" class="shrink-0 px-4 md:px-6 py-2 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2 text-xs" aria-label="งานและข้อมูลย้อนหลัง">
+      <label for="event-select" class="font-semibold">งาน</label><select id="event-select" onchange="selectEvent(this.value)" class="border rounded-lg bg-white px-2 py-2 min-w-0 max-w-full" disabled><option>กำลังโหลดงาน…</option></select>
+      <button id="event-rename" type="button" onclick="openEventDialog('rename')" class="border rounded-lg px-3 py-2 disabled:opacity-40" disabled>ตั้งชื่องาน</button>
+      <button id="event-new" type="button" onclick="openEventDialog('new')" class="bg-pastel-green text-white rounded-lg px-3 py-2 disabled:opacity-40" disabled>เริ่มงานใหม่</button>
+      <span id="event-status" role="status" class="text-slate-500">กำลังโหลดรายการงาน…</span>
+      <button id="event-recover" type="button" class="hidden border border-amber-400 rounded-lg px-3 py-2">กู้คืนงานเดิม</button>
+    </section>
 
     <!-- TAB 1: POS -->
     <main id="tab-pos" class="flex-1 p-4 md:p-6 flex flex-col bg-white">
@@ -200,7 +208,7 @@
         <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
           <h3 class="font-bold text-pastel-dark">ประวัติการสั่งซื้อ</h3>
           <div class="flex gap-2">
-            <button onclick="clearAllSalesHistory()" class="bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200">ล้างประวัติอย่างเดียว</button>
+            <button id="clear-history-button" onclick="clearAllSalesHistory()" class="bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200">ล้างประวัติอย่างเดียว</button>
             <button onclick="exportToCSV()" class="bg-pastel-green text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm">Export CSV</button>
           </div>
         </div>
@@ -383,6 +391,21 @@
       </div>
     </div>
   </div>
+
+  <dialog id="event-dialog" class="rounded-2xl p-5 w-[min(92vw,520px)] backdrop:bg-black/30">
+    <form id="event-form" class="space-y-4">
+      <h2 id="event-dialog-title" class="font-bold text-lg">ตั้งชื่องาน</h2>
+      <label class="block text-sm">ชื่องานปัจจุบัน<input id="event-current-name" required maxlength="100" class="block border rounded-xl p-3 w-full mt-1"></label>
+      <div id="event-next-fields" class="hidden space-y-3">
+        <p class="text-sm text-slate-600">เก็บสินค้า รูปภาพ สต็อก ออร์เดอร์ และยอดสรุปของงานเดิมไว้ครบ สามารถเลือกงานเดิมกลับมาดูย้อนหลังได้</p>
+        <label class="block text-sm">ชื่องานใหม่<input id="event-next-name" maxlength="100" class="block border rounded-xl p-3 w-full mt-1" placeholder="เช่น ชื่องาน · วันที่"></label>
+        <label class="block text-sm">รายการสินค้าของงานใหม่<select id="event-copy-products" class="block border rounded-xl p-3 w-full mt-1"><option value="copy">ใช้สินค้าเดิมและเซ็ตเดิม · ตั้งสต็อกใหม่เป็น 0</option><option value="empty">เริ่มจากรายการสินค้าว่าง</option></select></label>
+        <p class="text-xs text-slate-500">ยอดขายเริ่มที่ 0 สามารถเพิ่มสินค้าใหม่และกำหนดสต็อกในหน้าสต็อกได้ งานเดิมจะเปิดดูย้อนหลังอย่างเดียว</p>
+      </div>
+      <p id="event-dialog-error" role="alert" class="text-sm text-rose-600"></p>
+      <div class="flex justify-end gap-2"><button id="event-cancel" type="button" onclick="document.getElementById('event-dialog').close()" class="px-3 py-2">ยกเลิก</button><button id="event-submit" class="bg-pastel-green text-white rounded-xl px-4 py-2">บันทึกชื่องาน</button></div>
+    </form>
+  </dialog>
 
   <!-- CORE LOGIC & DEBOUNCE (แก้ปัญหาพิมพ์หน่วงบน PC) -->
   <script>
@@ -639,6 +662,250 @@
       window.visualViewport.addEventListener('scroll', resizeApp);
     }
 
+    // Existing root collections are the first event; they are never deleted or rewritten on rollover.
+    const LEGACY_EVENT_ID = 'legacy';
+    let eventRecords = [], activeEventId = LEGACY_EVENT_ID, viewedEventId = LEGACY_EVENT_ID;
+    let eventRegistryStatus = 'loading', eventStateLoaded = false, eventListLoaded = false;
+    let eventState = {}, eventDataReady = false, eventWrites = 0, eventTransitionBusy = false;
+    let eventUnsubscribers = [], eventSubscriptionVersion = 0, eventSubscriptionPath = '', eventDialogMode = 'rename';
+    function eventCollectionName(name, eventId = viewedEventId) {
+      const archive=eventRecords.find(e=>e.docId===eventId)?.archiveSnapshot;
+      return eventId === LEGACY_EVENT_ID ? (archive ? `posEvents/legacy/snapshots/${archive}/${name}` : name) : `posEvents/${eventId}/${name}`;
+    }
+    function eventRecord(id = viewedEventId) {
+      return eventRecords.find(e => e.docId === id) || (id === LEGACY_EVENT_ID ? {docId:id,name:'CA12 วันอาทิตย์ · F10 เก่นกะไหม้',status:'active'} : null);
+    }
+    function eventIsEditable() {
+      return eventRegistryStatus === 'ready' && eventDataReady && viewedEventId === activeEventId &&
+        eventRecord()?.status === 'active' && !eventState.transitionId && !eventTransitionBusy;
+    }
+    function allowEventEdit() {
+      if (eventIsEditable()) return true;
+      alert('งานนี้เปิดดูย้อนหลังอย่างเดียว หรือกำลังโหลดข้อมูล กรุณาเลือกงานปัจจุบันและรอให้โหลดเสร็จ'); return false;
+    }
+    function eventOperationBusy() {
+      return eventWrites || eventTransitionBusy || savingPayment || productSaving || bundleSaving || sortingProducts || sellerRenaming || savingOrderNote;
+    }
+    function updateEventUI() {
+      if (!savingPayment && (viewedEventId !== activeEventId || eventRecord()?.status === 'archived')) {
+        if (paymentIsOpen()) closePaymentModal();
+        if (cart.length) { cart=[]; renderCart(); }
+      }
+      const select = document.getElementById('event-select');
+      const records = eventRecords.filter(e => ['active','archived'].includes(e.status));
+      if (!records.some(e => e.docId === LEGACY_EVENT_ID)) records.push(eventRecord(LEGACY_EVENT_ID));
+      records.sort((a,b) => Number(b.docId===activeEventId)-Number(a.docId===activeEventId) || (b.createdAt||0)-(a.createdAt||0));
+      select.innerHTML = records.map(e => `<option value="${escapeHTML(e.docId)}">${escapeHTML(e.name)}${e.status==='archived'?' · ย้อนหลัง':' · งานปัจจุบัน'}</option>`).join('');
+      select.value = viewedEventId;
+      select.disabled = eventRegistryStatus !== 'ready' || !!eventOperationBusy();
+      document.getElementById('event-status').textContent = eventRegistryStatus === 'error' ? 'โหลดรายการงานไม่สำเร็จ กรุณาโหลดหน้าใหม่'
+        : eventRegistryStatus !== 'ready' ? 'กำลังโหลดรายการงาน…' : eventState.transitionId ? 'กำลังเตรียมงานใหม่ ข้อมูลเดิมยังอยู่ครบ'
+        : !eventDataReady ? 'กำลังโหลดข้อมูลของงาน…' : eventIsEditable() ? 'งานปัจจุบัน' : 'ดูย้อนหลัง · ไม่สามารถแก้ไขข้อมูลของงานนี้';
+      document.getElementById('event-rename').disabled = !eventIsEditable() || !!eventOperationBusy();
+      document.getElementById('event-new').disabled = !eventIsEditable() || !!eventOperationBusy();
+      document.getElementById('event-recover').classList.toggle('hidden', !eventState.transitionId);
+      document.getElementById('event-recover').disabled = !!eventOperationBusy();
+      applyEventReadOnly();
+    }
+    function applyEventReadOnly() {
+      const readonly = !eventIsEditable();
+      document.querySelectorAll('#tab-inventory button:not([data-event-browse]), #tab-inventory [draggable], #sales-history-tbody button, #clear-history-button').forEach(el => {
+        el.disabled = readonly;
+        if (el.hasAttribute('draggable')) el.draggable = !readonly;
+      });
+      document.getElementById('cart-side-panel').inert = readonly;
+    }
+    async function assertEventTransaction(transaction, eventId) {
+      const state = await transaction.get(window.fbDoc(window.db,'posState','current'));
+      const metadata = await transaction.get(window.fbDoc(window.db,'posEvents',eventId));
+      const current = state.exists() ? state.data() : {};
+      if ((current.activeEventId || LEGACY_EVENT_ID) !== eventId || current.transitionId ||
+          (metadata.exists() && metadata.data().status !== 'active') || (!metadata.exists() && eventId !== LEGACY_EVENT_ID)) {
+        throw new Error('งานนี้จบแล้วหรือกำลังเปลี่ยนงาน ไม่ได้บันทึกข้อมูล กรุณาโหลดงานปัจจุบันใหม่');
+      }
+    }
+    async function eventRunTransaction(_db, callback) {
+      if (!eventIsEditable()) throw new Error('ไม่สามารถแก้ไขงานย้อนหลังหรือข้อมูลที่ยังโหลดไม่เสร็จ');
+      const eventId = viewedEventId;
+      eventWrites++;
+      try {
+        return await window.fbRunTransaction(window.db, async transaction => {
+          await assertEventTransaction(transaction,eventId);
+          return callback(transaction);
+        });
+      } finally { eventWrites--; updateEventUI(); }
+    }
+    function eventWriteBatch() {
+      const eventId = viewedEventId, operations = [];
+      return {
+        update:(ref,data)=>operations.push(['update',ref,data]), set:(ref,data)=>operations.push(['set',ref,data]), delete:ref=>operations.push(['delete',ref]),
+        commit:async()=>{
+          if (eventId !== viewedEventId) throw new Error('งานมีการเปลี่ยนแปลง กรุณาลองใหม่');
+          return eventRunTransaction(window.db, async transaction => { operations.forEach(([method,ref,data])=>transaction[method](ref,...(method==='delete'?[]:[data]))); });
+        }
+      };
+    }
+    async function eventUpdateDoc(ref,data) { return eventRunTransaction(window.db, async transaction => transaction.update(ref,data)); }
+    async function eventDeleteDoc(ref) { return eventRunTransaction(window.db, async transaction => transaction.delete(ref)); }
+    async function eventAddDoc(collection,data) {
+      const ref=window.fbDoc(collection);
+      await eventRunTransaction(window.db,async transaction=>transaction.set(ref,data)); return ref;
+    }
+    function subscribeEventData(id) {
+      const version=++eventSubscriptionVersion;
+      eventUnsubscribers.forEach(unsubscribe=>unsubscribe()); eventUnsubscribers=[];
+      viewedEventId=id;eventSubscriptionPath=eventCollectionName('products',id); products=[];salesHistory=[];cart=[];eventDataReady=false;salesHistoryStatus='loading';
+      currentPerson='';currentCategory='ALL';inventoryPerson='';inventoryCategory='';productSalesPage=1;extraSellers=[];
+      document.getElementById('search-pos').value='';
+      renderPOSProducts();renderInventoryTable();renderCart();if(!document.getElementById('tab-report').classList.contains('hidden'))renderReports();
+      let loadedProducts=false,loadedSales=false;
+      const ready=()=>{ eventDataReady=loadedProducts&&loadedSales;updateEventUI(); };
+      eventUnsubscribers.push(window.fbOnSnapshot(window.fbCollection(window.db,eventCollectionName('products',id)),snap=>{
+        if(version!==eventSubscriptionVersion)return;
+        products=snap.docs.map(d=>({...d.data(),docId:d.id}));products.sort(compareProducts);
+        products.forEach(p=>{if(p.kind==='bundle')p.stock=bundleStock(p)});
+        loadedProducts=true;renderPOSProducts();renderInventoryTable();if(!document.getElementById('tab-report').classList.contains('hidden'))renderReports();ready();
+      },error=>{if(version!==eventSubscriptionVersion)return;eventDataReady=false;showDataError(error);updateEventUI()}));
+      eventUnsubscribers.push(window.fbOnSnapshot(window.fbCollection(window.db,eventCollectionName('salesHistory',id)),snap=>{
+        if(version!==eventSubscriptionVersion)return;
+        salesHistory=snap.docs.map(d=>({...d.data(),docId:d.id})).sort((a,b)=>b.timestamp-a.timestamp);
+        salesHistoryStatus='ready';loadedSales=true;if(!document.getElementById('tab-report').classList.contains('hidden'))renderReports();ready();
+      },error=>{if(version!==eventSubscriptionVersion)return;salesHistoryStatus='error';eventDataReady=false;if(!document.getElementById('tab-report').classList.contains('hidden'))renderReports();updateEventUI()}));
+      updateEventUI();
+    }
+    function eventRegistryReady() {
+      if(!eventStateLoaded||!eventListLoaded||eventRegistryStatus==='error')return;
+      const first=eventRegistryStatus==='loading';eventRegistryStatus='ready';
+      if(first)subscribeEventData(activeEventId);
+      else if(eventSubscriptionPath!==eventCollectionName('products',viewedEventId))subscribeEventData(viewedEventId);
+      if(!eventIsEditable()&&!savingPayment&&paymentIsOpen())closePaymentModal();
+      updateEventUI();
+    }
+    function startEventRegistry() {
+      eventRegistryStatus='loading';eventStateLoaded=false;eventListLoaded=false;
+      const failed=error=>{console.error('Event registry:',error);eventRegistryStatus='error';eventDataReady=false;updateEventUI()};
+      window.fbOnSnapshot(window.fbCollection(window.db,'posEvents'),snap=>{
+        eventRecords=snap.docs.map(d=>({...d.data(),docId:d.id}));eventListLoaded=true;eventRegistryReady();
+      },failed);
+      window.fbOnSnapshot(window.fbCollection(window.db,'posState'),snap=>{
+        eventState=snap.docs.find(d=>d.id==='current')?.data()||{};
+        activeEventId=eventState.activeEventId||LEGACY_EVENT_ID;eventStateLoaded=true;eventRegistryReady();
+      },failed);
+    }
+    function selectEvent(id) {
+      if(id===viewedEventId)return;
+      if(eventOperationBusy()||cart.length||paymentIsOpen()||!document.getElementById('modal-product').classList.contains('hidden')||document.getElementById('bundle-dialog').open||document.getElementById('order-note-dialog').open||document.getElementById('seller-revenue-dialog').open){
+        alert('กรุณาปิดหน้ารายละเอียดและจัดการตะกร้าให้เสร็จก่อนเปลี่ยนงาน');updateEventUI();return;
+      }
+      if(!eventRecords.some(e=>e.docId===id&&['active','archived'].includes(e.status))&&id!==LEGACY_EVENT_ID){updateEventUI();return;}
+      subscribeEventData(id);switchTab(id===activeEventId?'inventory':'report');
+    }
+    function openEventDialog(mode) {
+      if(!allowEventEdit()||eventOperationBusy())return;
+      if(cart.length||paymentIsOpen()||!document.getElementById('modal-product').classList.contains('hidden')||document.getElementById('bundle-dialog').open){alert('กรุณาปิดหน้าสินค้าและจัดการตะกร้าก่อนเริ่มงานใหม่');return;}
+      eventDialogMode=mode;
+      document.getElementById('event-dialog-title').textContent=mode==='new'?'เก็บงานเดิมและเริ่มงานใหม่':'ตั้งชื่องานปัจจุบัน';
+      document.getElementById('event-current-name').value=eventRecord().name;
+      document.getElementById('event-next-name').value='';document.getElementById('event-copy-products').value='copy';
+      document.getElementById('event-next-fields').classList.toggle('hidden',mode!=='new');
+      document.getElementById('event-next-name').required=mode==='new';
+      document.getElementById('event-dialog-error').textContent='';
+      document.getElementById('event-submit').textContent=mode==='new'?'เก็บงานเดิมและเริ่มงานใหม่':'บันทึกชื่องาน';
+      document.getElementById('event-dialog').showModal();
+    }
+    function validEventName(value) {
+      const name=String(value||'').trim();if(!name||name.length>100)throw new Error('กรอกชื่องาน 1–100 ตัวอักษร');return name;
+    }
+    async function saveEventName(name) {
+      name=validEventName(name);
+      if(!eventIsEditable())throw new Error('เลือกงานปัจจุบันก่อนตั้งชื่อ');
+      const id=viewedEventId;eventWrites++;
+      try {await window.fbRunTransaction(window.db,async transaction=>{
+        await assertEventTransaction(transaction,id);
+        const ref=window.fbDoc(window.db,'posEvents',id),saved=await transaction.get(ref);
+        transaction.set(ref,{...(saved.exists()?saved.data():{}),name,status:'active',createdAt:saved.data()?.createdAt||Date.now()});
+        transaction.set(window.fbDoc(window.db,'posState','current'),{activeEventId:id});
+      });}finally{eventWrites--;updateEventUI()}
+    }
+    async function recoverEventTransition(transitionId = eventState.transitionId) {
+      if(!transitionId) return;
+      await window.fbRunTransaction(window.db,async transaction=>{
+        const ref=window.fbDoc(window.db,'posState','current'),snapshot=await transaction.get(ref);
+        const candidate=window.fbDoc(window.db,'posEvents',transitionId),saved=await transaction.get(candidate);
+        if(snapshot.data()?.transitionId!==transitionId)return;
+        if(saved.exists()&&saved.data().status==='preparing')transaction.update(candidate,{status:'incomplete'});
+        transaction.set(ref,{activeEventId:snapshot.data().activeEventId||LEGACY_EVENT_ID});
+      });
+    }
+    async function beginNewEvent(currentName,nextName,mode='copy') {
+      currentName=validEventName(currentName);nextName=validEventName(nextName);
+      if(!['copy','empty'].includes(mode))throw new Error('เลือกวิธีเริ่มรายการสินค้า');
+      if(!eventIsEditable()||eventOperationBusy()||cart.length||paymentIsOpen())throw new Error('ปิดหน้าชำระเงินและจัดการตะกร้าให้เสร็จก่อนเริ่มงานใหม่');
+      if(currentName.toLocaleLowerCase()===nextName.toLocaleLowerCase())throw new Error('ตั้งชื่องานใหม่ให้ต่างจากงานเดิม');
+      const previousId=viewedEventId,previousRef=window.fbDoc(window.db,'posEvents',previousId);
+      const nextRef=window.fbDoc(window.fbCollection(window.db,'posEvents'));
+      const nextId=typeof nextRef==='string'?nextRef.split('/').at(-1):nextRef.id;
+      const stateRef=window.fbDoc(window.db,'posState','current');
+      eventTransitionBusy=true;updateEventUI();let locked=false;
+      try {
+        await window.fbRunTransaction(window.db,async transaction=>{
+          await assertEventTransaction(transaction,previousId);
+          transaction.set(nextRef,{name:nextName,status:'preparing',createdAt:Date.now(),previousId});
+          transaction.set(stateRef,{activeEventId:previousId,transitionId:nextId});
+        });locked=true;
+        const [stockSnapshot,ordersSnapshot]=await Promise.all([
+          window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('products',previousId))),
+          window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('salesHistory',previousId)))
+        ]);
+        if(mode==='copy')for(let i=0;i<stockSnapshot.docs.length;i+=4){
+          const batch=window.fbWriteBatch(window.db);
+          stockSnapshot.docs.slice(i,i+4).forEach(d=>{
+            const data={...d.data()};delete data.stock;if(data.kind!=='bundle')data.stock=0;
+            batch.set(window.fbDoc(window.db,eventCollectionName('products',nextId),d.id),data);
+          });await batch.commit();
+        }
+        // Keep an independent immutable snapshot of the original root data as well.
+        // Older tabs may still know the root collection names; archived reports never read those roots again.
+        if(previousId===LEGACY_EVENT_ID)for(const [name,snapshot] of [['products',stockSnapshot],['salesHistory',ordersSnapshot]]){
+          for(let i=0;i<snapshot.docs.length;i+=4){
+            const batch=window.fbWriteBatch(window.db);
+            snapshot.docs.slice(i,i+4).forEach(d=>batch.set(window.fbDoc(window.db,`posEvents/legacy/snapshots/${nextId}/${name}`,d.id),d.data()));
+            await batch.commit();
+          }
+        }
+        const orders=ordersSnapshot.docs.map(d=>d.data());
+        const summary={orders:orders.length,revenueCents:orders.reduce((sum,o)=>sum+Math.round(Number(o.totalAmount||0)*100),0),items:orders.reduce((sum,o)=>sum+soldStockItems(o).reduce((n,p)=>n+p.qty,0),0)};
+        await window.fbRunTransaction(window.db,async transaction=>{
+          const state=await transaction.get(stateRef),previous=await transaction.get(previousRef),next=await transaction.get(nextRef);
+          if(state.data()?.transitionId!==nextId||state.data()?.activeEventId!==previousId||next.data()?.status!=='preparing')throw new Error('การเริ่มงานถูกยกเลิก กรุณาตรวจรายการงานอีกครั้ง');
+          transaction.set(previousRef,{...(previous.exists()?previous.data():{}),name:currentName,status:'archived',closedAt:Date.now(),summary,...(previousId===LEGACY_EVENT_ID?{archiveSnapshot:nextId}:{})});
+          transaction.update(nextRef,{status:'active',startingProducts:mode==='copy'?stockSnapshot.docs.length:0});
+          transaction.set(stateRef,{activeEventId:nextId});
+        });
+        // Switch only after every copy and the atomic activation have succeeded.
+        activeEventId=nextId;eventState={activeEventId:nextId};
+        subscribeEventData(nextId);switchTab('inventory');return nextId;
+      }catch(error){if(locked)await recoverEventTransition(nextId).catch(recovery=>console.error('Event recovery:',recovery));throw error;
+      }finally{eventTransitionBusy=false;updateEventUI()}
+    }
+    document.getElementById('event-form').addEventListener('submit',async event=>{
+      event.preventDefault();if(eventTransitionBusy||eventWrites)return;
+      const buttons=[document.getElementById('event-submit'),document.getElementById('event-cancel')];buttons.forEach(b=>b.disabled=true);
+      try {
+        const currentName=document.getElementById('event-current-name').value;
+        if(eventDialogMode==='new')await beginNewEvent(currentName,document.getElementById('event-next-name').value,document.getElementById('event-copy-products').value);
+        else await saveEventName(currentName);
+        document.getElementById('event-dialog').close();
+      }catch(error){document.getElementById('event-dialog-error').textContent='บันทึกไม่สำเร็จ: '+error.message}
+      finally{buttons.forEach(b=>b.disabled=false)}
+    });
+    document.getElementById('event-dialog').addEventListener('cancel',event=>{if(eventTransitionBusy||eventWrites)event.preventDefault()});
+    document.getElementById('event-recover').addEventListener('click',async()=>{
+      if(eventOperationBusy())return;
+      if(!confirm('ยกเลิกการเตรียมงานใหม่ที่ค้างอยู่ และกลับมาใช้งานเดิม? ข้อมูลของงานเดิมจะยังอยู่ครบ'))return;
+      eventWrites++;updateEventUI();try{await recoverEventTransition()}catch(error){alert(error.message)}finally{eventWrites--;updateEventUI()}
+    });
+
     let dataStarted = false;
     function showDataError(error) {
       console.error('Firebase:', error);
@@ -662,22 +929,7 @@
           if (!document.getElementById('category-options').classList.contains('hidden')) renderCategoryOptions();
         }, error => { console.error('Category colors:', error); document.getElementById('category-color-status').textContent = 'โหลดสีไม่สำเร็จ'; });
         document.getElementById('pos-product-grid').innerHTML = '<div class="col-span-full text-center py-8 text-sm">กำลังโหลดสินค้า…</div>';
-        window.fbOnSnapshot(window.fbCollection(window.db, "products"), snap => {
-          products = []; snap.forEach(d => products.push({ ...d.data(), docId: d.id }));
-          products.sort(compareProducts);
-          products.forEach(p => { if (p.kind === 'bundle') p.stock = bundleStock(p); });
-          renderPOSProducts(); renderInventoryTable();
-          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
-        }, showDataError);
-        window.fbOnSnapshot(window.fbCollection(window.db, "salesHistory"), snap => {
-          salesHistoryStatus = 'ready';
-          salesHistory = []; snap.forEach(d => salesHistory.push({ docId: d.id, ...d.data() }));
-          salesHistory.sort((a, b) => b.timestamp - a.timestamp);
-          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
-        }, error => {
-          console.error('Sales history:', error); salesHistoryStatus = 'error';
-          if (!document.getElementById('tab-report').classList.contains('hidden')) renderReports();
-        });
+        startEventRegistry();
         window.fbOnSnapshot(window.fbCollection(window.db, "accounts"), snap => {
           accountsStatus = 'ready';
           savedAccounts = []; snap.forEach(d => savedAccounts.push({ docId: d.id, ...d.data() }));
@@ -796,11 +1048,11 @@
       if (sellerNames().some(n => n !== oldName && n.toLowerCase() === name.toLowerCase())) throw new Error('ชื่อผู้ขายนี้มีอยู่แล้ว');
       sellerRenaming = true;
       try {
-        const snapshot = await window.fbGetDocs(window.fbCollection(window.db, 'products'));
+        const snapshot = await window.fbGetDocs(window.fbCollection(window.db, eventCollectionName('products')));
         const matches = snapshot.docs.filter(d => (d.data().person || '').trim() === oldName);
         if (matches.length > 498) throw new Error('มีสินค้ามากเกินกว่าจะเปลี่ยนชื่อพร้อมกัน');
         {
-          const batch = window.fbWriteBatch(window.db);
+          const batch = eventWriteBatch();
           matches.forEach(d => batch.update(d.ref, { person: name }));
           batch.set(window.fbDoc(window.db, 'sellerColors', encodeURIComponent(name)), { name, color: getSellerColor(oldName) });
           batch.set(window.fbDoc(window.db, 'sellerColors', encodeURIComponent(oldName)), { name: oldName, color: getSellerColor(oldName), retired: true });
@@ -816,11 +1068,11 @@
         const input = document.getElementById('input-prod-person');
         if (input.value.trim() === oldName) input.value = name;
         renderPersonFilters(); renderPOSProducts(); renderInventoryTable();
-      } finally { sellerRenaming = false; }
+      } finally { sellerRenaming = false; updateEventUI(); }
     }
     async function assignProductSeller(productId, name) {
       name = canonicalSeller(name);
-      await window.fbUpdateDoc(window.fbDoc(window.db, 'products', productId), { person: name });
+      await eventUpdateDoc(window.fbDoc(window.db, eventCollectionName('products'), productId), { person: name });
     }
     function renderInventorySellerBubbles() {
       document.querySelectorAll('[data-seller-index]').forEach(cell => {
@@ -831,6 +1083,7 @@
         bubble.textContent = product.person || '+ ผู้ขาย';
         bubble.dataset.sellerName = product.person || ''; styleSellerBubble(bubble, product.person || '');
         bubble.onclick = () => {
+          if (!allowEventEdit()) return;
           const existing = cell.querySelector('[data-seller-menu]');
           if (existing) { existing.remove(); return; }
           document.querySelectorAll('[data-seller-menu]').forEach(el => el.remove());
@@ -946,6 +1199,7 @@
       });
     }
     function addToCart(id) {
+      if (!allowEventEdit()) return;
       if (savingPayment || paymentIsOpen()) return;
       const product = products.find(p => p.docId === id);
       if (!product) return;
@@ -1064,6 +1318,7 @@
       renderBundleComponents();
     }
     function openBundleEditor(id = '') {
+      if (!allowEventEdit()) return;
       if (bundleSaving) return;
       const product = products.find(p => p.docId === id);
       bundleEditingId = id;
@@ -1083,7 +1338,7 @@
     }
     document.getElementById('bundle-dialog').addEventListener('cancel', event => { if (bundleSaving) event.preventDefault(); });
     document.getElementById('bundle-form').addEventListener('submit', async event => {
-      event.preventDefault(); if (bundleSaving || bundleImageBusy) return;
+      event.preventDefault(); if (!allowEventEdit() || bundleSaving || bundleImageBusy) return;
       const name = document.getElementById('bundle-name').value.trim();
       const price = Number(document.getElementById('bundle-price').value);
       const components = bundleDraft.map(part => ({ docId:part.docId, qty:part.qty }));
@@ -1095,11 +1350,11 @@
         document.getElementById('bundle-recipe').disabled = true;
         document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = true;
         const data = { name, price, kind:'bundle', category:'เซ็ตโปรโมชั่น', components:selected, ...(bundleImageChanged ? { image:bundleImage, focusX:50, focusY:50, imageZoom:1 } : {}) };
-        if (bundleEditingId) await window.fbUpdateDoc(window.fbDoc(window.db, 'products', bundleEditingId), data);
-        else await window.fbAddDoc(window.fbCollection(window.db, 'products'), { ...data, createdAt:Date.now(), sortOrder:-Date.now() });
+        if (bundleEditingId) await eventUpdateDoc(window.fbDoc(window.db, eventCollectionName('products'), bundleEditingId), data);
+        else await eventAddDoc(window.fbCollection(window.db, eventCollectionName('products')), { ...data, createdAt:Date.now(), sortOrder:-Date.now() });
         document.getElementById('bundle-dialog').close();
       } catch (error) { document.getElementById('bundle-error').textContent = 'บันทึกไม่สำเร็จ: ' + error.message; }
-      finally { bundleSaving = false; document.getElementById('bundle-recipe').disabled = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; }
+      finally { bundleSaving = false; document.getElementById('bundle-recipe').disabled = false; document.getElementById('bundle-save').disabled = document.getElementById('bundle-cancel').disabled = false; updateEventUI(); }
     });
 
     function clearCart() { if (savingPayment || paymentIsOpen()) return; cart = []; renderCart(); }
@@ -1150,6 +1405,7 @@
     }
 
     function openPaymentModal() {
+      if (!allowEventEdit()) return;
       if (!cart.length || savingPayment || paymentIsOpen()) return;
       currentTotalAmount = cart.reduce((sum,item)=>sum+Math.round(item.price*100)*item.qty,0)/100;
       document.getElementById('pmt-amount').innerText = `฿${currentTotalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
@@ -1192,6 +1448,7 @@
     }
 
     async function confirmPayment() {
+      if (!allowEventEdit()) return;
       if (savingPayment || !cart.length || !paymentIsOpen()) return;
       const basketTotal = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.qty, 0) / 100;
       if (!Number.isFinite(basketTotal) || Math.round(basketTotal * 100) !== Math.round(currentTotalAmount * 100)) {
@@ -1204,14 +1461,14 @@
       savingPayment = true;
       updateCashChange();
       try {
-      const saleRef = window.fbDoc(window.fbCollection(window.db, 'salesHistory'));
+      const saleRef = window.fbDoc(window.fbCollection(window.db, eventCollectionName('salesHistory')));
       const saleId = typeof saleRef === 'string' ? saleRef.split('/').at(-1) : saleRef.id;
       let order = { id: 'ORD-' + saleId, timestamp: Date.now(), dateStr: new Date().toLocaleString('th-TH'), items: cart.map(i => ({ docId: i.docId, name: i.name, price: i.price, qty: i.qty, category: i.category || 'ทั่วไป', person: i.person || '', ...(i.kind === 'bundle' ? { kind:'bundle', components:i.components.map(p => ({...p, name:products.find(source => source.docId === p.docId)?.name || p.name || p.docId})) } : {}) })), totalQty: cart.reduce((s,i)=>s+i.qty,0), totalAmount: currentTotalAmount, accountUsed: paymentMethod === 'cash' ? 'เงินสด' : activeAccount.name, paymentMethod, cashReceived: paymentMethod === 'cash' ? received : null, changeAmount: change, note: paymentMethod === 'cash' ? `เงินสด รับ ${money(received)} ทอน ${money(change)}` : 'PromptPay' };
         order.stockItems = stockRequirements(order.items).map(p => ({...p, name:saleProductName(p, order)}));
-        await window.fbRunTransaction(window.db, async transaction => {
+        await eventRunTransaction(window.db, async transaction => {
           const entries = [];
           for (const item of order.stockItems) {
-            const ref = window.fbDoc(window.db, 'products', item.docId);
+            const ref = window.fbDoc(window.db, eventCollectionName('products'), item.docId);
             const snapshot = await transaction.get(ref);
             if (!snapshot.exists()) throw new Error('สินค้า ' + (item.name || item.docId) + ' ถูกลบแล้ว');
             if (snapshot.data().kind === 'bundle') throw new Error('ตัดสต็อกได้เฉพาะสินค้าเดี่ยว');
@@ -1225,7 +1482,7 @@
         if(typeof CONFIG !== 'undefined' && CONFIG.GOOGLE_SHEET_WEBAPP_URL) fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, { method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ timestamp: order.dateStr, id: order.id, items: order.items.map(i => `${escapeHTML(i.name)} (x${i.qty})`).join(', '), totalQty: order.totalQty, totalAmount: order.totalAmount, note: order.paymentMethod === 'cash' ? order.note : `[โอน:${order.accountUsed}]` }) }).catch(error => console.error('Google Sheets export:', error));
         alert(paymentMethod === 'cash' ? `ชำระเงินสำเร็จ! เงินทอน ${money(change)}` : 'ชำระเงินสำเร็จ!'); savingPayment = false; closePaymentModal(); clearCart();
       } catch(e) { alert('ผิดพลาด: ' + e.message); }
-      finally { savingPayment = false; updateCashChange(); }
+      finally { savingPayment = false; updateCashChange(); updateEventUI(); }
     }
 
     let inventoryPerson = '', inventoryCategory = '', sortingProducts = false, draggedProduct = '';
@@ -1248,6 +1505,7 @@
       }
     }
     async function reorderProduct(source, target) {
+      if (!allowEventEdit()) return;
       if (sortingProducts || source === target) return;
       const ids = products.map(p => p.docId), from = ids.indexOf(source), to = ids.indexOf(target);
       if (from < 0 || to < 0) return;
@@ -1266,15 +1524,15 @@
         // Older products may have equal ranks: normalize those in one atomic batch.
         if ((before != null && after != null && !(sortOrder > before && sortOrder < after))) {
           if (ids.length > 450) throw new Error('รายการเดิมมีลำดับซ้ำมากเกินไป');
-          const batch = window.fbWriteBatch(window.db);
-          ids.forEach((id, index) => batch.update(window.fbDoc(window.db, 'products', id), { sortOrder: index }));
+          const batch = eventWriteBatch();
+          ids.forEach((id, index) => batch.update(window.fbDoc(window.db, eventCollectionName('products'), id), { sortOrder: index }));
           await batch.commit();
         } else {
-          await window.fbUpdateDoc(window.fbDoc(window.db, 'products', source), { sortOrder });
+          await eventUpdateDoc(window.fbDoc(window.db, eventCollectionName('products'), source), { sortOrder });
         }
         status.textContent = 'บันทึกลำดับแล้ว';
       } catch (error) { status.textContent = 'บันทึกลำดับไม่สำเร็จ: ' + error.message; }
-      finally { sortingProducts = false; }
+      finally { sortingProducts = false; updateEventUI(); }
     }
     const inventoryRows = document.getElementById('inventory-table-body');
     inventoryRows.addEventListener('dragstart', event => {
@@ -1336,6 +1594,7 @@
         `;
       }).join('') || '<tr><td colspan="7" class="p-6 text-center text-sm text-slate-500">ไม่พบสินค้า <button type="button" onclick="clearInventoryFilters()" class="underline">ล้างตัวกรอง</button></td></tr>';
       renderInventorySellerBubbles();
+      applyEventReadOnly();
       refreshInventoryCategoryTags();
     }
 
@@ -1425,6 +1684,7 @@
     });
 
     function openProductModal(editDocId = null) {
+      if (!allowEventEdit()) return;
       if (products.find(p => p.docId === editDocId)?.kind === 'bundle') return openBundleEditor(editDocId);
       if (productSaving) return;
       imageProcessing = null;
@@ -1484,6 +1744,7 @@
     function closeProductModal() { if (productSaving) return; imageUploadToken++; document.getElementById('modal-product').classList.add('hidden'); }
 
     async function saveProduct() {
+      if (!allowEventEdit()) return;
       if (productSaving) return;
       let id = document.getElementById('edit-prod-id').value;
       let name = document.getElementById('input-prod-name').value.trim();
@@ -1507,9 +1768,9 @@
           throw new Error('ข้อมูลรูปยังใหญ่เกินไป กรุณาเลือกรูปใหม่');
         }
         if (id) {
-          const ref = window.fbDoc(window.db, 'products', id);
+          const ref = window.fbDoc(window.db, eventCollectionName('products'), id);
           const stockEdited = stock !== originalProductStock;
-          await window.fbRunTransaction(window.db, async transaction => {
+          await eventRunTransaction(window.db, async transaction => {
             const current = await transaction.get(ref);
             if (!current.exists()) throw new Error('สินค้านี้ถูกลบแล้ว');
             if (stockEdited && Number(current.data().stock) !== originalProductStock) throw new Error('สต็อกเปลี่ยนระหว่างแก้ไข กรุณาปิดแล้วเปิดสินค้าใหม่ก่อนปรับสต็อก');
@@ -1518,14 +1779,15 @@
             transaction.update(ref, changes);
           });
         }
-        else await window.fbAddDoc(window.fbCollection(window.db, "products"), { ...data, createdAt: Date.now(), sortOrder: -Date.now() });
+        else await eventAddDoc(window.fbCollection(window.db, eventCollectionName('products')), { ...data, createdAt: Date.now(), sortOrder: -Date.now() });
         productSaving = false;
         closeProductModal();
       } catch(e) { alert('บันทึกไม่สำเร็จ: ' + e.message); }
-      finally { productSaving = false; }
+      finally { productSaving = false; updateEventUI(); }
     }
 
-    async function deleteProduct(id) { if(confirm('ลบสินค้านี้?')) await window.fbDeleteDoc(window.fbDoc(window.db, "products", id)); }
+    async function deleteProduct(id) {
+      if (!allowEventEdit()) return; if(confirm('ลบสินค้านี้?')) await eventDeleteDoc(window.fbDoc(window.db, eventCollectionName('products'), id)); }
 
     function validPromptPayAccount(account) { return !!account && /^0[0-9]{9}$/.test(String(account.promptpay || '').replace(/[- ]/g, '')); }
     function canUsePromptPay() { return accountsStatus === 'ready' && !accountChanging && !qrRenderFailed && typeof QRious === 'function' && validPromptPayAccount(activeAccount); }
@@ -1752,6 +2014,7 @@
       renderBundleSalesSummary();
       renderSellerRevenueSummary();
       renderCharts();
+      applyEventReadOnly();
     }
 
     const orderNoteDialog = document.getElementById('order-note-dialog');
@@ -1763,6 +2026,7 @@
     let savingOrderNote = false;
 
     function openOrderNote(id) {
+      if (!allowEventEdit()) return;
       const order = salesHistory.find(entry => entry.docId === id);
       if (!order || orderNoteDialog.open) return;
       noteOrderId = id;
@@ -1786,12 +2050,13 @@
       orderNoteError.textContent = '';
       try {
         if (!window.db) throw new Error('ยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ');
-        await window.fbUpdateDoc(window.fbDoc(window.db, 'salesHistory', id), { orderNote });
+        await eventUpdateDoc(window.fbDoc(window.db, eventCollectionName('salesHistory'), id), { orderNote });
         orderNoteDialog.close();
       } catch (error) {
         orderNoteError.textContent = 'บันทึกโน้ตไม่สำเร็จ: ' + error.message;
       } finally {
         savingOrderNote = false;
+        updateEventUI();
         orderNoteSave.disabled = orderNoteCancel.disabled = orderNoteInput.disabled = false;
         orderNoteSave.textContent = 'บันทึกโน้ต';
         if (orderNoteDialog.open) orderNoteInput.focus();
@@ -1812,6 +2077,7 @@
     function changeProductSalesPage(page) {
       productSalesPage = page;
       renderCharts();
+      applyEventReadOnly();
     }
     function renderCharts() {
       const categorySalesMap = new Map();
@@ -1850,13 +2116,14 @@
     const deletingOrders = new Set();
 
     async function deleteOrder(id, button) {
+      if (!allowEventEdit()) return;
       if (deletingOrders.has(id) || !confirm('ลบออเดอร์นี้และคืนสินค้าทั้งหมดในออเดอร์เข้าสต็อก?')) return;
       deletingOrders.add(id);
       if (button) button.disabled = true;
       try {
         if (!window.db) throw new Error('ยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ');
-        const orderRef = window.fbDoc(window.db, 'salesHistory', id);
-        const restored = await window.fbRunTransaction(window.db, async transaction => {
+        const orderRef = window.fbDoc(window.db, eventCollectionName('salesHistory'), id);
+        const restored = await eventRunTransaction(window.db, async transaction => {
           const order = await transaction.get(orderRef);
           if (!order.exists()) return false;
 
@@ -1876,7 +2143,7 @@
 
           const updates = [];
           for (const [productId, item] of totals) {
-            const ref = window.fbDoc(window.db, 'products', productId);
+            const ref = window.fbDoc(window.db, eventCollectionName('products'), productId);
             const product = await transaction.get(ref);
             if (!product.exists()) throw new Error('ไม่พบสินค้า ' + item.name + ' จึงยังคืนสต็อกไม่ได้');
             if (product.data().kind === 'bundle') throw new Error('คืนสต็อกได้เฉพาะสินค้าเดี่ยว');
@@ -1902,7 +2169,15 @@
       }
     }
     async function clearAllSalesHistory() {
-      if(confirm('ล้างประวัติการขายทั้งหมดโดยไม่คืนสต็อก? หากต้องการคืนสต็อก ให้ลบทีละออเดอร์')) { let snap = await window.fbGetDocs(window.fbCollection(window.db, "salesHistory")); for(let d of snap.docs) await window.fbDeleteDoc(window.fbDoc(window.db, "salesHistory", d.id)); }
+      if(!allowEventEdit())return;
+      if(!confirm('ล้างประวัติของงานปัจจุบันโดยไม่คืนสต็อก? ข้อมูลของงานย้อนหลังจะไม่เปลี่ยนแปลง'))return;
+      try {
+        const targetEvent=viewedEventId;
+        const snap=await window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('salesHistory',targetEvent)));
+        if(targetEvent!==viewedEventId)throw new Error('งานมีการเปลี่ยนแปลง กรุณาลองใหม่');
+        if(snap.docs.length>450)throw new Error('ประวัติมากเกินกว่าจะล้างพร้อมกัน กรุณาเก็บงานไว้และเริ่มงานใหม่');
+        const batch=eventWriteBatch();snap.docs.forEach(d=>batch.delete(d.ref));await batch.commit();
+      }catch(error){alert('ล้างประวัติไม่สำเร็จ: '+error.message)}
     }
     function exportToCSV() {
       if(salesHistory.length === 0) return alert('ไม่มีข้อมูล');
