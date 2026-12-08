@@ -6,6 +6,7 @@
   function validFrame(f, now=Date.now()) {
     return !!f && f.version===1 && Number.isSafeInteger(f.sequence) && f.sequence>0 &&
       ['idle','payment','cash','paid'].includes(f.state) && Number.isSafeInteger(f.amountCents) && f.amountCents>=0 && f.amountCents<=100000000 &&
+      (f.eventName===undefined || (typeof f.eventName==='string' && f.eventName.length<=200)) &&
       typeof f.receiverName==='string' && f.receiverName.length<=200 && typeof f.qrPayload==='string' && f.qrPayload.length<=1000 &&
       Number.isFinite(f.expiresAt) && f.expiresAt>now && f.expiresAt<=now+45000 &&
       (f.state!=='payment' || (f.amountCents>0 && /^000201/.test(f.qrPayload)));
@@ -36,7 +37,7 @@
             tx.update(ref,{frame});
           });
           status('อัปเดตข้อมูลชำระเงินแล้ว');
-        }catch(e){status('ส่งไปจอลูกค้าไม่สำเร็จ: '+e.message);pending=null;}
+        }catch(e){status('ส่งไปจอลูกค้าไม่สำเร็จ: '+e.message);}
       }busy=false;
     }
     return {start,send(data){

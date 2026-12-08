@@ -332,6 +332,8 @@
     </div>
   </div>
 
+  <div id="payment-success-toast" role="status" aria-live="polite" hidden class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] rounded-2xl bg-emerald-800 text-white p-4 shadow-xl text-center max-w-[90vw]"></div>
+
   <!-- MODAL ACCOUNTS -->
   <div id="modal-manage-accounts" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative border">
@@ -751,8 +753,10 @@
       document.getElementById('cart-side-panel').inert = readonly;
     }
     async function assertEventTransaction(transaction, eventId, inventoryRevision = undefined) {
-      const state = await transaction.get(window.fbDoc(window.db,'posState','current'));
-      const metadata = await transaction.get(window.fbDoc(window.db,'posEvents',eventId));
+      const [state, metadata] = await Promise.all([
+        transaction.get(window.fbDoc(window.db,'posState','current')),
+        transaction.get(window.fbDoc(window.db,'posEvents',eventId))
+      ]);
       const current = state.exists() ? state.data() : {};
       if(inventoryRevision!==undefined&&(metadata.data()?.inventorySnapshot||'')!==inventoryRevision)throw new Error('รายการสต็อกเปลี่ยนแล้ว กรุณารอให้โหลดข้อมูลใหม่');
       if ((current.activeEventId || LEGACY_EVENT_ID) !== eventId || current.transitionId ||
@@ -1561,6 +1565,7 @@
       try {
         state = state || (!paymentIsOpen() ? 'idle' : paymentMethod === 'cash' ? 'cash' : canUsePromptPay() ? 'payment' : 'idle');
         customerPublisher.send({state, amountCents:Math.round(currentTotalAmount * 100),
+          eventName:String(eventRecord()?.name || '').slice(0,200),
           receiverName:String(activeAccount?.name || '').slice(0,200),
           qrPayload:state === 'payment' ? generatePromptPayPayload(activeAccount.promptpay,currentTotalAmount,qrRefreshToken) : ''});
       } catch (error) { customerStatus('ส่ง QR ไม่สำเร็จ กรุณาตรวจจอลูกค้า'); }
@@ -1596,6 +1601,8 @@
       const valid = input.value !== '' && input.validity.valid && Number.isFinite(received) && Math.round(received * 100) >= Math.round(currentTotalAmount * 100);
       document.getElementById('cash-change').innerText = money(valid ? (Math.round(received * 100) - Math.round(currentTotalAmount * 100)) / 100 : 0);
       document.getElementById('cash-message').innerText = valid ? '' : 'กรอกยอดรับเงินให้ครบยอดชำระ';
+      document.getElementById('btn-confirm-payment').textContent = savingPayment ? 'กำลังบันทึก…' : 'ยืนยันรับเงิน';
+      document.getElementById('btn-confirm-payment').setAttribute('aria-busy', String(savingPayment));
       document.getElementById('btn-confirm-payment').disabled = savingPayment || accountChanging || (paymentMethod === 'cash' ? !valid : !canUsePromptPay());
     }
 
@@ -1613,13 +1620,13 @@
       document.getElementById('modal-payment').focus();
       publishCustomerPayment();
     }
-    function closePaymentModal() {
+    function closePaymentModal(notifyCustomer = true) {
       if (savingPayment || !paymentIsOpen()) return;
       document.getElementById('app-main').inert = document.getElementById('cart-side-panel').inert = false;
       document.getElementById('cash-received').blur();
       document.getElementById('modal-payment').classList.add('hidden');
       document.getElementById('btn-checkout').focus();
-      publishCustomerPayment('idle');
+      if (notifyCustomer) publishCustomerPayment('idle');
     }
     document.addEventListener('keydown', event => {
       if (!paymentIsOpen()) return;
@@ -1664,9 +1671,11 @@
         order.stockItems = stockRequirements(order.items).map(p => ({...p, name:saleProductName(p, order)}));
         await eventRunTransaction(window.db, async transaction => {
           const entries = [];
-          for (const item of order.stockItems) {
+          const stockSnapshots = await Promise.all(order.stockItems.map(item =>
+            transaction.get(window.fbDoc(window.db, eventCollectionName('products'), item.docId))));
+          for (const [index, item] of order.stockItems.entries()) {
             const ref = window.fbDoc(window.db, eventCollectionName('products'), item.docId);
-            const snapshot = await transaction.get(ref);
+            const snapshot = stockSnapshots[index];
             if (!snapshot.exists()) throw new Error('สินค้า ' + (item.name || item.docId) + ' ถูกลบแล้ว');
             if (snapshot.data().kind === 'bundle') throw new Error('ตัดสต็อกได้เฉพาะสินค้าเดี่ยว');
             const stock = Number(snapshot.data().stock);
@@ -1677,9 +1686,17 @@
           transaction.set(saleRef, order);
         });
         if(typeof CONFIG !== 'undefined' && CONFIG.GOOGLE_SHEET_WEBAPP_URL) fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, { method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ timestamp: order.dateStr, id: order.id, items: order.items.map(i => `${escapeHTML(i.name)} (x${i.qty})`).join(', '), totalQty: order.totalQty, totalAmount: order.totalAmount, note: order.paymentMethod === 'cash' ? order.note : `[โอน:${order.accountUsed}]` }) }).catch(error => console.error('Google Sheets export:', error));
-        alert(paymentMethod === 'cash' ? `ชำระเงินสำเร็จ! เงินทอน ${money(change)}` : 'ชำระเงินสำเร็จ!'); savingPayment = false; closePaymentModal(); clearCart(); publishCustomerPayment('paid');
+        savingPayment = false; closePaymentModal(false); clearCart(); publishCustomerPayment('paid');
+        showPaymentSuccess(paymentMethod === 'cash' ? `ชำระเงินสำเร็จ! เงินทอน ${money(change)}` : 'ชำระเงินสำเร็จ!');
       } catch(e) { alert('ผิดพลาด: ' + e.message); }
       finally { savingPayment = false; updateCashChange(); updateEventUI(); }
+    }
+
+    let paymentSuccessTimer;
+    function showPaymentSuccess(message) {
+      const toast = document.getElementById('payment-success-toast');
+      clearTimeout(paymentSuccessTimer); toast.textContent = message; toast.hidden = false;
+      paymentSuccessTimer = setTimeout(() => { toast.hidden = true; }, 5000);
     }
 
     let inventoryPerson = '', inventoryCategory = '', sortingProducts = false, draggedProduct = '';

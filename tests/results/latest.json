@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "1fd6876a46132f39407051709d17c8ecc27986ef4dadd6b711aacb262010768c",
-  "executedAt": "2026-12-08T13:21:52.495Z",
+  "sourceSha256": "92938d69af4781bcca2d47df8983974a4142d1d83c8fc03edc10b493c3dd64cf",
+  "executedAt": "2026-12-08T13:40:50.949Z",
   "node": "v24.22.3",
   "environment": "Node + JSDOM; atomic in-memory Firestore adapter; no production writes",
   "total": 231,
@@ -12,1617 +12,1617 @@
       "id": "AUTH-01",
       "name": "AUTH-01 | Login | ยอมรับผู้ใช้ที่อนุญาต akanezz2314",
       "status": "PASS",
-      "durationMs": 168.958208,
+      "durationMs": 116.631041,
       "error": null
     },
     {
       "id": "AUTH-02",
       "name": "AUTH-02 | Login | ยอมรับผู้ใช้ที่อนุญาต Notton",
       "status": "PASS",
-      "durationMs": 57.894834,
+      "durationMs": 44.505208,
       "error": null
     },
     {
       "id": "AUTH-03",
       "name": "AUTH-03 | Login | ยอมรับผู้ใช้ที่อนุญาต  AKANEZZ2314 ",
       "status": "PASS",
-      "durationMs": 43.720084,
+      "durationMs": 34.556667,
       "error": null
     },
     {
       "id": "AUTH-04",
       "name": "AUTH-04 | Login | ปฏิเสธ Username \"\"",
       "status": "PASS",
-      "durationMs": 45.433292,
+      "durationMs": 32.871209,
       "error": null
     },
     {
       "id": "AUTH-05",
       "name": "AUTH-05 | Login | ปฏิเสธ Username \"unknown\"",
       "status": "PASS",
-      "durationMs": 46.311125,
+      "durationMs": 39.009459,
       "error": null
     },
     {
       "id": "AUTH-06",
       "name": "AUTH-06 | Login | ผู้ใช้ที่ล็อกอินแล้วถูกส่งไป index",
       "status": "PASS",
-      "durationMs": 43.212542,
+      "durationMs": 29.784625,
       "error": null
     },
     {
       "id": "AUTH-07",
       "name": "AUTH-07 | Login | ออกจากระบบล้างสถานะ session",
       "status": "PASS",
-      "durationMs": 47.053541,
+      "durationMs": 37.26175,
       "error": null
     },
     {
       "id": "LOGIN-FX-01",
       "name": "LOGIN-FX-01 | Login animation | ภาพตกสลับไฟล์1.pngและ2.png",
       "status": "PASS",
-      "durationMs": 40.870791,
+      "durationMs": 30.553625,
       "error": null
     },
     {
       "id": "LOGIN-FX-02",
       "name": "LOGIN-FX-02 | Login animation | physics เคลื่อนวัตถุและไม่เกิด NaN",
       "status": "PASS",
-      "durationMs": 42.738917,
+      "durationMs": 35.352291,
       "error": null
     },
     {
       "id": "LOGIN-FX-03",
       "name": "LOGIN-FX-03 | Login animation | วัตถุหมดอายุถูกนำออกไม่สะสมในDOM",
       "status": "PASS",
-      "durationMs": 40.457709,
+      "durationMs": 30.245958,
       "error": null
     },
     {
       "id": "NAV-01",
       "name": "NAV-01 | Navigation | สลับ POS/สต็อก/รายงานและตะกร้าถูกต้อง",
       "status": "PASS",
-      "durationMs": 60.330667,
+      "durationMs": 41.985333,
       "error": null
     },
     {
       "id": "DATA-01",
       "name": "DATA-01 | Cloud | เริ่ม subscribe เพียงครั้งเดียว",
       "status": "PASS",
-      "durationMs": 62.287208,
+      "durationMs": 44.719792,
       "error": null
     },
     {
       "id": "DATA-02",
       "name": "DATA-02 | Cloud | อัปเดตสินค้าจาก snapshot และคำนวณจำนวนเซ็ต",
       "status": "PASS",
-      "durationMs": 74.900542,
+      "durationMs": 57.93025,
       "error": null
     },
     {
       "id": "DATA-03",
       "name": "DATA-03 | Cloud | snapshot ประวัติเรียงล่าสุดก่อน",
       "status": "PASS",
-      "durationMs": 77.53425,
+      "durationMs": 57.10125,
       "error": null
     },
     {
       "id": "DATA-04",
       "name": "DATA-04 | Cloud | โหลดสินค้าไม่สำเร็จแสดงปุ่มลองใหม่",
       "status": "PASS",
-      "durationMs": 60.418416,
+      "durationMs": 45.362209,
       "error": null
     },
     {
       "id": "DATA-05",
       "name": "DATA-05 | Cloud | โหลดสีหมวดหมู่ล้มเหลวมีข้อความ",
       "status": "PASS",
-      "durationMs": 56.7795,
+      "durationMs": 39.662084,
       "error": null
     },
     {
       "id": "DATA-06",
       "name": "DATA-06 | Cloud | โหลดประวัติไม่สำเร็จต้องแจ้งว่ารายงานไม่ครบ",
       "status": "PASS",
-      "durationMs": 65.095833,
+      "durationMs": 48.079291,
       "error": null
     },
     {
       "id": "DATA-07",
       "name": "DATA-07 | Cloud | โหลดบัญชีล้มเหลวต้องปิดการรับเงินโอน",
       "status": "PASS",
-      "durationMs": 62.773375,
+      "durationMs": 49.957625,
       "error": null
     },
     {
       "id": "POS-01",
       "name": "POS-01 | Storefront | เซ็ตโปรโมชั่นมาก่อน ALL และไม่มีปุ่มซ้ำ",
       "status": "PASS",
-      "durationMs": 40.348125,
+      "durationMs": 28.759958,
       "error": null
     },
     {
       "id": "POS-02",
       "name": "POS-02 | Storefront | เลือกประเภทแล้วแสดงเฉพาะสินค้าในประเภท",
       "status": "PASS",
-      "durationMs": 44.978958,
+      "durationMs": 31.257458,
       "error": null
     },
     {
       "id": "POS-03",
       "name": "POS-03 | Storefront | กรองผู้ขายร่วมกับประเภท",
       "status": "PASS",
-      "durationMs": 38.180375,
+      "durationMs": 27.81275,
       "error": null
     },
     {
       "id": "POS-04",
       "name": "POS-04 | Storefront | ค้นหาไม่แยกตัวพิมพ์เล็กใหญ่",
       "status": "PASS",
-      "durationMs": 38.483583,
+      "durationMs": 26.354,
       "error": null
     },
     {
       "id": "POS-05",
       "name": "POS-05 | Storefront | ค้นหาหน่วง 150ms หลังพิมพ์สุดท้าย",
       "status": "PASS",
-      "durationMs": 244.815333,
+      "durationMs": 228.848041,
       "error": null
     },
     {
       "id": "POS-06",
       "name": "POS-06 | Storefront | ชื่อสินค้ามี HTML แสดงเป็นข้อความ",
       "status": "PASS",
-      "durationMs": 43.793958,
+      "durationMs": 51.219792,
       "error": null
     },
     {
       "id": "CART-01",
       "name": "CART-01 | Cart | เพิ่มสินค้าเดี่ยวและรวมราคา",
       "status": "PASS",
-      "durationMs": 37.924709,
+      "durationMs": 31.9225,
       "error": null
     },
     {
       "id": "CART-02",
       "name": "CART-02 | Cart | สินค้าสต็อกศูนย์เพิ่มไม่ได้",
       "status": "PASS",
-      "durationMs": 42.997666,
+      "durationMs": 30.838041,
       "error": null
     },
     {
       "id": "CART-03",
       "name": "CART-03 | Cart | เพิ่มเกินสต็อกถูกปฏิเสธ",
       "status": "PASS",
-      "durationMs": 39.732708,
+      "durationMs": 28.314625,
       "error": null
     },
     {
       "id": "CART-04",
       "name": "CART-04 | Cart | ลดเหลือศูนย์ลบรายการ",
       "status": "PASS",
-      "durationMs": 43.109875,
+      "durationMs": 31.17775,
       "error": null
     },
     {
       "id": "CART-05",
       "name": "CART-05 | Cart | ล้างตะกร้า",
       "status": "PASS",
-      "durationMs": 37.887125,
+      "durationMs": 28.167541,
       "error": null
     },
     {
       "id": "CART-06",
       "name": "CART-06 | Cart | เซ็ตกับสินค้าเดี่ยวใช้สต็อกร่วมกัน",
       "status": "PASS",
-      "durationMs": 41.31125,
+      "durationMs": 29.54475,
       "error": null
     },
     {
       "id": "CART-07",
       "name": "CART-07 | Cart | ล็อกตะกร้าขณะชำระเงิน",
       "status": "PASS",
-      "durationMs": 36.87625,
+      "durationMs": 27.485417,
       "error": null
     },
     {
       "id": "CART-08",
       "name": "CART-08 | Cart | ปฏิเสธจำนวนทศนิยม",
       "status": "PASS",
-      "durationMs": 40.706333,
+      "durationMs": 30.420958,
       "error": null
     },
     {
       "id": "PAY-01",
       "name": "PAY-01 | Checkout | ไม่เปิดรับเงินเมื่อตะกร้าว่าง",
       "status": "PASS",
-      "durationMs": 37.731125,
+      "durationMs": 25.5545,
       "error": null
     },
     {
       "id": "PAY-02",
       "name": "PAY-02 | Checkout | เงินสดไม่ครบยอดยืนยันไม่ได้",
       "status": "PASS",
-      "durationMs": 42.069833,
+      "durationMs": 30.088333,
       "error": null
     },
     {
       "id": "PAY-03",
       "name": "PAY-03 | Checkout | เงินสดพอดีตัดสต็อกและบันทึกเงินทอนศูนย์",
       "status": "PASS",
-      "durationMs": 47.664167,
+      "durationMs": 35.195708,
       "error": null
     },
     {
       "id": "PAY-04",
       "name": "PAY-04 | Checkout | เงินทอนทศนิยมคิดเป็นสตางค์",
       "status": "PASS",
-      "durationMs": 53.008875,
+      "durationMs": 37.882208,
       "error": null
     },
     {
       "id": "PAY-05",
       "name": "PAY-05 | Checkout | รับเงินโอนบันทึกบัญชีและจำนวนสินค้า",
       "status": "PASS",
-      "durationMs": 46.150667,
+      "durationMs": 28.74325,
       "error": null
     },
     {
       "id": "PAY-06",
       "name": "PAY-06 | Checkout | ขายเซ็ตและสินค้าเดี่ยวรวมรายการตัดสต็อกครั้งเดียว",
       "status": "PASS",
-      "durationMs": 48.369125,
+      "durationMs": 33.656625,
       "error": null
     },
     {
       "id": "PAY-07",
       "name": "PAY-07 | Checkout | สต็อกเปลี่ยนก่อนยืนยันไม่เขียนออเดอร์บางส่วน",
       "status": "PASS",
-      "durationMs": 42.474417,
+      "durationMs": 33.193416,
       "error": null
     },
     {
       "id": "PAY-08",
       "name": "PAY-08 | Checkout | สินค้าในตะกร้าถูกลบก่อนยืนยันไม่บันทึก",
       "status": "PASS",
-      "durationMs": 47.841125,
+      "durationMs": 37.132041,
       "error": null
     },
     {
       "id": "PAY-09",
       "name": "PAY-09 | Checkout | Firestore ปฏิเสธเขียนต้องคืนสถานะและเก็บตะกร้า",
       "status": "PASS",
-      "durationMs": 42.338875,
+      "durationMs": 31.342583,
       "error": null
     },
     {
       "id": "PAY-10",
       "name": "PAY-10 | Checkout | กดยืนยันพร้อมกันสองครั้งสร้างออเดอร์เดียว",
       "status": "PASS",
-      "durationMs": 47.671625,
+      "durationMs": 35.649583,
       "error": null
     },
     {
       "id": "PAY-11",
       "name": "PAY-11 | Checkout | ไม่คิดเงินจากยอดเก่าหลังแก้ตะกร้าในหน้ารับเงิน",
       "status": "PASS",
-      "durationMs": 41.228792,
+      "durationMs": 32.70175,
       "error": null
     },
     {
       "id": "PAY-12",
       "name": "PAY-12 | Checkout | Order ID ไม่ซ้ำเมื่อขายภายในมิลลิวินาทีเดียว",
       "status": "PASS",
-      "durationMs": 51.588584,
+      "durationMs": 45.309583,
       "error": null
     },
     {
       "id": "PAY-13",
       "name": "PAY-13 | Checkout | ล้างอักขระและทศนิยมเกินสองตำแหน่งจากยอดเงินสด",
       "status": "PASS",
-      "durationMs": 35.688916,
+      "durationMs": 29.734708,
       "error": null
     },
     {
       "id": "PAY-14",
       "name": "PAY-14 | Checkout | สต็อกไม่ใช่จำนวนเต็มไม่อนุญาตขาย",
       "status": "PASS",
-      "durationMs": 47.46625,
+      "durationMs": 34.758875,
       "error": null
     },
     {
       "id": "QR-01",
       "name": "QR-01 | PromptPay | CRC16 ตรง known vector 123456789",
       "status": "PASS",
-      "durationMs": 35.597209,
+      "durationMs": 28.485916,
       "error": null
     },
     {
       "id": "QR-02",
       "name": "QR-02 | PromptPay | Payload มีเบอร์ไทยและยอดเงินสองทศนิยม",
       "status": "PASS",
-      "durationMs": 38.269208,
+      "durationMs": 31.643209,
       "error": null
     },
     {
       "id": "QR-03",
       "name": "QR-03 | PromptPay | QR อ้างอิงใหม่แต่ยอดเงินเดิม",
       "status": "PASS",
-      "durationMs": 40.607083,
+      "durationMs": 31.197584,
       "error": null
     },
     {
       "id": "QR-04",
       "name": "QR-04 | PromptPay | reference ล้างอักขระและจำกัดความยาว",
       "status": "PASS",
-      "durationMs": 44.220541,
+      "durationMs": 34.196125,
       "error": null
     },
     {
       "id": "INV-01",
       "name": "INV-01 | Inventory | กรองผู้ขายและประเภทและนับจำนวนรายการ",
       "status": "PASS",
-      "durationMs": 39.064334,
+      "durationMs": 38.735208,
       "error": null
     },
     {
       "id": "INV-02",
       "name": "INV-02 | Inventory | ตัวกรองไม่มีผลลัพธ์มี empty state",
       "status": "PASS",
-      "durationMs": 44.255834,
+      "durationMs": 36.272583,
       "error": null
     },
     {
       "id": "INV-03",
       "name": "INV-03 | Inventory | สร้างสินค้าเดี่ยวพร้อมราคาและสต็อก",
       "status": "PASS",
-      "durationMs": 41.240125,
+      "durationMs": 54.398625,
       "error": null
     },
     {
       "id": "INV-04",
       "name": "INV-04 | Inventory | ปฏิเสธข้อมูลสินค้า {\"input-prod-name\":\"\"}",
       "status": "PASS",
-      "durationMs": 42.322,
+      "durationMs": 34.914959,
       "error": null
     },
     {
       "id": "INV-05",
       "name": "INV-05 | Inventory | ปฏิเสธข้อมูลสินค้า {\"input-prod-price\":-1}",
       "status": "PASS",
-      "durationMs": 38.564833,
+      "durationMs": 31.339667,
       "error": null
     },
     {
       "id": "INV-06",
       "name": "INV-06 | Inventory | ปฏิเสธข้อมูลสินค้า {\"input-prod-stock\":-1}",
       "status": "PASS",
-      "durationMs": 48.531792,
+      "durationMs": 33.626292,
       "error": null
     },
     {
       "id": "INV-07",
       "name": "INV-07 | Inventory | ปฏิเสธข้อมูลสินค้า {\"input-prod-stock\":1.5}",
       "status": "PASS",
-      "durationMs": 36.290458,
+      "durationMs": 33.410458,
       "error": null
     },
     {
       "id": "INV-08",
       "name": "INV-08 | Inventory | แก้ราคา/ชื่อโดยไม่เปลี่ยนรูปเดิม",
       "status": "PASS",
-      "durationMs": 47.900334,
+      "durationMs": 40.307209,
       "error": null
     },
     {
       "id": "INV-09",
       "name": "INV-09 | Inventory | ยกเลิกเพิ่มสินค้าไม่เขียนข้อมูล",
       "status": "PASS",
-      "durationMs": 37.689417,
+      "durationMs": 27.779959,
       "error": null
     },
     {
       "id": "INV-10",
       "name": "INV-10 | Inventory | ลบสินค้าตามยืนยัน",
       "status": "PASS",
-      "durationMs": 37.175375,
+      "durationMs": 33.267625,
       "error": null
     },
     {
       "id": "INV-11",
       "name": "INV-11 | Inventory | ไม่ลบสินค้าเมื่อยกเลิกยืนยัน",
       "status": "PASS",
-      "durationMs": 40.491541,
+      "durationMs": 28.323958,
       "error": null
     },
     {
       "id": "INV-12",
       "name": "INV-12 | Inventory | ข้อผิดพลาดบันทึกสินค้าแสดงข้อความและปลดล็อก",
       "status": "PASS",
-      "durationMs": 41.124334,
+      "durationMs": 34.332625,
       "error": null
     },
     {
       "id": "INV-13",
       "name": "INV-13 | Inventory | แก้สินค้าค้างไว้ต้องไม่ทับสต็อกที่ถูกขายไปแล้ว",
       "status": "PASS",
-      "durationMs": 46.743875,
+      "durationMs": 35.345834,
       "error": null
     },
     {
       "id": "SORT-01",
       "name": "SORT-01 | Ordering | สินค้าใหม่อยู่ก่อนสินค้าที่ไม่มี createdAt",
       "status": "PASS",
-      "durationMs": 37.766083,
+      "durationMs": 29.405542,
       "error": null
     },
     {
       "id": "SORT-02",
       "name": "SORT-02 | Ordering | ย้ายจากท้ายมาแรกเขียน rank ถูกต้อง",
       "status": "PASS",
-      "durationMs": 44.870833,
+      "durationMs": 43.1435,
       "error": null
     },
     {
       "id": "SORT-03",
       "name": "SORT-03 | Ordering | rank ซ้ำกลางรายการใช้ atomic batch",
       "status": "PASS",
-      "durationMs": 48.641334,
+      "durationMs": 69.209209,
       "error": null
     },
     {
       "id": "SORT-04",
       "name": "SORT-04 | Ordering | ย้ายตัวเองหรือ ID ไม่พบไม่เขียน",
       "status": "PASS",
-      "durationMs": 41.330125,
+      "durationMs": 66.320958,
       "error": null
     },
     {
       "id": "SORT-05",
       "name": "SORT-05 | Ordering | เขียนลำดับล้มเหลวแสดงข้อความ",
       "status": "PASS",
-      "durationMs": 38.96925,
+      "durationMs": 43.61575,
       "error": null
     },
     {
       "id": "SORT-06",
       "name": "SORT-06 | Ordering | ลูกศรคีย์บอร์ดย้ายลำดับ",
       "status": "PASS",
-      "durationMs": 63.450417,
+      "durationMs": 51.188375,
       "error": null
     },
     {
       "id": "SORT-07",
       "name": "SORT-07 | Ordering | drag and drop ส่ง target ถูกต้อง",
       "status": "PASS",
-      "durationMs": 52.154417,
+      "durationMs": 42.939167,
       "error": null
     },
     {
       "id": "SORT-08",
       "name": "SORT-08 | Ordering | touch drag จัดลำดับได้",
       "status": "PASS",
-      "durationMs": 51.937291,
+      "durationMs": 43.717709,
       "error": null
     },
     {
       "id": "CAT-01",
       "name": "CAT-01 | Categories | เลือกหมวดหมู่เดิมแบบไม่แยกตัวพิมพ์",
       "status": "PASS",
-      "durationMs": 38.444208,
+      "durationMs": 33.690708,
       "error": null
     },
     {
       "id": "CAT-02",
       "name": "CAT-02 | Categories | เพิ่มหมวดหมู่ใหม่และค้นหาได้",
       "status": "PASS",
-      "durationMs": 41.168958,
+      "durationMs": 45.914208,
       "error": null
     },
     {
       "id": "CAT-03",
       "name": "CAT-03 | Categories | คีย์บอร์ด Enter เพิ่มประเภทใหม่ Escape ปิด",
       "status": "PASS",
-      "durationMs": 36.512042,
+      "durationMs": 37.517167,
       "error": null
     },
     {
       "id": "CAT-04",
       "name": "CAT-04 | Categories | บันทึกสีแล้ว tag ทุกจุดใช้สีเดียวกัน",
       "status": "PASS",
-      "durationMs": 44.561917,
+      "durationMs": 39.57425,
       "error": null
     },
     {
       "id": "CAT-05",
       "name": "CAT-05 | Categories | สีพื้นสว่างใช้ตัวอักษรเข้ม",
       "status": "PASS",
-      "durationMs": 37.795334,
+      "durationMs": 29.965167,
       "error": null
     },
     {
       "id": "CAT-06",
       "name": "CAT-06 | Categories | สีผิดรูปแบบ fallback ปลอดภัย",
       "status": "PASS",
-      "durationMs": 41.046875,
+      "durationMs": 35.194541,
       "error": null
     },
     {
       "id": "CAT-07",
       "name": "CAT-07 | Categories | บันทึกสีล้มเหลวแจ้งและเปิดปุ่มคืน",
       "status": "PASS",
-      "durationMs": 37.3945,
+      "durationMs": 29.661917,
       "error": null
     },
     {
       "id": "SELL-01",
       "name": "SELL-01 | Sellers | เลือกผู้ขาย canonical และเพิ่มคนใหม่",
       "status": "PASS",
-      "durationMs": 46.784959,
+      "durationMs": 46.944042,
       "error": null
     },
     {
       "id": "SELL-02",
       "name": "SELL-02 | Sellers | assign ผู้ขายให้สินค้า",
       "status": "PASS",
-      "durationMs": 40.666708,
+      "durationMs": 30.088792,
       "error": null
     },
     {
       "id": "SELL-03",
       "name": "SELL-03 | Sellers | สีผู้ขายเข้มใช้สีตัวอักษรขาว",
       "status": "PASS",
-      "durationMs": 40.381625,
+      "durationMs": 33.958583,
       "error": null
     },
     {
       "id": "SELL-04",
       "name": "SELL-04 | Sellers | เปลี่ยนชื่อผู้ขายทุกสินค้าเป็น batch",
       "status": "PASS",
-      "durationMs": 48.88775,
+      "durationMs": 38.073666,
       "error": null
     },
     {
       "id": "SELL-05",
       "name": "SELL-05 | Sellers | ปฏิเสธชื่อซ้ำและชื่อว่าง",
       "status": "PASS",
-      "durationMs": 42.098667,
+      "durationMs": 36.310958,
       "error": null
     },
     {
       "id": "SELL-06",
       "name": "SELL-06 | Sellers | rename ล้มเหลวไม่อัปเดตบางสินค้า",
       "status": "PASS",
-      "durationMs": 42.126334,
+      "durationMs": 35.029666,
       "error": null
     },
     {
       "id": "SELL-07",
       "name": "SELL-07 | Sellers | rename ขณะกรองสต็อกย้ายตัวกรองตามชื่อใหม่",
       "status": "PASS",
-      "durationMs": 50.427292,
+      "durationMs": 42.241708,
       "error": null
     },
     {
       "id": "SELL-08",
       "name": "SELL-08 | Sellers | เปิด bubble ผู้ขายและค้นหาตัวเลือก",
       "status": "PASS",
-      "durationMs": 133.698,
+      "durationMs": 34.050917,
       "error": null
     },
     {
       "id": "IMG-01",
       "name": "IMG-01 | Images | zoom จำกัด 25%-250%",
       "status": "PASS",
-      "durationMs": 65.14925,
+      "durationMs": 37.288208,
       "error": null
     },
     {
       "id": "IMG-02",
       "name": "IMG-02 | Images | zoom out ใช้ contain และ focus ถูก clamp",
       "status": "PASS",
-      "durationMs": 36.522958,
+      "durationMs": 33.397417,
       "error": null
     },
     {
       "id": "IMG-03",
       "name": "IMG-03 | Images | ลูกศรปรับ crop ได้ทั้งสองแกน",
       "status": "PASS",
-      "durationMs": 42.292417,
+      "durationMs": 42.163542,
       "error": null
     },
     {
       "id": "IMG-04",
       "name": "IMG-04 | Images | pointer drag ปรับ crop สองแกนและ cancel",
       "status": "PASS",
-      "durationMs": 36.758583,
+      "durationMs": 30.589292,
       "error": null
     },
     {
       "id": "IMG-05",
       "name": "IMG-05 | Images | compress image คุมขนาด payload",
       "status": "PASS",
-      "durationMs": 47.35375,
+      "durationMs": 30.183541,
       "error": null
     },
     {
       "id": "IMG-06",
       "name": "IMG-06 | Images | ไฟล์อ่านไม่ได้แจ้ง error",
       "status": "PASS",
-      "durationMs": 37.290208,
+      "durationMs": 28.94725,
       "error": null
     },
     {
       "id": "IMG-07",
       "name": "IMG-07 | Images | รูปใหญ่เกินแม้ย่อแล้วถูกปฏิเสธ",
       "status": "PASS",
-      "durationMs": 42.194917,
+      "durationMs": 36.562625,
       "error": null
     },
     {
       "id": "IMG-08",
       "name": "IMG-08 | Images | อัปโหลดสินค้าและบันทึก focus",
       "status": "PASS",
-      "durationMs": 50.312208,
+      "durationMs": 36.453875,
       "error": null
     },
     {
       "id": "BND-01",
       "name": "BND-01 | Bundles | เซ็ตใหม่ยังไม่เลือกสินค้า ไม่แสดงเลขศูนย์ทุกสินค้า",
       "status": "PASS",
-      "durationMs": 37.668125,
+      "durationMs": 31.939959,
       "error": null
     },
     {
       "id": "BND-02",
       "name": "BND-02 | Bundles | เพิ่มรายการเริ่มหนึ่งและไม่เลือกซ้ำ/ไม่เลือกเซ็ตซ้อน",
       "status": "PASS",
-      "durationMs": 43.922166,
+      "durationMs": 29.296208,
       "error": null
     },
     {
       "id": "BND-03",
       "name": "BND-03 | Bundles | เพิ่มลดจำนวนจำกัด 1 ถึง 9999",
       "status": "PASS",
-      "durationMs": 39.73225,
+      "durationMs": 30.021166,
       "error": null
     },
     {
       "id": "BND-04",
       "name": "BND-04 | Bundles | นำสินค้าออกจากเซ็ต",
       "status": "PASS",
-      "durationMs": 44.086333,
+      "durationMs": 34.117583,
       "error": null
     },
     {
       "id": "BND-05",
       "name": "BND-05 | Bundles | เซ็ตว่างบันทึกไม่ได้",
       "status": "PASS",
-      "durationMs": 49.951875,
+      "durationMs": 44.649042,
       "error": null
     },
     {
       "id": "BND-06",
       "name": "BND-06 | Bundles | บันทึกสูตรเฉพาะสินค้าที่เลือก",
       "status": "PASS",
-      "durationMs": 69.634292,
+      "durationMs": 58.366209,
       "error": null
     },
     {
       "id": "BND-07",
       "name": "BND-07 | Bundles | แก้เซ็ตโหลดสูตรเดิม",
       "status": "PASS",
-      "durationMs": 84.993958,
+      "durationMs": 64.185125,
       "error": null
     },
     {
       "id": "BND-08",
       "name": "BND-08 | Bundles | สูตรอ้างอิงสินค้าที่ถูกลบต้องไม่หายเงียบ",
       "status": "PASS",
-      "durationMs": 45.927625,
+      "durationMs": 40.052542,
       "error": null
     },
     {
       "id": "BND-09",
       "name": "BND-09 | Bundles | คำนวณจำนวนเซ็ตจากส่วนประกอบที่น้อยสุด",
       "status": "PASS",
-      "durationMs": 39.240375,
+      "durationMs": 28.66275,
       "error": null
     },
     {
       "id": "BND-10",
       "name": "BND-10 | Bundles | รวมส่วนประกอบซ้ำและปฏิเสธจำนวนผิด",
       "status": "PASS",
-      "durationMs": 39.231875,
+      "durationMs": 30.369542,
       "error": null
     },
     {
       "id": "BND-11",
       "name": "BND-11 | Bundles | บันทึกผิดพลาดไม่ปิดฟอร์มและปลดปุ่ม",
       "status": "PASS",
-      "durationMs": 72.140333,
+      "durationMs": 45.494083,
       "error": null
     },
     {
       "id": "BND-12",
       "name": "BND-12 | Bundles | อัปโหลด cover บันทึกและลบรูปปกได้",
       "status": "PASS",
-      "durationMs": 78.831291,
+      "durationMs": 57.001375,
       "error": null
     },
     {
       "id": "BND-13",
       "name": "BND-13 | Bundles | cover ไฟล์ไม่ใช่รูปแจ้ง error และเก็บรูปเดิม",
       "status": "PASS",
-      "durationMs": 51.8375,
+      "durationMs": 31.644334,
       "error": null
     },
     {
       "id": "BND-14",
       "name": "BND-14 | Bundles | ไม่เปลี่ยนรูปเมื่อแก้ชื่อเซ็ตอย่างเดียว",
       "status": "PASS",
-      "durationMs": 60.393291,
+      "durationMs": 51.303875,
       "error": null
     },
     {
       "id": "ACC-01",
       "name": "ACC-01 | Accounts | เพิ่มบัญชีใหม่และบัญชีแรกเป็น default",
       "status": "PASS",
-      "durationMs": 45.593209,
+      "durationMs": 29.1995,
       "error": null
     },
     {
       "id": "ACC-02",
       "name": "ACC-02 | Accounts | ปฏิเสธชื่อบัญชีว่างและเบอร์สั้น",
       "status": "PASS",
-      "durationMs": 37.715042,
+      "durationMs": 31.927292,
       "error": null
     },
     {
       "id": "ACC-03",
       "name": "ACC-03 | Accounts | เปลี่ยนบัญชีหลักอัปเดต QR",
       "status": "PASS",
-      "durationMs": 39.70675,
+      "durationMs": 30.421709,
       "error": null
     },
     {
       "id": "ACC-04",
       "name": "ACC-04 | Accounts | เปิดปิดการจัดการบัญชีและลบบัญชี",
       "status": "PASS",
-      "durationMs": 44.879125,
+      "durationMs": 32.955875,
       "error": null
     },
     {
       "id": "ACC-05",
       "name": "ACC-05 | Accounts | ปฏิเสธเบอร์ PromptPay ที่ไม่ใช่ตัวเลข",
       "status": "PASS",
-      "durationMs": 43.437667,
+      "durationMs": 27.2985,
       "error": null
     },
     {
       "id": "ACC-06",
       "name": "ACC-06 | Accounts | ลบบัญชีสุดท้ายต้องไม่ใช้บัญชีเดิมรับโอน",
       "status": "PASS",
-      "durationMs": 246.48475,
+      "durationMs": 82.458041,
       "error": null
     },
     {
       "id": "RPT-01",
       "name": "RPT-01 | Reports | ยอดรวมรายได้ ออเดอร์ และจำนวนชิ้นจริง",
       "status": "PASS",
-      "durationMs": 81.143958,
+      "durationMs": 123.820875,
       "error": null
     },
     {
       "id": "RPT-02",
       "name": "RPT-02 | Reports | รายละเอียดเซ็ตแสดง 3 เซ็ต A6 B3 รวม9",
       "status": "PASS",
-      "durationMs": 48.154334,
+      "durationMs": 48.029167,
       "error": null
     },
     {
       "id": "RPT-03",
       "name": "RPT-03 | Reports | สูตรเซ็ตปัจจุบันเปลี่ยนไม่กระทบประวัติ",
       "status": "PASS",
-      "durationMs": 47.227625,
+      "durationMs": 32.957125,
       "error": null
     },
     {
       "id": "RPT-04",
       "name": "RPT-04 | Reports | กราฟชิ้นขายดีรวมจาก stockItems ไม่ใช่จำนวนเซ็ต",
       "status": "PASS",
-      "durationMs": 38.672667,
+      "durationMs": 30.297791,
       "error": null
     },
     {
       "id": "RPT-05",
       "name": "RPT-05 | Reports | ยอดขายประเภทไม่รวมราคาเซ็ตซ้ำกับส่วนประกอบ",
       "status": "PASS",
-      "durationMs": 45.54975,
+      "durationMs": 31.93675,
       "error": null
     },
     {
       "id": "RPT-06",
       "name": "RPT-06 | Reports | ประวัติรุ่นเก่าไม่มี stockItems ยังนับถูก",
       "status": "PASS",
-      "durationMs": 41.731625,
+      "durationMs": 28.622625,
       "error": null
     },
     {
       "id": "RPT-07",
       "name": "RPT-07 | Reports | ไม่มีประวัติมี empty state",
       "status": "PASS",
-      "durationMs": 61.156292,
+      "durationMs": 34.286917,
       "error": null
     },
     {
       "id": "NOTE-01",
       "name": "NOTE-01 | Order notes | บันทึกโน้ตและเว้นบรรทัด",
       "status": "PASS",
-      "durationMs": 78.080084,
+      "durationMs": 47.093041,
       "error": null
     },
     {
       "id": "NOTE-02",
       "name": "NOTE-02 | Order notes | ยกเลิกโน้ตไม่เขียนข้อมูล",
       "status": "PASS",
-      "durationMs": 49.989917,
+      "durationMs": 35.198916,
       "error": null
     },
     {
       "id": "NOTE-03",
       "name": "NOTE-03 | Order notes | บันทึกล้มเหลวแสดง error และเก็บ dialog",
       "status": "PASS",
-      "durationMs": 55.718917,
+      "durationMs": 45.233542,
       "error": null
     },
     {
       "id": "NOTE-04",
       "name": "NOTE-04 | Order notes | โน้ตที่เป็น HTML ถูก escape",
       "status": "PASS",
-      "durationMs": 49.509541,
+      "durationMs": 35.640416,
       "error": null
     },
     {
       "id": "CSV-01",
       "name": "CSV-01 | Export | ไม่มีข้อมูลไม่ดาวน์โหลด CSV",
       "status": "PASS",
-      "durationMs": 43.627042,
+      "durationMs": 29.251625,
       "error": null
     },
     {
       "id": "CSV-02",
       "name": "CSV-02 | Export | CSV escape quotes และขึ้นบรรทัดใหม่",
       "status": "PASS",
-      "durationMs": 47.551709,
+      "durationMs": 30.693667,
       "error": null
     },
     {
       "id": "CSV-03",
       "name": "CSV-03 | Export | CSV จำนวนชิ้นตรงกับรายงานเมื่อขายเซ็ต",
       "status": "PASS",
-      "durationMs": 42.115333,
+      "durationMs": 30.014792,
       "error": null
     },
     {
       "id": "CSV-04",
       "name": "CSV-04 | Export | CSV มีโน้ตที่บันทึกในออเดอร์",
       "status": "PASS",
-      "durationMs": 46.240042,
+      "durationMs": 39.9285,
       "error": null
     },
     {
       "id": "DEL-01",
       "name": "DEL-01 | Restore stock | ลบออเดอร์เซ็ตคืนจำนวนจริง",
       "status": "PASS",
-      "durationMs": 52.12575,
+      "durationMs": 41.709667,
       "error": null
     },
     {
       "id": "DEL-02",
       "name": "DEL-02 | Restore stock | ลบซ้ำไม่คืนสต็อกซ้ำ",
       "status": "PASS",
-      "durationMs": 58.689833,
+      "durationMs": 41.245292,
       "error": null
     },
     {
       "id": "DEL-03",
       "name": "DEL-03 | Restore stock | ลบพร้อมกันคืนครั้งเดียว",
       "status": "PASS",
-      "durationMs": 51.077,
+      "durationMs": 33.557167,
       "error": null
     },
     {
       "id": "DEL-04",
       "name": "DEL-04 | Restore stock | สินค้าที่ถูกลบคืนไม่ได้แต่ห้ามคืนบางส่วน",
       "status": "PASS",
-      "durationMs": 55.547542,
+      "durationMs": 34.902666,
       "error": null
     },
     {
       "id": "DEL-05",
       "name": "DEL-05 | Restore stock | คืนสต็อกไม่สำเร็จห้ามลบออเดอร์",
       "status": "PASS",
-      "durationMs": 48.788709,
+      "durationMs": 34.191375,
       "error": null
     },
     {
       "id": "DEL-06",
       "name": "DEL-06 | Restore stock | ยกเลิกยืนยันลบไม่เปลี่ยนข้อมูล",
       "status": "PASS",
-      "durationMs": 48.921583,
+      "durationMs": 35.34925,
       "error": null
     },
     {
       "id": "DEL-07",
       "name": "DEL-07 | Restore stock | ล้างประวัติอย่างเดียวไม่คืนสต็อก",
       "status": "PASS",
-      "durationMs": 51.835166,
+      "durationMs": 35.979459,
       "error": null
     },
     {
       "id": "DEL-08",
       "name": "DEL-08 | Restore stock | ออเดอร์เก่า items ซ้ำต้องรวมจำนวนก่อนคืน",
       "status": "PASS",
-      "durationMs": 49.817292,
+      "durationMs": 35.601083,
       "error": null
     },
     {
       "id": "CON-01",
       "name": "CON-01 | Concurrency | สองเครื่องแย่งสต็อกสินค้าเดียวกันต้องไม่ขายเกิน",
       "status": "PASS",
-      "durationMs": 96.402541,
+      "durationMs": 66.484083,
       "error": null
     },
     {
       "id": "CON-02",
       "name": "CON-02 | Concurrency | สองเครื่องลบออเดอร์เดียวกันคืนครั้งเดียว",
       "status": "PASS",
-      "durationMs": 99.943125,
+      "durationMs": 66.151666,
       "error": null
     },
     {
       "id": "STAB-01",
       "name": "STAB-01 | Stability | สลับแท็บซ้ำ100รอบไม่เพิ่ม subscription หรือเกิด error",
       "status": "PASS",
-      "durationMs": 796.642792,
+      "durationMs": 640.747625,
       "error": null
     },
     {
       "id": "STAB-02",
       "name": "STAB-02 | Stability | render สินค้า500รายการและค้นหาถูกต้อง",
       "status": "PASS",
-      "durationMs": 456.152417,
+      "durationMs": 411.907375,
       "error": null
     },
     {
       "id": "STAB-03",
       "name": "STAB-03 | Stability | render รายงานออเดอร์1000รายการคำนวณยอดไม่คลาดเคลื่อน",
       "status": "PASS",
-      "durationMs": 696.911792,
+      "durationMs": 487.6985,
       "error": null
     },
     {
       "id": "FIX-01",
       "name": "FIX-01 | Checkout regression | เปิดชำระเงินแล้วล็อกเพิ่ม/ลด/ล้างตะกร้า",
       "status": "PASS",
-      "durationMs": 43.094375,
+      "durationMs": 30.944417,
       "error": null
     },
     {
       "id": "FIX-02",
       "name": "FIX-02 | Checkout regression | ปฏิเสธตะกร้าที่ถูกเปลี่ยนก่อน confirm แม้ข้ามUIlock",
       "status": "PASS",
-      "durationMs": 40.293292,
+      "durationMs": 30.906333,
       "error": null
     },
     {
       "id": "FIX-03",
       "name": "FIX-03 | Checkout regression | QR และเงินสดใช้ยอดเป็นสตางค์เดียวกัน",
       "status": "PASS",
-      "durationMs": 50.451709,
+      "durationMs": 43.058583,
       "error": null
     },
     {
       "id": "FIX-04",
       "name": "FIX-04 | Stock regression | เปลี่ยนสต็อกโดยตั้งใจเมื่อไม่มี conflict",
       "status": "PASS",
-      "durationMs": 59.9965,
+      "durationMs": 30.879458,
       "error": null
     },
     {
       "id": "FIX-05",
       "name": "FIX-05 | Stock regression | แจ้ง stock conflict และไม่เขียน metadata บางส่วน",
       "status": "PASS",
-      "durationMs": 68.025917,
+      "durationMs": 34.356917,
       "error": null
     },
     {
       "id": "FIX-06",
       "name": "FIX-06 | Accounts regression | เปลี่ยนบัญชีล้มเหลวคงผู้รับและ default เดิมแบบatomic",
       "status": "PASS",
-      "durationMs": 81.230542,
+      "durationMs": 61.729084,
       "error": null
     },
     {
       "id": "FIX-07",
       "name": "FIX-07 | Accounts regression | บัญชีโหลดerrorยังขายเงินสดได้แต่ไม่สร้างQRใหม่",
       "status": "PASS",
-      "durationMs": 81.512667,
+      "durationMs": 62.299792,
       "error": null
     },
     {
       "id": "FIX-08",
       "name": "FIX-08 | Accounts regression | บัญชีที่เคยถูกลบสร้างQRเก่าไม่ได้",
       "status": "PASS",
-      "durationMs": 82.62875,
+      "durationMs": 58.980583,
       "error": null
     },
     {
       "id": "FIX-09",
       "name": "FIX-09 | Accounts regression | เลือกบัญชีใหม่ระหว่างกำลังรับเงินไม่ได้",
       "status": "PASS",
-      "durationMs": 43.347583,
+      "durationMs": 36.380416,
       "error": null
     },
     {
       "id": "FIX-10",
       "name": "FIX-10 | Reports regression | โหลดประวัติสำเร็จหลังerrorล้างข้อความ error",
       "status": "PASS",
-      "durationMs": 90.681083,
+      "durationMs": 89.412625,
       "error": null
     },
     {
       "id": "FIX-11",
       "name": "FIX-11 | Export regression | CSV มีส่วนประกอบเซ็ตและหน่วยขายแยกจากจำนวนชิ้น",
       "status": "PASS",
-      "durationMs": 37.898542,
+      "durationMs": 33.141833,
       "error": null
     },
     {
       "id": "FIX-12",
       "name": "FIX-12 | Inventory regression | ปุ่มล้างตัวกรองกลับมาเห็นสินค้าทั้งหมด",
       "status": "PASS",
-      "durationMs": 50.459709,
+      "durationMs": 46.878042,
       "error": null
     },
     {
       "id": "QR-SAFE-01",
       "name": "QR-SAFE-01 | QR compatibility | ฟังก์ชัน QR ทั้ง5และURLไลบรารีตรงกับเวอร์ชันเดิมทุกอักขระ",
       "status": "PASS",
-      "durationMs": 41.918291,
+      "durationMs": 32.233125,
       "error": null
     },
     {
       "id": "QR-SAFE-02",
       "name": "QR-SAFE-02 | QR compatibility | payload ตรง baseline สำหรับ9ยอดเงินและ3ผู้รับ",
       "status": "PASS",
-      "durationMs": 48.746583,
+      "durationMs": 35.049375,
       "error": null
     },
     {
       "id": "QR-SAFE-03",
       "name": "QR-SAFE-03 | QR compatibility | ผู้รับ ยอดเงิน และ THB ถูกต้องโดยparserอิสระ",
       "status": "PASS",
-      "durationMs": 45.549583,
+      "durationMs": 28.839,
       "error": null
     },
     {
       "id": "QR-SAFE-04",
       "name": "QR-SAFE-04 | QR compatibility | QR payload checksumตรวจอิสระและการrefreshไม่เปลี่ยนยอดหรือผู้รับ",
       "status": "PASS",
-      "durationMs": 48.605042,
+      "durationMs": 31.816542,
       "error": null
     },
     {
       "id": "QR-SAFE-05",
       "name": "QR-SAFE-05 | QR compatibility | QR library โหลดไม่ได้ต้องไม่เปิดยืนยันโอนแต่เงินสดยังขายได้",
       "status": "PASS",
-      "durationMs": 44.037792,
+      "durationMs": 30.0045,
       "error": null
     },
     {
       "id": "QR-SAFE-06",
       "name": "QR-SAFE-06 | QR compatibility | QR renderer error ล้างภาพและปิดยืนยันโอน",
       "status": "PASS",
-      "durationMs": 48.07825,
+      "durationMs": 31.310875,
       "error": null
     },
     {
       "id": "QR-SAFE-07",
       "name": "QR-SAFE-07 | QR compatibility | เปิดหน้ารับเงินใหม่ต้องสร้างQRสำหรับยอดใหม่หลังปิดแก้ตะกร้า",
       "status": "PASS",
-      "durationMs": 42.717166,
+      "durationMs": 28.636167,
       "error": null
     },
     {
       "id": "SELLER-01",
       "name": "SELLER-01 | Seller revenue | สินค้าเดี่ยวอิงเจ้าของสินค้าปัจจุบันตามช่องผู้ขาย",
       "status": "PASS",
-      "durationMs": 44.691125,
+      "durationMs": 30.550167,
       "error": null
     },
     {
       "id": "SELLER-02",
       "name": "SELLER-02 | Seller revenue | ตะกร้าผสมแบ่งเซ็ตครึ่งและรวมสินค้าเดี่ยวรายคน",
       "status": "PASS",
-      "durationMs": 39.521583,
+      "durationMs": 27.707958,
       "error": null
     },
     {
       "id": "SELLER-03",
       "name": "SELLER-03 | Seller revenue | เซ็ตเจ้าของเดียวได้เต็มยอดแม้มีหลายสินค้า",
       "status": "PASS",
-      "durationMs": 37.573958,
+      "durationMs": 30.097167,
       "error": null
     },
     {
       "id": "SELLER-04",
       "name": "SELLER-04 | Seller revenue | เซ็ต3เจ้าของแบ่งเท่ากันไม่ถ่วงจำนวนและรวมสตางค์ครบ",
       "status": "PASS",
-      "durationMs": 50.341667,
+      "durationMs": 43.338209,
       "error": null
     },
     {
       "id": "SELLER-05",
       "name": "SELLER-05 | Seller revenue | หาผู้ขายบางชิ้นในเซ็ตไม่ได้เก็บส่วนแบ่งในแถวไม่ระบุ",
       "status": "PASS",
-      "durationMs": 42.380209,
+      "durationMs": 36.298375,
       "error": null
     },
     {
       "id": "SELLER-06",
       "name": "SELLER-06 | Seller revenue | สินค้าที่ถูกลบยังใช้ผู้ขายที่มีบันทึกในออร์เดอร์ได้",
       "status": "PASS",
-      "durationMs": 43.103083,
+      "durationMs": 31.564625,
       "error": null
     },
     {
       "id": "SELLER-07",
       "name": "SELLER-07 | Seller revenue | สินค้าเดี่ยวที่ไม่มีเจ้าของไม่ทำยอดหาย",
       "status": "PASS",
-      "durationMs": 41.062875,
+      "durationMs": 28.660084,
       "error": null
     },
     {
       "id": "SELLER-08",
       "name": "SELLER-08 | Seller revenue | เซ็ตเดิมไม่มีpersonในcomponentsอ่านเจ้าของจากสต็อกได้",
       "status": "PASS",
-      "durationMs": 43.515084,
+      "durationMs": 31.391666,
       "error": null
     },
     {
       "id": "SELLER-09",
       "name": "SELLER-09 | Seller revenue | ยึดยอดออร์เดอร์จริงแม้ต่างจากราคารายการและแจ้งหมายเหตุ",
       "status": "PASS",
-      "durationMs": 43.653333,
+      "durationMs": 36.579709,
       "error": null
     },
     {
       "id": "SELLER-10",
       "name": "SELLER-10 | Seller revenue | ออร์เดอร์ไม่มีรายการเก็บยอดไว้ในแถวไม่ระบุ",
       "status": "PASS",
-      "durationMs": 51.19875,
+      "durationMs": 31.926416,
       "error": null
     },
     {
       "id": "SELLER-11",
       "name": "SELLER-11 | Seller revenue | เปิดรายงานและรายละเอียดไม่เขียนฐานข้อมูลหรือแก้ออร์เดอร์สต็อก",
       "status": "PASS",
-      "durationMs": 47.759417,
+      "durationMs": 30.702375,
       "error": null
     },
     {
       "id": "SELLER-12",
       "name": "SELLER-12 | Seller revenue | ลบออร์เดอร์แล้วส่วนแบ่งหายจากรายงานและคืนสต็อกตามเดิม",
       "status": "PASS",
-      "durationMs": 99.995292,
+      "durationMs": 73.997,
       "error": null
     },
     {
       "id": "SELLER-13",
       "name": "SELLER-13 | Seller revenue | ราคาสินค้าปัจจุบันไม่เปลี่ยนยอดของออร์เดอร์เก่า",
       "status": "PASS",
-      "durationMs": 43.122291,
+      "durationMs": 31.24325,
       "error": null
     },
     {
       "id": "SELLER-14",
       "name": "SELLER-14 | Seller revenue | เปลี่ยนเจ้าของสินค้าแล้วรายงานย้ายส่วนแบ่งโดยไม่แก้ออร์เดอร์",
       "status": "PASS",
-      "durationMs": 37.400542,
+      "durationMs": 26.923084,
       "error": null
     },
     {
       "id": "SELLER-15",
       "name": "SELLER-15 | Seller revenue | ไม่ใช้สูตรเซ็ตปัจจุบันแทนรายการที่ขายจริง",
       "status": "PASS",
-      "durationMs": 53.004917,
+      "durationMs": 31.89675,
       "error": null
     },
     {
       "id": "SELLER-16",
       "name": "SELLER-16 | Seller revenue | รองรับชื่อมีอักขระHTMLโดยไม่สร้างแท็กในรายงาน",
       "status": "PASS",
-      "durationMs": 44.807083,
+      "durationMs": 30.697417,
       "error": null
     },
     {
       "id": "SELLER-17",
       "name": "SELLER-17 | Seller revenue | สะสมยอดหลายออร์เดอร์แล้วรวมตรงทุกรายการระดับสตางค์",
       "status": "PASS",
-      "durationMs": 45.774208,
+      "durationMs": 31.0075,
       "error": null
     },
     {
       "id": "SELLER-18",
       "name": "SELLER-18 | Seller revenue | ยังไม่มีออร์เดอร์แสดงempty stateและผลรวมศูนย์",
       "status": "PASS",
-      "durationMs": 41.909041,
+      "durationMs": 28.257667,
       "error": null
     },
     {
       "id": "VIEW-01",
       "name": "VIEW-01 | Viewport | resize ใช้ความสูง visualViewport เมื่อมี",
       "status": "PASS",
-      "durationMs": 46.880834,
+      "durationMs": 30.337334,
       "error": null
     },
     {
       "id": "VIEW-02",
       "name": "VIEW-02 | Viewport | resize fallback window.innerHeight",
       "status": "PASS",
-      "durationMs": 38.421666,
+      "durationMs": 26.453083,
       "error": null
     },
     {
       "id": "ALLSALES-01",
       "name": "ALLSALES-01 | All product sales | รวมสินค้าในเซ็ตและสินค้าเดี่ยวไม่ซ้ำและรวมสินค้าที่ไม่เคยขาย",
       "status": "PASS",
-      "durationMs": 44.886875,
+      "durationMs": 28.92975,
       "error": null
     },
     {
       "id": "ALLSALES-02",
       "name": "ALLSALES-02 | All product sales | แบ่งหน้าครบทุกรายการและชื่อยาวมีtooltip",
       "status": "PASS",
-      "durationMs": 60.8,
+      "durationMs": 38.520625,
       "error": null
     },
     {
       "id": "ALLSALES-03",
       "name": "ALLSALES-03 | All product sales | สินค้าที่ลบไปแล้วยังแสดงจำนวนที่ขายในอดีต",
       "status": "PASS",
-      "durationMs": 46.879708,
+      "durationMs": 28.769792,
       "error": null
     },
     {
       "id": "ALLSALES-04",
       "name": "ALLSALES-04 | All product sales | จำนวนหน้าปรับเมื่อสินค้าลดลง",
       "status": "PASS",
-      "durationMs": 40.475166,
+      "durationMs": 27.296458,
       "error": null
     },
     {
       "id": "EVENT-01",
       "name": "EVENT-01 | Events | เปิดเว็บเก่าได้โดยไม่ย้ายหรือลบข้อมูลอัตโนมัติ",
       "status": "PASS",
-      "durationMs": 66.889209,
+      "durationMs": 42.503084,
       "error": null
     },
     {
       "id": "EVENT-02",
       "name": "EVENT-02 | Events | ตั้งชื่องานเดิมไม่แก้สินค้าออร์เดอร์สต็อก",
       "status": "PASS",
-      "durationMs": 91.20375,
+      "durationMs": 59.32425,
       "error": null
     },
     {
       "id": "EVENT-03",
       "name": "EVENT-03 | Events | เริ่มงานใหม่คัดลอกสินค้าและสูตรเซ็ตโดยสต็อกทุกชิ้นเป็นศูนย์",
       "status": "PASS",
-      "durationMs": 184.312209,
+      "durationMs": 123.487875,
       "error": null
     },
     {
       "id": "EVENT-04",
       "name": "EVENT-04 | Events | เริ่มงานว่างได้และไม่แก้งานเดิม",
       "status": "PASS",
-      "durationMs": 136.453208,
+      "durationMs": 87.8785,
       "error": null
     },
     {
       "id": "EVENT-05",
       "name": "EVENT-05 | Events | รูปภาพตำแหน่งครอปเจ้าของและราคาถูกคัดลอกครบ",
       "status": "PASS",
-      "durationMs": 377.559209,
+      "durationMs": 89.146083,
       "error": null
     },
     {
       "id": "EVENT-06",
       "name": "EVENT-06 | Events | ย้อนดูออร์เดอร์เก่ายอดรายเจ้าของและสต็อกคงเดิม",
       "status": "PASS",
-      "durationMs": 212.487209,
+      "durationMs": 135.07275,
       "error": null
     },
     {
       "id": "EVENT-07",
       "name": "EVENT-07 | Events | งานย้อนหลังห้ามขายแก้สต็อกลบออร์เดอร์และเปลี่ยนเจ้าของ",
       "status": "PASS",
-      "durationMs": 313.992208,
+      "durationMs": 127.745791,
       "error": null
     },
     {
       "id": "EVENT-08",
       "name": "EVENT-08 | Events | ชื่อซ้ำชื่อว่างและยาวเกินไม่เขียนข้อมูล",
       "status": "PASS",
-      "durationMs": 92.022917,
+      "durationMs": 43.0725,
       "error": null
     },
     {
       "id": "EVENT-09",
       "name": "EVENT-09 | Events | ล็อกการเปลี่ยนงานเมื่อมีตะกร้าหรือกำลังจ่ายเงิน",
       "status": "PASS",
-      "durationMs": 92.813625,
+      "durationMs": 38.986542,
       "error": null
     },
     {
       "id": "EVENT-10",
       "name": "EVENT-10 | Events | สร้างสินค้าใหม่แล้วเขียนเฉพาะงานปัจจุบัน",
       "status": "PASS",
-      "durationMs": 199.241875,
+      "durationMs": 104.01225,
       "error": null
     },
     {
       "id": "EVENT-11",
       "name": "EVENT-11 | Events | ขายและลบออร์เดอร์งานใหม่คืนสต็อกเฉพาะงานใหม่",
       "status": "PASS",
-      "durationMs": 251.667917,
+      "durationMs": 146.695959,
       "error": null
     },
     {
       "id": "EVENT-12",
       "name": "EVENT-12 | Events | คัดลอกล้มเหลวคืนสถานะงานเดิมโดยไม่สูญข้อมูล",
       "status": "PASS",
-      "durationMs": 107.965583,
+      "durationMs": 77.157458,
       "error": null
     },
     {
       "id": "EVENT-13",
       "name": "EVENT-13 | Events | ล็อกเริ่มงานครั้งแรกไม่สำเร็จต้องไม่ทิ้งสถานะค้าง",
       "status": "PASS",
-      "durationMs": 65.583792,
+      "durationMs": 47.104,
       "error": null
     },
     {
       "id": "EVENT-14",
       "name": "EVENT-14 | Events | กู้การเริ่มงานที่ค้างหลังรีโหลดได้โดยไม่ลบเอกสารเดิม",
       "status": "PASS",
-      "durationMs": 84.397166,
+      "durationMs": 69.060375,
       "error": null
     },
     {
       "id": "EVENT-15",
       "name": "EVENT-15 | Events | เปิดเว็บอีกครั้งเลือกงานปัจจุบันล่าสุดและดูงานเก่าได้",
       "status": "PASS",
-      "durationMs": 245.226917,
+      "durationMs": 221.138375,
       "error": null
     },
     {
       "id": "EVENT-16",
       "name": "EVENT-16 | Events | สองเครื่องเริ่มงานพร้อมกันสำเร็จได้เพียงเครื่องเดียว",
       "status": "PASS",
-      "durationMs": 287.30175,
+      "durationMs": 235.433083,
       "error": null
     },
     {
       "id": "EVENT-17",
       "name": "EVENT-17 | Events | ธุรกรรมจากหน้าค้างไม่สามารถแก้งานที่ถูกเก็บแล้ว",
       "status": "PASS",
-      "durationMs": 51.9225,
+      "durationMs": 46.4695,
       "error": null
     },
     {
       "id": "EVENT-18",
       "name": "EVENT-18 | Events | การสลับงานหลายรอบไม่สะสม subscription หรือรวมยอดข้ามงาน",
       "status": "PASS",
-      "durationMs": 555.890334,
+      "durationMs": 443.001042,
       "error": null
     },
     {
       "id": "EVENT-19",
       "name": "EVENT-19 | Events | บัญชี PromptPay และ QR ใช้บัญชีเดิมหลังเริ่มงานใหม่",
       "status": "PASS",
-      "durationMs": 164.215042,
+      "durationMs": 130.770125,
       "error": null
     },
     {
       "id": "EVENT-20",
       "name": "EVENT-20 | Events | โหลดรายการงานล้มเหลวปิดการเขียนเพื่อไม่บันทึกผิดงาน",
       "status": "PASS",
-      "durationMs": 55.827,
+      "durationMs": 48.788542,
       "error": null
     },
     {
       "id": "EVENT-21",
       "name": "EVENT-21 | Events | รายงานเก่าใช้สำเนาที่เก็บครบและไม่เปลี่ยนตามหน้าเก่าซึ่งยังเปิดค้าง",
       "status": "PASS",
-      "durationMs": 206.836916,
+      "durationMs": 155.791208,
       "error": null
     },
     {
       "id": "EVENT-22",
       "name": "EVENT-22 | Events | งานที่สองและสามแยกสินค้าออร์เดอร์จากกันต่อเนื่อง",
       "status": "PASS",
-      "durationMs": 190.146083,
+      "durationMs": 162.453,
       "error": null
     },
     {
       "id": "EVENT-23",
       "name": "EVENT-23 | Events | การคัดลอกข้อมูลเก่าล้มเหลวไม่เปิดงานใหม่บางส่วน",
       "status": "PASS",
-      "durationMs": 116.712875,
+      "durationMs": 97.053083,
       "error": null
     },
     {
       "id": "EVENT-24",
       "name": "EVENT-24 | Events | หลังขายเสร็จปุ่มเริ่มงานใหม่เปิดใช้งานได้ทันที",
       "status": "PASS",
-      "durationMs": 70.821042,
+      "durationMs": 59.445875,
       "error": null
     },
     {
       "id": "EVENT-25",
       "name": "EVENT-25 | Events | บันทึกสินค้าเสร็จปุ่มเปลี่ยนงานกลับมาใช้งานได้",
       "status": "PASS",
-      "durationMs": 70.720291,
+      "durationMs": 58.992666,
       "error": null
     },
     {
       "id": "EVENT-26",
       "name": "EVENT-26 | Events | เครื่องอื่นจบงานขณะมีตะกร้าแล้วเครื่องนี้ยังเลือกงานใหม่ต่อได้",
       "status": "PASS",
-      "durationMs": 289.965458,
+      "durationMs": 239.119958,
       "error": null
     },
     {
       "id": "IMPORT-01",
       "name": "IMPORT-01 | Stock import | นำเข้าสต็อกคงเหลือและสูตรเซ็ตโดยไม่แตะออร์เดอร์เก่า",
       "status": "PASS",
-      "durationMs": 181.106958,
+      "durationMs": 157.062917,
       "error": null
     },
     {
       "id": "IMPORT-02",
       "name": "IMPORT-02 | Stock import | เลือกเริ่มสต็อกศูนย์ได้ทุกชิ้น",
       "status": "PASS",
-      "durationMs": 178.693834,
+      "durationMs": 151.816083,
       "error": null
     },
     {
       "id": "IMPORT-03",
       "name": "IMPORT-03 | Stock import | นำเข้าซ้ำไม่เพิ่มสต็อกและไม่สร้างสินค้าซ้ำ",
       "status": "PASS",
-      "durationMs": 217.78,
+      "durationMs": 276.311167,
       "error": null
     },
     {
       "id": "IMPORT-04",
       "name": "IMPORT-04 | Stock import | สินค้าที่มีอยู่แล้วไม่ถูกทับทั้งสต็อกราคาและเจ้าของ",
       "status": "PASS",
-      "durationMs": 188.458917,
+      "durationMs": 162.79,
       "error": null
     },
     {
       "id": "IMPORT-05",
       "name": "IMPORT-05 | Stock import | ภาพครอปและเจ้าของสินค้าคงเดิม",
       "status": "PASS",
-      "durationMs": 129.473792,
+      "durationMs": 110.130666,
       "error": null
     },
     {
       "id": "IMPORT-06",
       "name": "IMPORT-06 | Stock import | ปฏิเสธงานต้นทางปัจจุบันงานที่ลบและโหมดผิด",
       "status": "PASS",
-      "durationMs": 141.914209,
+      "durationMs": 115.081917,
       "error": null
     },
     {
       "id": "IMPORT-07",
       "name": "IMPORT-07 | Stock import | คัดลอกล้มเหลวไม่เปิดให้เห็นสินค้าแค่บางส่วนและปลดล็อกได้",
       "status": "PASS",
-      "durationMs": 193.907625,
+      "durationMs": 145.305375,
       "error": null
     },
     {
       "id": "IMPORT-08",
       "name": "IMPORT-08 | Stock import | สต็อกติดลบและสูตรเซ็ตไม่ครบไม่ถูกนำเข้า",
       "status": "PASS",
-      "durationMs": 177.80375,
+      "durationMs": 138.756542,
       "error": null
     },
     {
       "id": "IMPORT-09",
       "name": "IMPORT-09 | Stock import | ขายเซ็ตหลังนำเข้าและลบออร์เดอร์คืนเข้าสต็อกชุดที่นำเข้า",
       "status": "PASS",
-      "durationMs": 212.363916,
+      "durationMs": 163.504333,
       "error": null
     },
     {
       "id": "IMPORT-10",
       "name": "IMPORT-10 | Stock import | งานต่อไปยังคัดลอกจากสต็อกที่นำเข้าได้",
       "status": "PASS",
-      "durationMs": 263.963375,
+      "durationMs": 210.924666,
       "error": null
     },
     {
       "id": "IMPORT-11",
       "name": "IMPORT-11 | Stock import | QR หลังนำเข้าใช้บัญชีและยอดเดิม",
       "status": "PASS",
-      "durationMs": 191.444666,
+      "durationMs": 144.219667,
       "error": null
     },
     {
       "id": "IMPORT-12",
       "name": "IMPORT-12 | Stock import | เครื่องที่ค้างอยู่กับชุดสต็อกเก่าเขียนทับหลังสลับชุดไม่ได้",
       "status": "PASS",
-      "durationMs": 153.168209,
+      "durationMs": 109.629917,
       "error": null
     },
     {
       "id": "IMPORT-13",
       "name": "IMPORT-13 | Stock import | เปิดดูตัวอย่างแล้วปิดไม่เขียนฐานข้อมูล",
       "status": "PASS",
-      "durationMs": 141.633292,
+      "durationMs": 115.594584,
       "error": null
     },
     {
       "id": "HISTORY-01",
       "name": "HISTORY-01 | Event history | ลบงานเก่าเป็นการซ่อนเท่านั้นข้อมูลสินค้าออร์เดอร์ยังอยู่ครบ",
       "status": "PASS",
-      "durationMs": 145.581084,
+      "durationMs": 112.085833,
       "error": null
     },
     {
       "id": "HISTORY-02",
       "name": "HISTORY-02 | Event history | กู้คืนแล้วกลับมาเลือกงานย้อนหลังและนำเข้าสินค้าได้",
       "status": "PASS",
-      "durationMs": 173.519792,
+      "durationMs": 130.121292,
       "error": null
     },
     {
       "id": "HISTORY-03",
       "name": "HISTORY-03 | Event history | ห้ามลบงานปัจจุบันและงานที่ไม่มีอยู่",
       "status": "PASS",
-      "durationMs": 142.693333,
+      "durationMs": 113.157916,
       "error": null
     },
     {
       "id": "HISTORY-04",
       "name": "HISTORY-04 | Event history | ลบงานที่กำลังดูแล้วกลับสู่งานปัจจุบัน",
       "status": "PASS",
-      "durationMs": 176.319583,
+      "durationMs": 141.372875,
       "error": null
     },
     {
       "id": "HISTORY-05",
       "name": "HISTORY-05 | Event history | ห้ามลบต้นทางระหว่างนำเข้าสินค้า",
       "status": "PASS",
-      "durationMs": 519.168209,
+      "durationMs": 117.318292,
       "error": null
     },
     {
       "id": "HISTORY-06",
       "name": "HISTORY-06 | Event history | บันทึกการซ่อนล้มเหลวไม่ทำข้อมูลหาย",
       "status": "PASS",
-      "durationMs": 155.343292,
+      "durationMs": 433.923584,
       "error": null
     },
     {
       "id": "IMPORT-14",
       "name": "IMPORT-14 | Stock import | ปฏิเสธbatchที่อ้างอิงสต็อกชุดเดิมหลังเปลี่ยนชุดระหว่างอ่าน",
       "status": "PASS",
-      "durationMs": 196.816542,
+      "durationMs": 143.791459,
       "error": null
     }
   ]

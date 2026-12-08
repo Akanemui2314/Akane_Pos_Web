@@ -11,7 +11,7 @@ Implementation: `customer-display.js`, `customer.html`, checkout hooks in `index
 
 ## Automated and browser validation
 
-`npm test` runs 231 existing regression cases and 13 customer-display cases. New tests cover coalescing, exclusive controller, transaction failure/recovery, original payload equality, refresh/cash/cancel, successful versus failed sale, cache/offline, out-of-order delivery and ownership change.
+`npm test` runs 231 existing regression cases and 17 customer-display cases. New tests cover coalescing, exclusive controller, transaction failure/recovery, original payload equality, refresh/cash/cancel, successful versus failed sale, cache/offline, out-of-order delivery and ownership change.
 
 `node tests/customer-browser-server.cjs` serves isolated cashier/customer pages on port 8793; no production Firebase module is used. Browser acceptance: open two pages, send promotion checkout THB90, verify receiver and amount, switch cash and cancel. Actual screenshot QR decoded with jsQR and compared byte-for-byte to the unchanged original generator (`results/customer-display-scan.json`). No bank transfer was made.
 
@@ -20,3 +20,7 @@ Production connectivity check created only an empty temporary customer-display t
 ## Final device checks
 
 On iPad and phone on separate connections: pair the phone display; open checkout; check receiver and amount in banking scanner without transferring; change account and refresh; cancel and verify QR disappears; repeat with phone cashier and iPad display. Disconnect display network to verify QR hides; reconnect to recover the current checkout. Real device/mobile-network latency and a live bank transfer require the user's devices and bank app; automated tests cannot establish those timings.
+
+## Payment feedback update
+
+The customer heading now uses the event name in both payment and success states. Success is published only after the order/stock transaction commits, without an intermediate idle update or blocking success alert. The cashier sees a non-blocking toast and immediate saving feedback. Independent event checks and stock reads run concurrently within the same guarded transaction. Added tests verify these behaviors and preservation of newer display updates when an older in-flight write fails.
