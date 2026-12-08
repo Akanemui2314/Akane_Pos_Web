@@ -43,7 +43,7 @@ test('admin edits recipient through the form while preserving order total and qu
 });
 test('Google identity fragment is erased immediately and only server-issued session opens admin',async()=>{
  const h=require('./fixture.cjs').harness(),idToken='google.verified.signature',now=Date.parse('2026-12-09T12:00:00+07:00')/1000;h.properties.set('GOOGLE_IDENTITY_AUDIENCE','trusted-client');h.googleTokens.set(idToken,{aud:'trusted-client',iss:'https://accounts.google.com',sub:'friend',email:'tkparisa@gmail.com',email_verified:true,iat:now,exp:now+3600});
- const a=await app('admin',{hash:'#identity='+idToken,respond:i=>h.call(i.action,i)});await a.flush();assert.equal(a.w.location.hash,'');assert.equal(a.requests[0].action,'googleLogin');assert.equal(a.requests[0].idToken,idToken);assert.equal(a.el('admin').hidden,false);assert.equal(a.w.sessionStorage.getItem('leftover-admin-token'),a.requests[1].token);a.close();
+ const a=await app('admin',{hash:'#identity='+idToken,respond:i=>h.call(i.action,i)});await a.flush();assert.equal(a.w.location.hash,'');assert.equal(a.requests[0].action,'googleLogin');assert.equal(a.requests[0].idToken,idToken);assert.equal(a.el('admin').hidden,false);assert.equal(a.w.sessionStorage.getItem('leftover-admin-token'),a.requests.findLast(r=>r.action==='adminList').token);a.close();
  const denied=await app('admin',{hash:'#identity=forged.claims.signature',respond:()=>({ok:false,error:'denied'})});assert.equal(denied.w.location.hash,'');assert.equal(denied.el('admin').hidden,true);assert.equal(denied.w.sessionStorage.getItem('leftover-admin-token'),null);denied.close();
 });
 test('product settings paginate with thumbnails and preserve edits across pages, search and save',async()=>{

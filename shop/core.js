@@ -41,6 +41,7 @@
     const shippingCents=s.shipping[shipping];return {items,stock,shipping,goodsCents,shippingCents,totalCents:goodsCents+shippingCents,expiresAt};
   }
   function recipient(input){const r={};for(const [key,max] of Object.entries({name:150,contact:200,phone:30,address:1500,postal:5,note:1000})){r[key]=String(input?.[key]||'').trim();if(r[key].length>max)fail('RECIPIENT','ข้อมูลผู้รับยาวเกินกำหนด');}
+    const email=String(input?.email||'').trim().toLowerCase();if(email){if(email.length>254||!/^([^\s@]+)@([^\s@]+)\.([^\s@]+)$/.test(email))fail('RECIPIENT','กรุณากรอกอีเมลให้ถูกต้อง');r.email=email;}
     if(!r.name||!r.contact||r.address.length<10||!/^0\d{8,9}$/.test(r.phone.replace(/[\s-]/g,''))||!/^\d{5}$/.test(r.postal))fail('RECIPIENT','กรุณากรอกชื่อ ช่องทางติดต่อ เบอร์โทร ที่อยู่ และรหัสไปรษณีย์ให้ครบ');return r;}
   function validateSettings(input){const s=settings(input);if(ms(s.opensAt)>=ms(s.closesAt)||ms(s.preorderOpensAt)>=ms(s.preorderClosesAt))fail('DATE','วันปิดต้องอยู่หลังวันเปิด');
     for(const key of ['title','subtitle','announcement','shippingMessage','contact'])if(typeof s[key]!=='string'||s[key].length>2000)fail('SETTINGS','ข้อความยาวเกินกำหนด');

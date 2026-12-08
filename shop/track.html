@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ff7699"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <title>เช็กสถานะจัดส่ง | Akanezz2314</title>
+  <link rel="icon" href="assets/alexshop.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script><script defer src="track.js"></script>
+</head>
+<body data-page="tracking">
+  <header class="site-header"><a class="brand" href="./"><img src="assets/alexshop.svg" alt=""><strong>Akanezz2314</strong></a><a class="back" href="./">← กลับหน้าร้าน</a></header>
+  <main class="checkout-main">
+    <h1>เช็กสถานะจัดส่ง</h1><p class="muted">กรอกเลขคำสั่งซื้อ เพื่อดูสถานะของตัวเอง</p>
+    <div class="checkout-layout">
+      <form id="tracking-form" class="card form-card">
+        <label>เลขคำสั่งซื้อ *<input id="tracking-code" name="orderNumber" type="text" placeholder="YLXXXXXXXXTH" pattern="[Yy][Ll][A-Za-z0-9]{8}[Tt][Hh]" minlength="12" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label>
+        <button id="tracking-submit" class="button primary" type="submit">ดูสถานะคำสั่งซื้อ</button>
+        <p class="muted">กรุณาเก็บเลขคำสั่งซื้อไว้เป็นส่วนตัวค่ะ</p>
+      </form>
+      <section id="tracking-result" class="card" hidden aria-labelledby="result-heading" aria-live="polite"></section>
+    </div>
+    <p id="tracking-message" class="message" role="status" hidden></p>
+  </main>
+  <footer><strong>Akanezz2314</strong><span>ขอบคุณสำหรับการอุดหนุนนะคะ !</span></footer>
+</body>
+</html>
