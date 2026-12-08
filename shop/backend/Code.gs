@@ -25,6 +25,7 @@ function doPost(e){
       case 'submit':data=submit_(input);break;
       case 'cancelReservation':data=cancelReservation_(input);break;
       case 'login':data=login_(input);break;
+      case 'googleLogin':data=googleLogin_(input);break;
       case 'adminList':authorize_(input);data=adminList_();break;
       case 'adminDetail':authorize_(input);data=detail_(input.id);break;
       case 'adminStatus':authorize_(input);data=orderStatus_(input);break;
@@ -45,6 +46,17 @@ function login_(input){
   if(attempts>=10)throw Error('กรุณารอ 5 นาทีก่อนลองใหม่');
   const secret=props_().getProperty('ADMIN_KEY');if(!secret||!same_(hash_(input.key||''),hash_(secret))){cache.put(key,String(attempts+1),300);throw Error('รหัสผู้ดูแลไม่ถูกต้อง');}
   cache.remove(key);return newAdminSession_();
+}
+function googleLogin_(input){
+  const idToken=String(input.idToken||''),audience=props_().getProperty('GOOGLE_IDENTITY_AUDIENCE');
+  if(!audience||idToken.length>8192||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(idToken))throw Error('กรุณาเข้าสู่ระบบด้วยบัญชี Google ผู้ดูแล');
+  // Google verifies the token signature; never accept claims decoded by the browser.
+  const response=UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(idToken),{method:'get',muteHttpExceptions:true});
+  if(response.getResponseCode()!==200)throw Error('กรุณายืนยันบัญชี Google อีกครั้ง');
+  let claims;try{claims=JSON.parse(response.getContentText());}catch(_){throw Error('กรุณายืนยันบัญชี Google อีกครั้ง');}
+  const now=Date.now()/1000,email=String(claims.email||'').trim().toLowerCase();
+  if(claims.aud!==audience||!['accounts.google.com','https://accounts.google.com'].includes(claims.iss)||!Number.isFinite(Number(claims.exp))||Number(claims.exp)<=now||!Number.isFinite(Number(claims.iat))||Number(claims.iat)>now+60||!claims.sub||![true,'true'].includes(claims.email_verified)||!['dyzaza077@gmail.com','tkparisa@gmail.com'].includes(email))throw Error('บัญชี Google นี้ไม่มีสิทธิ์เข้าหลังร้าน');
+  return newAdminSession_();
 }
 function newAdminSession_(){const expires=Date.now()+8*3600000,nonce=random_(),body=expires+'.'+nonce;return {token:body+'.'+hmac_(body),expires};}
 function hmac_(text){return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text,props_().getProperty('ADMIN_KEY'))).replace(/=+$/,'');}

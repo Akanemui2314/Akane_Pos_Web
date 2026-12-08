@@ -35,3 +35,9 @@ function resumeOnlineShop(){
   const config=configuration_();config.enabled=props_().getProperty('ONLINE_PAUSE_PREVIOUS')!=='disabled';putConfiguration_(config);
   console.log(JSON.stringify({independentStock:true,shopEnabled:config.enabled,ordersPreserved:orders_().length}));
 }
+
+// Public OAuth client ID of the separate identity-only portal, not a credential.
+function configureSharedAdminIdentity(){
+  props_().setProperty('GOOGLE_IDENTITY_AUDIENCE','556616698843-orjqejloebkvukvg2h9nltcq4g1otikv.apps.googleusercontent.com');
+  console.log('Shared Google sign-in configured for the two allowed administrator accounts; order data unchanged');
+}

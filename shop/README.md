@@ -59,3 +59,9 @@ node shop/tests/preview-server.cjs
 Preview server รันบน 127.0.0.1:8767 ทุกการเขียนและอีเมลเป็นข้อมูลจำลองในหน่วยความจำ ไม่เรียก Firebase จริง หน้าทดสอบติดป้ายชัดเจน รูป QR fixture ไม่ใช่สลิปธนาคาร
 
 ก่อนเปิดรับจริง: ทดสอบ public catalog, การปฏิเสธอ่านออร์เดอร์แบบไม่ล็อกอิน, การเชื่อมชีต/Drive/อีเมล และตรวจ source event/account อีกครั้ง จึงเปิด enabled ในหลังร้าน
+
+## ผู้ดูแลร่วม
+
+ทางเข้า Google แบบหลายบัญชีอยู่ในโปรเจ็กต์ `backend/identity-portal` แยกจากระบบออร์เดอร์ เผยแพร่เป็น user accessing / signed-in users และขอเพียง `openid` กับ `userinfo.email` ไม่ให้สิทธิ์เข้าถึง Drive หรือ Sheets ของผู้ใช้ อีเมลที่อนุญาตคือ `dyzaza077@gmail.com` และ `tkparisa@gmail.com` ทั้งสองบัญชีได้สิทธิ์หลังบ้านเท่ากัน
+
+ตั้ง `GOOGLE_IDENTITY_AUDIENCE` ใน Script properties ของ backend หลักให้ตรง OAuth client ID ของโปรเจ็กต์ทางเข้าเท่านั้น ระบบตรวจ Google ID token ที่เซิร์ฟเวอร์ ตรวจ audience, issuer, expiry, verified email และรายชื่อผู้ดูแล ก่อนออกเซสชันเดิม 8 ชั่วโมง ชื่อ Username ไม่ใช่หลักฐานยืนยันตัวตน ไม่แชร์ชีต/โฟลเดอร์สลิปให้บัญชีเพื่อนโดยตรง

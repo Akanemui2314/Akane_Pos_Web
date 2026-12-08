@@ -3,7 +3,8 @@
   const C=ShopCore,$=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=c=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB'}).format(c/100),labels={pending:'รอตรวจชำระเงิน',paid:'ชำระแล้ว',packed:'แพ็กแล้ว',shipped:'ส่งแล้ว',cancelled:'ยกเลิก'};
   let token=sessionStorage.getItem('leftover-admin-token')||'',data,page=1,detailId='',busy=false;
-  const incoming=new URLSearchParams(location.hash.slice(1)).get('session');
+  const entry=new URLSearchParams(location.hash.slice(1)),incoming=entry.get('session'),identity=entry.get('identity');
+  if(identity)history.replaceState(null,'',location.pathname+location.search);
   if(incoming){history.replaceState(null,'',location.pathname+location.search);if(/^\d{13}\.[a-f0-9]{64}\.[A-Za-z0-9_-]{40,60}$/.test(incoming)){token=incoming;sessionStorage.setItem('leftover-admin-token',token);}}
   if(window.SHOP_CONFIG?.adminPortalUrl)$('#login').action=window.SHOP_CONFIG.adminPortalUrl;
   function message(text,error=false){$('#message').hidden=!text;$('#message').textContent=text;$('#message').classList.toggle('error',error);}
@@ -45,5 +46,6 @@
   };
   $('#inventory-init').onclick=async()=>{if(busy||!confirm('สร้างสต็อกออนไลน์แยก โดยคัดลอกสินค้าคงเหลือจาก POS ครั้งเดียว? การขายออนไลน์หลังจากนี้จะไม่เปลี่ยนยอดหรือสต็อกหน้าร้าน'))return;busy=true;$('#inventory-init').disabled=true;try{await api('adminInventory');await refresh();message('สร้างสต็อกออนไลน์แยกแล้ว');}catch(e){message(e.message,true);}finally{busy=false;$('#inventory-init').disabled=false;}};
   $('#settings-open').onclick=openSettings;$('#settings-form').addEventListener('input',preview);$('#settings-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('#settings-save').disabled=true;try{const f=e.target,s=structuredClone(data.settings);for(const k of ['title','subtitle','announcement','shippingMessage','contact'])s[k]=f.elements[k].value.trim();for(const k of ['enabled','announcementEnabled'])s[k]=f.elements[k].checked;for(const k of ['opensAt','closesAt','preorderOpensAt','preorderClosesAt'])s[k]=f.elements[k].value+':00+07:00';for(const k of ['holdMinutes','announcementSeconds'])s[k]=Number(f.elements[k].value);s.sourceEventId=f.elements.sourceEventId.value;s.shipping={registered:C.moneyCents(f.elements.registered.value),ems:C.moneyCents(f.elements.ems.value)};all('[data-setting-id]').forEach(row=>{s.products[row.dataset.settingId]={...(s.products[row.dataset.settingId]||{}),mode:row.querySelector('[data-mode]').value,note:row.querySelector('[data-note]').value.trim(),hidden:row.querySelector('[data-hidden]').checked};});C.validateSettings(s);await api('adminSettings',{settings:s,accountId:f.elements.accountId.value});$('#settings-dialog').close();await refresh();message('บันทึกการตั้งค่าแล้ว');}catch(e){$('#settings-error').textContent=e.message;}finally{busy=false;$('#settings-save').disabled=false;}});
-  if(token)refresh().catch(e=>{sessionStorage.removeItem('leftover-admin-token');token='';message(e.message,true);});
+  if(identity){message('กำลังยืนยันบัญชี Google…');api('googleLogin',{idToken:identity}).then(result=>{token=result.token;sessionStorage.setItem('leftover-admin-token',token);return refresh();}).then(()=>message('')).catch(e=>message(e.message,true));}
+  else if(token)refresh().catch(e=>{sessionStorage.removeItem('leftover-admin-token');token='';message(e.message,true);});
 })();

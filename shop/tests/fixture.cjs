@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const C=require('../core.js');
 const initialTime=Date.parse('2026-12-09T12:00:00+07:00');
 function harness(options={}){
- let clock=initialTime,failCommit=false,failEmail=false,failReservationSave=0,failOrderSave=0;const docs=new Map(),sent=[],files=new Map(),calls=[];
+ let clock=initialTime,failCommit=false,failEmail=false,failReservationSave=0,failOrderSave=0;const docs=new Map(),sent=[],files=new Map(),calls=[],googleTokens=new Map();
  const settings=C.settings({enabled:true,sourceEventId:'event',products:{pre:{mode:'preorder',note:'พรีตามจำนวน',hidden:false}}});
  const products=[{docId:'a',name:'Sticker A',stock:2,price:15,person:'Akane',category:'sticker'},{docId:'b',name:'Postcard B',stock:5,price:30,person:'Notton',category:'postcard'},{docId:'pre',name:'Doujinshi เคียงผกา',stock:0,price:260,person:'Notton',category:'Doujinshi'},{docId:'bundle',name:'โปรคู่',kind:'bundle',components:[{docId:'a',qty:1},{docId:'b',qty:1}],price:40,category:'เซ็ตโปรโมชั่น'}];
  docs.set('posState/current',{activeEventId:'event'});docs.set('posEvents/event',{name:'Comic Mania',status:'active'});products.forEach(p=>docs.set('posEvents/event/products/'+p.docId,{...p}));docs.set('accounts/acc',{name:'บัญชีทดสอบ',promptpay:'0850914836'});
@@ -12,7 +12,7 @@ function harness(options={}){
  const properties=new Map(Object.entries({SHEET_ID:'test-sheet',SLIP_FOLDER_ID:'test-private-folder',ADMIN_KEY:'secret-test-key',ACCOUNT_ID:'acc',NOTIFY_EMAIL:'dyzaza077@gmail.com',ADMIN_URL:'https://example.test/shop/admin.html'}));if(!options.legacy)properties.set('ONLINE_INVENTORY_ID','test');const cache=new Map();
  const ctx={ShopCore:C,console:{error(){}},Date:class extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>properties.get(k)||null,setProperty:(k,v)=>properties.set(k,v)})},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheets[n]}),flush(){}},CacheService:{getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)})},LockService:{getScriptLock:()=>({tryLock:()=>true,hasLock:()=>true,releaseLock(){}})},ContentService:{MimeType:{JSON:'application/json'},createTextOutput:text=>({text,setMimeType(){return this;}})},Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(_,s)=>[...crypto.createHash('sha256').update(s).digest()],getUuid:()=>crypto.randomUUID(),computeHmacSha256Signature:(s,key)=>[...crypto.createHmac('sha256',key).update(s).digest()],base64EncodeWebSafe:bytes=>Buffer.from(bytes).toString('base64url'),base64Encode:bytes=>Buffer.from(bytes).toString('base64'),base64Decode:s=>[...Buffer.from(s,'base64')],newBlob:(bytes,mime,name)=>({bytes,mime,name,getBytes(){return this.bytes;}}),sleep(){}},DriveApp:{getFolderById:()=>({createFile(blob){const id='file-'+files.size,file={getId:()=>id,getMimeType:()=>blob.mime,getBlob:()=>blob};files.set(id,file);return file;}}),getFileById:id=>files.get(id)},MailApp:{sendEmail(input){if(failEmail)throw Error('mail quota');sent.push(input);}}};
  ctx.ScriptApp={getOAuthToken:()=> 'test-only-oauth'};
- ctx.UrlFetchApp={fetch(url,options){const route=decodeURIComponent(new URL(url).pathname.split('/documents')[1]||''),body=JSON.parse(options.payload||'{}');calls.push({route,body});let output;
+ ctx.UrlFetchApp={fetch(url,options){if(new URL(url).hostname==='oauth2.googleapis.com'){const claims=googleTokens.get(new URL(url).searchParams.get('id_token'));return {getResponseCode:()=>claims?200:400,getContentText:()=>JSON.stringify(claims||{error:'invalid_token'})};}const route=decodeURIComponent(new URL(url).pathname.split('/documents')[1]||''),body=JSON.parse(options.payload||'{}');calls.push({route,body});let output;
   if(route===':beginTransaction')output={transaction:'tx'};
   else if(route===':rollback')output={};
   else if(route===':batchGet')output=body.documents.map(name=>{const key=name.split('/documents/')[1];return docs.has(key)?{found:{name,fields:ctx.encodeFields_(docs.get(key))}}:{missing:name};});
@@ -27,7 +27,7 @@ function harness(options={}){
  const slip=n=>({base64:Buffer.from([255,216,255,...Array(150).fill(n)]).toString('base64'),mime:'image/jpeg',qrText:'SYNTHETIC-QR-'+n});
  const submit=(n)=>call('submit',{...keys(n),recipient,slip:slip(n)});
  const admin=()=>{const result=call('login',{key:'secret-test-key'});assert.equal(result.ok,true);return result.data.token;};
- return {ctx,call,reserve,submit,keys,recipient,slip,admin,docs,sheets,sent,files,settings,calls,properties,advance:n=>clock+=n,setTime:t=>clock=t,failCommit:()=>failCommit=true,failEmail:()=>failEmail=true,failReservationSave:n=>failReservationSave=n,failOrderSave:n=>failOrderSave=n,config:s=>{cache.clear();sheets.Settings.getRange('C6').setValue(JSON.stringify(s));}};
+ return {ctx,call,reserve,submit,keys,recipient,slip,admin,docs,sheets,sent,files,settings,calls,properties,googleTokens,advance:n=>clock+=n,setTime:t=>clock=t,failCommit:()=>failCommit=true,failEmail:()=>failEmail=true,failReservationSave:n=>failReservationSave=n,failOrderSave:n=>failOrderSave=n,config:s=>{cache.clear();sheets.Settings.getRange('C6').setValue(JSON.stringify(s));}};
 }
 
 module.exports={harness};

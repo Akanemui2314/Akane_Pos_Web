@@ -79,3 +79,16 @@ test('migration preserves old order and moves only its online sale away from POS
  assert.equal(h.docs.has(oldSale),false);assert.ok(h.docs.has('onlineInventories/'+id+'/salesHistory/ONLINE-'+o.id));assert.equal(h.docs.get('posEvents/event/salesHistory/physical').totalAmount,500);
  assert.equal(h.call('adminStatus',{token,id:o.id,status:'cancelled',reason:'ทดสอบหลังย้าย'}).ok,true);assert.equal(h.docs.get('onlineInventories/'+id+'/products/a').stock,2);assert.equal(h.docs.get('posEvents/event/products/a').stock,2);
 });
+test('Google identity gives owner and friend the same full admin session only after server verification',()=>{
+ for(const email of ['dyzaza077@gmail.com','tkparisa@gmail.com']){
+  const h=harness(),idToken='google.verified.signature';h.properties.set('GOOGLE_IDENTITY_AUDIENCE','trusted-client');h.googleTokens.set(idToken,{aud:'trusted-client',iss:'https://accounts.google.com',sub:'google-user',email,email_verified:true,iat:Date.parse('2026-12-09T12:00:00+07:00')/1000,exp:Date.parse('2026-12-09T13:00:00+07:00')/1000});
+  const result=h.call('googleLogin',{idToken});assert.equal(result.ok,true);const token=result.data.token;
+  h.reserve(1);h.submit(1);assert.equal(h.call('adminDetail',{token,id:h.keys(1).id}).ok,true);assert.equal(h.call('adminSettings',{token,settings:h.settings}).ok,true);assert.equal(h.call('adminStatus',{token,id:h.keys(1).id,status:'paid'}).ok,true);assert.equal(h.call('adminStatus',{token,id:h.keys(1).id,status:'cancelled',reason:'ทดสอบสิทธิ์'}).ok,true);assert.equal(h.call('adminArchive',{token,id:h.keys(1).id,archived:true}).ok,true);
+ }
+});
+test('Google identity rejects forged tokens, wrong audience, unknown email, issuer and expired/unverified identities',()=>{
+ const h=harness(),idToken='google.verified.signature',now=Date.parse('2026-12-09T12:00:00+07:00')/1000,valid={aud:'trusted-client',iss:'https://accounts.google.com',sub:'google-user',email:'tkparisa@gmail.com',email_verified:'true',iat:now,exp:now+3600};h.properties.set('GOOGLE_IDENTITY_AUDIENCE','trusted-client');
+ assert.equal(h.call('googleLogin',{idToken}).ok,false);
+ for(const changes of [{aud:'attacker-client'},{iss:'attacker.test'},{email:'other@gmail.com'},{email_verified:false},{exp:now},{exp:'invalid'},{iat:now+120},{sub:''}]){h.googleTokens.set(idToken,{...valid,...changes});assert.equal(h.call('googleLogin',{idToken}).ok,false);}
+ h.properties.delete('GOOGLE_IDENTITY_AUDIENCE');h.googleTokens.set(idToken,valid);assert.equal(h.call('googleLogin',{idToken}).ok,false);
+});

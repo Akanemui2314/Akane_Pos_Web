@@ -1,0 +1,6 @@
+{
+  "timeZone": "Asia/Bangkok",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "oauthScopes": ["openid", "https://www.googleapis.com/auth/userinfo.email"]
+}
