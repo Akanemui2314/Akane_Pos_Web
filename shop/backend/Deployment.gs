@@ -23,3 +23,15 @@ function sendShopTestNotification(){
   MailApp.sendEmail({to:'dyzaza077@gmail.com',subject:'TEST — ระบบแจ้งออร์เดอร์ร้านเก็บตก POS',body:'นี่คืออีเมลทดสอบระบบแจ้งออร์เดอร์ ไม่ใช่คำสั่งซื้อจริง และไม่ได้หักสต็อก\n\nหลังร้าน: https://akanemui2314.github.io/Akane_Pos_Web/shop/admin.html'});
   props_().setProperty('SETUP_TEST_SENT',String(Date.now()));console.log('Setup notification sent');
 }
+
+// One-time, retry-safe cutover. Does not reset settings, orders, slips or accounts.
+function separateOnlineShop(){
+  const lock=LockService.getScriptLock();if(!lock.tryLock(20000))throw Error('กำลังบันทึกออร์เดอร์ กรุณาลองใหม่');
+  try{const config=configuration_();if(!props_().getProperty('ONLINE_PAUSE_PREVIOUS'))props_().setProperty('ONLINE_PAUSE_PREVIOUS',config.enabled?'enabled':'disabled');config.enabled=false;putConfiguration_(config);const result=initializeOnlineInventory_();const source=source_(configuration_());console.log(JSON.stringify({initialized:result.initialized,onlineProducts:source.products.length,independentStock:source.scope==='online',ordersPreserved:orders_().length}));}finally{lock.releaseLock();}
+}
+
+function resumeOnlineShop(){
+  if(!props_().getProperty('ONLINE_INVENTORY_ID'))throw Error('Independent inventory missing');
+  const config=configuration_();config.enabled=props_().getProperty('ONLINE_PAUSE_PREVIOUS')!=='disabled';putConfiguration_(config);
+  console.log(JSON.stringify({independentStock:true,shopEnabled:config.enabled,ordersPreserved:orders_().length}));
+}

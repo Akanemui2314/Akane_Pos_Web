@@ -5,7 +5,7 @@ const {JSDOM,VirtualConsole}=dependency('jsdom'),jsQR=require('../vendor/jsQR.js
 const NOW=Date.parse('2026-12-10T12:00:00+07:00');
 async function app(page='index',options={}){const html=fs.readFileSync(path.join(__dirname,'../'+page+'.html'),'utf8'),dom=new JSDOM(html,{url:'https://test.invalid/shop/'+page+'.html'+(options.hash||''),runScripts:'outside-only',virtualConsole:new VirtualConsole()}),w=dom.window,intervals=[],requests=[],qr=[];let clock=options.now||NOW;
  const settings=C.settings({enabled:true,products:{pre:{mode:'preorder',note:'นับยอดสั่งผลิต'}}}),products=[{docId:'a',name:'Sticker A',price:15,stock:2,category:'sticker',person:'Akane',image:'https://example.test/a.png'},{docId:'pre',name:'Doujinshi เคียงผกา',price:260,stock:0,category:'Doujinshi',person:'Notton'},{docId:'xss',name:'<img src=x onerror=alert(1)>',price:10,stock:1,category:'other',person:'Akane'}];
- w.Date.now=()=>clock;w.setInterval=f=>{intervals.push(f);return intervals.length;};w.HTMLElement.prototype.scrollIntoView=function(){};w.QRious=function(input){qr.push(input);};w.SHOP_CONFIG={apiUrl:options.unconfigured?'':'https://api.invalid',adminPortalUrl:options.portalUrl};w.structuredClone=structuredClone;w.confirm=()=>true;
+ w.Date.now=()=>clock;w.setInterval=f=>{intervals.push(f);return intervals.length;};w.HTMLElement.prototype.scrollIntoView=function(){};w.QRious=function(input){qr.push(input);};w.SHOP_CONFIG={apiUrl:options.unconfigured?'':'https://api.invalid',adminPortalUrl:options.portalUrl};w.structuredClone=structuredClone;w.confirm=()=>true;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
  if(options.cart)w.localStorage.setItem('akane-leftover-cart-v1',JSON.stringify(options.cart));if(options.hold)w.localStorage.setItem('akane-leftover-hold-v1',JSON.stringify(options.hold));
  w.fetch=async(url,init)=>{const input=init?.body?JSON.parse(init.body):{action:'catalog'};requests.push(input);if(options.reject)throw Error('offline');if(input.action==='catalog')return {ok:true,json:async()=>({ok:true,data:{settings,products,serverNow:clock}})};if(options.respond)return {ok:true,json:async()=>options.respond(input)};return {ok:true,json:async()=>({ok:false,error:'test refusal'})};};
  w.eval(fs.readFileSync(path.join(__dirname,'../core.js'),'utf8'));w.eval(fs.readFileSync(path.join(__dirname,'../'+(page==='admin'?'admin.js':'app.js')),'utf8'));await new Promise(r=>setTimeout(r,15));
@@ -23,3 +23,20 @@ test('anonymous admin page contains no order data',async()=>{const a=await app('
 test('actual QR decoder reads the synthetic fixture without claiming payment',()=>{const fixture=path.join(__dirname,'fixtures/sandbox-qr.png');const png=PNG.sync.read(fs.readFileSync(fixture)),result=jsQR(new Uint8ClampedArray(png.data),png.width,png.height);assert.equal(result.data,'SANDBOX-QR-READ-ONLY-NO-TRANSFER-20261209');});
 test('Google login option uses the private portal while keeping key fallback',async()=>{const a=await app('admin',{portalUrl:'https://private.invalid/exec'}),link=a.w.document.querySelector('#login a');assert.equal(link.href,'https://private.invalid/exec?action=adminPortal');assert.ok(a.w.document.querySelector('#login details input[type=password]'));a.close();});
 test('Google session fragment is removed immediately and still checked by backend',async()=>{const token='1796900000000.'+'a'.repeat(64)+'.'+'b'.repeat(43),a=await app('admin',{hash:'#session='+token,respond:()=>({ok:false,error:'expired test session'})});assert.equal(a.w.location.hash,'');assert.equal(a.requests[0].action,'adminList');assert.equal(a.requests[0].token,token);assert.equal(a.el('admin').hidden,true);assert.match(a.el('message').textContent,/expired/);a.close();});
+
+test('admin cancels a paid order, restores stock, archives and recovers it from the dashboard',async()=>{
+ const h=require('./fixture.cjs').harness(),token=h.admin();h.reserve(1);h.submit(1);h.call('adminStatus',{token,id:h.keys(1).id,status:'paid'});
+ const a=await app('admin',{hash:'#session='+token,respond:input=>h.call(input.action,input)});
+ assert.equal(a.el('admin').hidden,false);a.click('[data-detail]');await a.flush();assert.ok(a.w.document.querySelector('[data-status="cancelled"]'));
+ a.el('cancel-reason').value='ทดสอบหลังบ้าน';a.click('[data-status="cancelled"]');await a.flush();await a.flush();
+ assert.equal(h.ctx.orders_()[0].status,'cancelled');assert.equal(h.docs.get('onlineInventories/test/products/a').stock,2);assert.match(a.el('seller-summary').textContent,/ยังไม่มียอด/);
+ a.click('[data-archive="true"]');await a.flush();await a.flush();assert.equal(a.w.document.querySelectorAll('#orders [data-detail]').length,0);
+ a.el('status-filter').value='trash';a.el('status-filter').dispatchEvent(new a.w.Event('change'));assert.equal(a.w.document.querySelectorAll('#orders [data-detail]').length,1);
+ a.click('[data-archive="false"]');await a.flush();await a.flush();assert.equal(h.ctx.orders_()[0].archivedAt,null);assert.equal(h.docs.get('onlineInventories/test/products/a').stock,2);a.close();
+});
+test('admin edits recipient through the form while preserving order total and quantities',async()=>{
+ const h=require('./fixture.cjs').harness(),token=h.admin();h.reserve(1);h.submit(1);const total=h.ctx.orders_()[0].totalCents;
+ const a=await app('admin',{hash:'#session='+token,respond:input=>h.call(input.action,input)});a.click('[data-detail]');await a.flush();
+ const f=a.el('edit-order');f.elements.name.value='ชื่อใหม่';f.elements.note.value='แก้หมายเหตุ';f.dispatchEvent(new a.w.Event('submit',{bubbles:true,cancelable:true}));await a.flush();await a.flush();
+ assert.equal(h.ctx.orders_()[0].recipient.name,'ชื่อใหม่');assert.equal(h.ctx.orders_()[0].recipient.note,'แก้หมายเหตุ');assert.equal(h.ctx.orders_()[0].totalCents,total);assert.equal(h.ctx.orders_()[0].items[0].qty,1);a.close();
+});
