@@ -1,12 +1,14 @@
 /* Private Google Sheets/Drive backend. Run setup() only after importing the workbook. */
 const ORDER_HEADERS=['Order ID','Received at','Status','Recipient','Social account','Phone','Address','Postal code','Shipping method','Goods (THB)','Shipping (THB)','Total (THB)','Items','Customer note','Slip file ID','QR read','Email status','Tracking','Record JSON'];
 const HOLD_HEADERS=['Reservation ID','State','Expires at','Record JSON'];
+let requestCache_=null;
+function beginRequest_(){requestCache_={sheets:{},configuration:null};}
 function props_(){return PropertiesService.getScriptProperties();}
-function sheet_(name){const id=props_().getProperty('SHEET_ID');if(!id)throw Error('ยังไม่ได้เชื่อมชีต');const s=SpreadsheetApp.openById(id).getSheetByName(name);if(!s)throw Error('ไม่พบแท็บ '+name);return s;}
-function configuration_(){const value=sheet_('Settings').getRange('C6').getValue();return ShopCore.validateSettings(JSON.parse(value));}
-function putConfiguration_(s){sheet_('Settings').getRange('C6').setValue(JSON.stringify(s));CacheService.getScriptCache().remove('catalog');}
+function sheet_(name){const id=props_().getProperty('SHEET_ID');if(!id)throw Error('ยังไม่ได้เชื่อมชีต');const key=id+':'+name;if(requestCache_?.sheets[key])return requestCache_.sheets[key];const s=SpreadsheetApp.openById(id).getSheetByName(name);if(!s)throw Error('ไม่พบแท็บ '+name);if(requestCache_)requestCache_.sheets[key]=s;return s;}
+function configuration_(){if(requestCache_?.configuration)return requestCache_.configuration;const value=sheet_('Settings').getRange('C6').getValue(),config=ShopCore.validateSettings(JSON.parse(value));if(requestCache_)requestCache_.configuration=config;return config;}
+function putConfiguration_(s){sheet_('Settings').getRange('C6').setValue(JSON.stringify(s));if(requestCache_)requestCache_.configuration=null;CacheService.getScriptCache().remove('catalog');}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
-function doGet(e){try{const action=e?.parameter?.action||'catalog';if(action==='adminPortal')return adminPortal_();if(action!=='catalog')throw Error('ไม่รองรับคำขอนี้');return json_({ok:true,data:catalog_()});}catch(error){return json_({ok:false,error:publicError_(error)});}}
+function doGet(e){beginRequest_();try{const action=e?.parameter?.action||'catalog';if(action==='adminPortal')return adminPortal_();if(action!=='catalog')throw Error('ไม่รองรับคำขอนี้');return json_({ok:true,data:catalog_()});}catch(error){return json_({ok:false,error:publicError_(error)});}finally{requestCache_=null;}}
 function adminPortal_(){
   // Also deployed with access MYSELF. A public deployment never treats its executing owner as the visiting user.
   const email=String(Session.getActiveUser().getEmail()||'').toLowerCase();
@@ -16,7 +18,7 @@ function adminPortal_(){
   return HtmlService.createHtmlOutput('<!doctype html><html lang="th"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><style>body{font:18px system-ui;text-align:center;background:#fff7fa;color:#6b3449;padding:60px 20px}a{display:inline-block;padding:16px 28px;border-radius:14px;background:#b2375b;color:#fff;text-decoration:none}</style><h1>หลังร้าน Akanezz2314</h1><p>เข้าสู่ระบบด้วยบัญชีผู้ดูแลแล้ว</p><a target="_top" href="'+url+'">เปิด Dashboard ออร์เดอร์</a></html>').setTitle('เข้าสู่หลังร้าน Akanezz2314');
 }
 function doPost(e){
-  const lock=LockService.getScriptLock();
+  beginRequest_();const lock=LockService.getScriptLock();
   try{
     const text=e?.postData?.contents||'';if(text.length>4500000)throw Error('ไฟล์ใหญ่เกินกำหนด');
     const input=JSON.parse(text),readOnly=['trackOrder','adminSlip','adminList','adminDetail'].includes(input.action);if(!readOnly&&!lock.tryLock(20000))throw Error('กำลังมีคำสั่งซื้อ กรุณาลองอีกครั้ง');
@@ -31,16 +33,19 @@ function doPost(e){
       case 'trackOrder':data=trackOrder_(input);break;
       case 'adminSlip':authorize_(input);data=slip_(input.id);break;
       case 'adminReceipt':authorize_(input);data=resendCustomerReceipt_(input);break;
-      case 'adminList':authorize_(input);data=adminList_();break;
+      case 'adminList':authorize_(input);data=adminList_(input);break;
       case 'adminDetail':authorize_(input);data=detail_(input.id);break;
       case 'adminStatus':authorize_(input);data=orderStatus_(input);break;
       case 'adminEdit':authorize_(input);data=editOrder_(input);break;
       case 'adminArchive':authorize_(input);data=archiveOrder_(input);break;
+      case 'adminRestoreOrder':authorize_(input);data=restoreOrder_(input);break;
+      case 'adminTestOrder':authorize_(input);data=markTestOrder_(input);break;
+      case 'adminClearTestOrder':authorize_(input);data=clearTestOrder_(input);break;
       case 'adminInventory':authorize_(input);data=initializeOnlineInventory_();break;
       case 'adminSettings':authorize_(input);data=saveSettings_(input);break;
       default:throw Error('ไม่รองรับคำขอนี้');
     }return json_({ok:true,data});
-  }catch(error){return json_({ok:false,error:publicError_(error),code:error.code||''});}finally{if(lock.hasLock())lock.releaseLock();}
+  }catch(error){return json_({ok:false,error:publicError_(error),code:error.code||''});}finally{if(lock.hasLock())lock.releaseLock();requestCache_=null;}
 }
 function publicError_(e){if(e.code)return e.message;console.error(String(e));return /^กรุณา|^ไม่|^ยัง|^หมด|^ข้อมูล|^สินค้า|^รอบ|^กำลัง|^ไฟล์|^การ|^บัญชี|^รหัส/.test(e.message||'')?e.message:'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง ข้อมูลที่กรอกยังอยู่';}
 function hash_(text){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(text)).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
@@ -169,7 +174,8 @@ function catalog_(){
   // Undefined values are removed by JSON.stringify. Never return private Sheet or Drive data.
   const result={settings:publicSettings,products,eventName:source.name,serverNow:Date.now()};const text=JSON.stringify(result);if(text.length<95000)cache.put('catalog',text,5);return result;
 }
-function findRow_(name,id){const s=sheet_(name),last=s.getLastRow();if(last<6)return null;const rows=s.getRange(6,2,last-5,name==='Orders'?19:4).getValues();const i=rows.findIndex(r=>r[0]===id);return i<0?null:{sheet:s,row:i+6,values:rows[i],data:JSON.parse(rows[i][name==='Orders'?18:3])};}
+function findRow_(name,id){const s=sheet_(name),last=s.getLastRow();if(last<6)return null;const rows=s.getRange(6,name==='Orders'?20:5,last-5,1).getValues();for(let i=0;i<rows.length;i++){if(!rows[i][0])continue;const data=JSON.parse(rows[i][0]);if(data.id===id)return {sheet:s,row:i+6,data};}return null;}
+
 function saveHold_(h){const s=sheet_('Reservations'),r=findRow_('Reservations',h.id),values=[h.id,h.state,new Date(h.expiresAt),JSON.stringify(h)];s.getRange(r?r.row:Math.max(6,s.getLastRow()+1),2,1,4).setValues([values]);SpreadsheetApp.flush();return h;}
 function ownedHold_(input){const r=findRow_('Reservations',input.id);if(!r||!same_(r.data.tokenHash,hash_(input.reservationToken||'')))throw Error('ไม่พบการจอง กรุณากลับไปตรวจตะกร้า');return r.data;}
 function publicHold_(h){return {id:h.id,state:h.state,items:h.items,goodsCents:h.goodsCents,shippingCents:h.shippingCents,totalCents:h.totalCents,shipping:h.shipping,expiresAt:h.expiresAt,serverNow:Date.now(),receiver:h.receiver,qrPayload:h.qrPayload};}
@@ -232,7 +238,8 @@ function cell_(v){return typeof v==='string'&&/^[=+@-]/.test(v)?"'"+v:v;}
 function writeOrder_(o){const r=findRow_('Orders',o.id),s=sheet_('Orders');const values=[o.id,new Date(o.receivedAt),o.status,o.recipient.name,o.recipient.contact,o.recipient.phone,o.recipient.address,o.recipient.postal,o.shipping,o.goodsCents/100,o.shippingCents/100,o.totalCents/100,o.items.map(i=>i.name+' × '+i.qty+(i.mode==='preorder'?' (พรีออร์เดอร์)':'')).join('\n'),o.recipient.note,o.slipFileId,'อ่าน QR สำเร็จ',o.emailStatus,o.tracking,JSON.stringify(o)].map(cell_);s.getRange(r?r.row:Math.max(6,s.getLastRow()+1),2,1,values.length).setValues([values]);SpreadsheetApp.flush();}
 function orders_(){const s=sheet_('Orders'),last=s.getLastRow();return last<6?[]:s.getRange(6,20,last-5,1).getValues().map(r=>r[0]).filter(Boolean).map(JSON.parse);}
 function sendOrderEmail_(o){if(o.emailStatus==='sent')return;MailApp.sendEmail({to:props_().getProperty('NOTIFY_EMAIL')||'dyzaza077@gmail.com',subject:'ออร์เดอร์เก็บตกใหม่ '+(o.orderNumber||o.id),body:'ได้รับออร์เดอร์แล้ว (รอตรวจชำระเงิน)\n'+o.items.map(i=>i.name+' × '+i.qty).join('\n')+'\nค่าสินค้า '+o.goodsCents/100+' บาท\nค่าส่ง '+o.shippingCents/100+' บาท\nรวม '+o.totalCents/100+' บาท\n\nดูที่อยู่และสลิปใน Dashboard ผู้ดูแล\n'+props_().getProperty('ADMIN_URL')});o.emailStatus='sent';writeOrder_(o);}
-function adminList_(){const s=configuration_(),source=source_(s);return {settings:s,catalog:source.products,inventoryReady:!source.needsInitialization,events:list_('posEvents').filter(e=>e.status==='active').map(e=>({docId:e.docId,name:e.name})),accounts:list_('accounts').map(a=>({docId:a.docId,name:a.name})),accountId:props_().getProperty('ACCOUNT_ID')||'',orders:orders_().map(o=>{const copy=Object.assign({},o);delete copy.slipFileId;delete copy.qrHash;delete copy.imageHash;return copy;}),reservationIssues:reservationIssues_()};}
+function adminList_(input){const s=configuration_(),light=input?.includeCatalog===false,source=light?null:source_(s);return {settings:s,catalogReady:!light,catalog:light?[]:source.products,inventoryReady:light?!!props_().getProperty('ONLINE_INVENTORY_ID'):!source.needsInitialization,events:light?[]:list_('posEvents').filter(e=>e.status==='active').map(e=>({docId:e.docId,name:e.name})),accounts:light?[]:list_('accounts').map(a=>({docId:a.docId,name:a.name})),accountId:props_().getProperty('ACCOUNT_ID')||'',orders:orders_().map(o=>adminOrder_(o)),reservationIssues:reservationIssues_()};}
+
 function detail_(id){const r=findRow_('Orders',id);if(!r)throw Error('ไม่พบออร์เดอร์');return {order:r.data,...slip_(id,r.data)};}
 function slip_(id,order){
   const o=order||findRow_('Orders',id)?.data;if(!o)throw Error('ไม่พบออร์เดอร์');
@@ -265,12 +272,13 @@ function sendCustomerReceipt_(o,force){
 function resendCustomerReceipt_(input){const o=findRow_('Orders',input.id)?.data;if(!o)throw Error('ไม่พบออร์เดอร์');if(!o.recipient.email)throw Error('กรุณาเพิ่มอีเมลลูกค้าในข้อมูลผู้รับก่อน');if(!o.orderNumber)o.orderNumber=newOrderNumber_(orders_());ensureOrderLookup_(o);sendCustomerReceipt_(o,true);return {sent:true,orderNumber:o.orderNumber};}
 // Return only fields needed by the authenticated dashboard, after persistence succeeds.
 function adminOrder_(o){
-  const result={};for(const key of ['id','orderNumber','receivedAt','updatedAt','archivedAt','status','recipient','items','goodsCents','shippingCents','totalCents','shipping','tracking','emailStatus','customerEmailStatus','customerEmailSentAt'])if(o[key]!==undefined)result[key]=o[key];
+  const result={};for(const key of ['id','orderNumber','receivedAt','updatedAt','archivedAt','isTest','status','recipient','items','goodsCents','shippingCents','totalCents','shipping','tracking','emailStatus','customerEmailStatus','customerEmailSentAt'])if(o[key]!==undefined)result[key]=o[key];
   if(o.cancellation){result.cancellation={};for(const key of ['at','reason','previousStatus','goodsReturned','refundRequired'])if(o.cancellation[key]!==undefined)result.cancellation[key]=o.cancellation[key];}
   return result;
 }
 function orderStatus_(input){
   const row=findRow_('Orders',input.id);if(!row)throw Error('ไม่พบออร์เดอร์');const o=row.data;
+  assertNoPendingRestore_(o);
   if(input.status!=='cancelled'&&get_('onlineReservations/'+o.id)?.state==='cancelled')throw Error('การยกเลิกกำลังบันทึก กรุณากดยกเลิกซ้ำเพื่อให้เสร็จสมบูรณ์');
   const allowed={pending:['paid','cancelled'],paid:['packed','cancelled'],packed:['shipped','cancelled'],shipped:['cancelled'],cancelled:[]};
   if(o.status===input.status)return {status:o.status,order:adminOrder_(o)};if(!(allowed[o.status]||[]).includes(input.status))throw Error('ไม่สามารถเปลี่ยนสถานะนี้ได้');
@@ -293,10 +301,10 @@ function orderStatus_(input){
       if(marker.state==='expired')throw Error('การจองนี้หมดเวลาแล้ว กรุณาตรวจประวัติ');
       assertSource_(tx,o.source);
       Object.entries(o.stock).forEach(([id,qty])=>{const product=tx.get(o.source.path+'/'+id);if(!product||!Number.isSafeInteger(product.stock)||!Number.isSafeInteger(qty)||qty<1||!Number.isSafeInteger(product.stock+qty))throw Error('สินค้าต้นทางเปลี่ยนแล้ว ต้องตรวจสต็อกกับผู้ขาย');tx.update(o.source.path+'/'+id,{stock:product.stock+qty});});
-      tx.update('onlineReservations/'+o.id,{state:'cancelled',cancelledAt:Date.now(),cancelReason:reason,previousStatus:o.status,voidedSale:sale||null});
+      tx.update('onlineReservations/'+o.id,{state:'cancelled',cancellationId:random_(),cancelledAt:Date.now(),cancelReason:reason,previousStatus:o.status,voidedSale:sale||null});
       if(sale)tx.delete(salePath);return {sale};
     });
-    const marker=get_('onlineReservations/'+o.id);o.cancellation={at:marker.cancelledAt,reason:marker.cancelReason,previousStatus:marker.previousStatus,goodsReturned:input.goodsReturned===true,refundRequired:!!marker.voidedSale,voidedSale:marker.voidedSale||result.sale||null};
+    const marker=get_('onlineReservations/'+o.id);o.cancellation={id:marker.cancellationId||null,at:marker.cancelledAt,reason:marker.cancelReason,previousStatus:marker.previousStatus,goodsReturned:input.goodsReturned===true,refundRequired:!!marker.voidedSale,voidedSale:marker.voidedSale||result.sale||null};
     const h=findRow_('Reservations',o.id)?.data;if(h){h.state='cancelled';saveHold_(h);}CacheService.getScriptCache().remove('catalog');
   }
   if(input.status==='shipped'){const tracking=String(input.tracking||'').trim();if(!tracking||tracking.length>100)throw Error('กรุณาระบุเลขพัสดุ');o.tracking=tracking;}
@@ -311,9 +319,59 @@ function editOrder_(input){
 }
 function archiveOrder_(input){
   const row=findRow_('Orders',input.id);if(!row)throw Error('ไม่พบออร์เดอร์');const o=row.data;
+  assertNoPendingRestore_(o);
   if(o.status!=='cancelled')throw Error('กรุณายกเลิกและคืนสต็อกก่อนลบประวัติ');
   if(typeof input.archived!=='boolean')throw Error('ข้อมูลการลบไม่ถูกต้อง');
   o.archivedAt=input.archived?(o.archivedAt||Date.now()):null;o.updatedAt=Date.now();writeOrder_(o);return {archived:!!o.archivedAt,order:adminOrder_(o)};
+}
+function assertNoPendingRestore_(o){
+  if(o.status!=='cancelled'||!o.cancellation)return;
+  const marker=get_('onlineReservations/'+o.id);if(marker?.state==='submitted'&&marker.restoration?.requestKey===hash_(JSON.stringify(o.cancellation)))throw Error('การกู้คืนกำลังบันทึก กรุณากดกู้คืนซ้ำให้เสร็จก่อนทำรายการอื่น');
+}
+function restoreOrder_(input){
+  const o=findRow_('Orders',input.id)?.data;if(!o)throw Error('ไม่พบออร์เดอร์');
+  if(o.source?.scope!=='online'||!o.source.inventoryId||o.source.path!=='onlineInventories/'+o.source.inventoryId+'/products')throw Error('กรุณาตรวจสต็อกออนไลน์ต้นทางก่อนกู้คืนออร์เดอร์');
+  if(o.status!=='cancelled'){
+    const marker=get_('onlineReservations/'+o.id);if(o.restoration?.id&&marker?.state==='submitted'&&marker.restoration?.id===o.restoration.id)return {restored:true,order:adminOrder_(o)};
+    throw Error('ไม่สามารถกู้คืนออร์เดอร์ที่ยังไม่ได้ยกเลิก');
+  }
+  const cancellation=o.cancellation,target=cancellation?.previousStatus;if(!['pending','paid','packed','shipped'].includes(target))throw Error('ไม่พบสถานะเดิมของออร์เดอร์ กรุณาตรวจประวัติก่อนกู้คืน');
+  if(target==='shipped'&&(!String(o.tracking||'').trim()||String(o.tracking).length>100))throw Error('กรุณาตรวจเลขพัสดุเดิมก่อนกู้คืนออร์เดอร์ที่ส่งแล้ว');
+  const h=findRow_('Reservations',o.id)?.data;if(!h)throw Error('ไม่พบข้อมูลการจองเดิม กรุณาตรวจประวัติก่อนกู้คืน');
+  const requestKey=hash_(JSON.stringify(cancellation)),salePath=salesPath_(o)+'/ONLINE-'+o.id,restoreId=random_();
+  const restored=transaction_([...sourcePaths_(o),salePath],tx=>{
+    const marker=tx.get('onlineReservations/'+o.id);if(!marker)throw Error('ไม่พบข้อมูลจองเดิม กรุณาตรวจสต็อกก่อนกู้คืน');
+    // A committed restoration can outlive a failed Sheet write. Reuse its receipt.
+    if(marker.state==='submitted'&&marker.restoration?.requestKey===requestKey)return marker.restoration;
+    if(marker.state!=='cancelled'||marker.cancelledAt!==cancellation.at||marker.previousStatus!==target||(cancellation.id&&marker.cancellationId!==cancellation.id))throw Error('ข้อมูลการยกเลิกเปลี่ยนแล้ว กรุณาตรวจประวัติก่อนกู้คืน');
+    if(props_().getProperty('ONLINE_INVENTORY_ID')!==o.source.inventoryId)throw Error('สต็อกออนไลน์ต้นทางเปลี่ยนแล้ว กรุณาตรวจประวัติก่อนกู้คืน');
+    assertSource_(tx,o.source);const meta=tx.get('onlineInventories/'+o.source.inventoryId);if(meta.eventId!==o.source.id||(meta.revision||'')!==(o.source.revision||''))throw Error('สต็อกออนไลน์ต้นทางเปลี่ยนแล้ว กรุณาตรวจประวัติก่อนกู้คืน');
+    const stock=Object.entries(o.stock||{}).map(([id,qty])=>{const product=tx.get(o.source.path+'/'+id);if(!product||!Number.isSafeInteger(product.stock)||!Number.isSafeInteger(qty)||qty<1)throw Error('สินค้าต้นทางเปลี่ยนแล้ว กรุณาตรวจสต็อกก่อนกู้คืน');if(product.stock<qty)throw Error('สินค้า '+(product.name||id)+' มีสต็อกไม่พอสำหรับกู้คืนออร์เดอร์');return {id,qty,stock:product.stock};});
+    if(tx.get(salePath))throw Error('ข้อมูลยอดขายเดิมไม่ตรง กรุณาตรวจประวัติก่อนกู้คืน');
+    const sale=marker.voidedSale||cancellation.voidedSale;if(target!=='pending'&&(!sale||sale.id!=='ONLINE-'+o.id||sale.onlineOrderId!==o.id))throw Error('ไม่พบยอดขายเดิมของออร์เดอร์ กรุณาตรวจประวัติก่อนกู้คืน');
+    if(target==='pending'&&sale)throw Error('ข้อมูลยอดขายเดิมไม่ตรงกับสถานะรอตรวจชำระเงิน');
+    const receipt={id:restoreId,requestKey,at:Date.now(),status:target,cancellationId:marker.cancellationId||cancellation.id||random_(),cancellation};
+    stock.forEach(p=>tx.update(o.source.path+'/'+p.id,{stock:p.stock-p.qty}));if(sale)tx.set(salePath,sale);
+    tx.update('onlineReservations/'+o.id,{state:'submitted',restoration:receipt});return receipt;
+  });
+  CacheService.getScriptCache().remove('catalog');h.state='submitted';saveHold_(h);
+  o.audit=o.audit||[];if(!o.audit.some(a=>a.action==='restore'&&a.restorationId===restored.id))o.audit.push({at:restored.at,action:'restore',restorationId:restored.id,previousCancellation:restored.cancellation,previousArchivedAt:o.archivedAt||null});
+  o.status=restored.status;o.archivedAt=null;o.updatedAt=restored.at;o.restoration={id:restored.id,at:restored.at,status:restored.status,cancellationId:restored.cancellationId};o.cancellation={...restored.cancellation,restoredAt:restored.at,restorationId:restored.id};writeOrder_(o);return {restored:true,order:adminOrder_(o)};
+}
+function markTestOrder_(input){
+  if(typeof input.isTest!=='boolean')throw Error('ข้อมูลการทำเครื่องหมายทดสอบไม่ถูกต้อง');
+  const o=findRow_('Orders',input.id)?.data;if(!o)throw Error('ไม่พบออร์เดอร์');
+  if((o.isTest===true)===input.isTest)return {saved:true,order:adminOrder_(o)};
+  o.audit=o.audit||[];o.audit.push({at:Date.now(),action:'testOrder',previousIsTest:o.isTest===true,isTest:input.isTest});
+  o.isTest=input.isTest;o.updatedAt=Date.now();writeOrder_(o);return {saved:true,order:adminOrder_(o)};
+}
+function clearTestOrder_(input){
+  const o=findRow_('Orders',input.id)?.data;if(!o)throw Error('ไม่พบออร์เดอร์');
+  if(o.isTest!==true)throw Error('กรุณาทำเครื่องหมายเป็นออร์เดอร์ทดสอบก่อนล้างประวัติ');
+  if(o.status==='shipped')throw Error('สินค้าส่งแล้ว กรุณายกเลิกผ่านขั้นตอนปกติและยืนยันรับสินค้าคืนก่อนล้างประวัติ');
+  // Keep the existing atomic stock/sale reversal and its retry marker intact.
+  orderStatus_({id:o.id,status:'cancelled',reason:'ล้างออร์เดอร์ทดสอบ'});
+  const result=archiveOrder_({id:o.id,archived:true});return {cleared:true,order:result.order};
 }
 function saveSettings_(input){const s=ShopCore.validateSettings(input.settings),old=configuration_();
   if(props_().getProperty('ONLINE_INVENTORY_ID')&&old.sourceEventId!==s.sourceEventId)throw Error('สต็อกออนไลน์แยกแล้ว ไม่สามารถเปลี่ยนงานต้นทางทับชุดนี้ได้');

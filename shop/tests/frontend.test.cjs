@@ -33,7 +33,7 @@ test('admin cancels a paid order, restores stock, archives and recovers it from 
  assert.equal(h.ctx.orders_()[0].status,'cancelled');assert.equal(h.docs.get('onlineInventories/test/products/a').stock,2);assert.match(a.el('seller-summary').textContent,/ยังไม่มียอด/);
  a.click('[data-archive="true"]');await a.flush();await a.flush();assert.equal(a.w.document.querySelectorAll('#orders [data-detail]').length,0);
  a.el('status-filter').value='trash';a.el('status-filter').dispatchEvent(new a.w.Event('change'));assert.equal(a.w.document.querySelectorAll('#orders [data-detail]').length,1);
- a.click('[data-archive="false"]');await a.flush();await a.flush();assert.equal(h.ctx.orders_()[0].archivedAt,null);assert.equal(h.docs.get('onlineInventories/test/products/a').stock,2);a.close();
+ a.click('[data-restore-order]');await a.flush();await a.flush();assert.equal(h.ctx.orders_()[0].archivedAt,null);assert.equal(h.ctx.orders_()[0].status,'paid');assert.equal(h.docs.get('onlineInventories/test/products/a').stock,1);a.close();
 });
 test('admin edits recipient through the form while preserving order total and quantities',async()=>{
  const h=require('./fixture.cjs').harness(),token=h.admin();h.reserve(1);h.submit(1);const total=h.ctx.orders_()[0].totalCents;
@@ -49,12 +49,23 @@ test('Google identity fragment is erased immediately and only server-issued sess
 test('product settings paginate with thumbnails and preserve edits across pages, search and save',async()=>{
  const h=require('./fixture.cjs').harness(),token=h.admin();for(let n=0;n<13;n++)h.docs.set('onlineInventories/test/products/extra'+n,{docId:'extra'+n,name:'สินค้า '+n,category:'sticker',person:'Akane',price:20,stock:3,image:'https://example.test/'+n+'.png'});
  h.docs.get('onlineInventories/test/products/a').image='https://example.test/a.png';
- const a=await app('admin',{hash:'#session='+token,respond:i=>h.call(i.action,i)});a.click('#settings-open');
+ const a=await app('admin',{hash:'#session='+token,respond:i=>h.call(i.action,i)});a.click('#settings-open');await a.flush();
  assert.equal(a.w.document.querySelectorAll('[data-setting-id]').length,6);assert.equal(a.el('product-settings').querySelector('img').getAttribute('loading'),'lazy');assert.equal(a.el('product-settings').querySelector('img').src,'https://example.test/a.png');assert.match(a.el('product-settings').textContent,/ตามสต็อกรอบเก็บตก/);assert.equal(a.el('product-settings').textContent.includes('ตามสต็อก POS'),false);
  const first=a.w.document.querySelector('[data-setting-id="a"]');first.querySelector('[data-note]').value='หมายเหตุหน้าแรก';first.querySelector('[data-visible]').checked=false;first.querySelector('[data-note]').dispatchEvent(new a.w.Event('input',{bubbles:true}));
  a.click('[aria-label="หน้าสินค้า 2"]');const row=a.el('product-settings').querySelector('[data-setting-id]'),secondId=row.dataset.settingId;row.querySelector('[data-mode]').value='preorder';row.querySelector('[data-mode]').dispatchEvent(new a.w.Event('change',{bubbles:true}));
  a.el('product-settings-search').value='Sticker A';a.el('product-settings-search').dispatchEvent(new a.w.Event('input'));assert.equal(a.w.document.querySelectorAll('[data-setting-id]').length,1);assert.equal(a.el('product-settings').querySelector('[data-note]').value,'หมายเหตุหน้าแรก');assert.equal(a.el('product-settings').querySelector('[data-visible]').checked,false);
  a.el('product-settings-search').value='missing';a.el('product-settings-search').dispatchEvent(new a.w.Event('input'));assert.match(a.el('product-settings').textContent,/ไม่พบ/);a.el('product-settings-search').value='';a.el('product-settings-search').dispatchEvent(new a.w.Event('input'));a.click('[aria-label="หน้าสินค้า 3"]');
- assert.equal(a.requests.filter(r=>r.action==='adminList').length,1);a.el('settings-form').dispatchEvent(new a.w.Event('submit',{bubbles:true,cancelable:true}));await a.flush();await a.flush();
+ assert.equal(a.requests.filter(r=>r.action==='adminList').length,2);a.el('settings-form').dispatchEvent(new a.w.Event('submit',{bubbles:true,cancelable:true}));await a.flush();await a.flush();
  const saved=h.ctx.configuration_();assert.equal(saved.products.a.note,'หมายเหตุหน้าแรก');assert.equal(saved.products.a.hidden,true);assert.equal(saved.products[secondId].mode,'preorder');assert.equal(saved.products.pre.mode,'preorder');assert.equal(saved.products.pre.note,'พรีตามจำนวน');assert.equal(a.requests.filter(r=>r.action==='adminSettings').length,1);a.close();
+});
+test('Dashboard requests a light payload and loads settings product photos only on demand',async()=>{
+ const h=require('./fixture.cjs').harness(),token=h.admin();h.docs.get('onlineInventories/test/products/a').image='https://example.test/product-a.png';
+ const a=await app('admin',{hash:'#session='+token,respond:i=>h.call(i.action,i)});
+ assert.equal(a.requests[0].includeCatalog,false);assert.equal(h.calls.filter(c=>/\/products$/.test(c.route)).length,0);assert.equal(a.w.document.querySelectorAll('#product-settings img').length,0);
+ a.click('#settings-open');await a.flush();assert.equal(a.requests.at(-1).includeCatalog,true);assert.equal(a.el('settings-dialog').open,true);assert.equal(a.w.document.querySelector('#product-settings img').src,'https://example.test/product-a.png');assert.ok(h.calls.some(c=>/\/products$/.test(c.route)));
+ a.el('settings-dialog').close();a.click('#settings-open');await a.flush();assert.equal(a.requests.filter(i=>i.action==='adminList').length,2);a.close();
+});
+test('late settings response after logout cannot reopen private settings',async()=>{
+ const h=require('./fixture.cjs').harness(),token=h.admin();let resolve;const pending=new Promise(r=>resolve=r),a=await app('admin',{hash:'#session='+token,respond:i=>i.action==='adminList'&&i.includeCatalog===true?pending:h.call(i.action,i)});
+ a.click('#settings-open');assert.equal(a.el('settings-open').disabled,true);a.click('#logout');resolve(h.call('adminList',{token,includeCatalog:true}));await a.flush();assert.equal(a.el('settings-dialog').open,false);assert.equal(a.el('admin').hidden,true);assert.equal(a.el('product-settings').textContent,'');a.close();
 });
