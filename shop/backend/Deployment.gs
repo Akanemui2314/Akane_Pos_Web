@@ -1,0 +1,25 @@
+// This deployment points only to the new private workbook and new POS shop pages.
+function initializeShop(){
+  props_().setProperty('SHEET_ID','1cZ0a5OFUvgfflx0vamKpT2uo9z8rY_5TZABnUCWWICE');
+  props_().setProperty('ADMIN_URL','https://akanemui2314.github.io/Akane_Pos_Web/shop/admin.html');
+  return setup();
+}
+function checkShopDeployment(){
+  const s=configuration_(),source=source_(s),accounts=list_('accounts');
+  const account=accounts.find(a=>String(a.promptpay||'').replace(/[^0-9]/g,'')==='0850914836');
+  if(!account)throw Error('Expected POS receiving account missing');
+  props_().setProperty('ACCOUNT_ID',account.docId);
+  const candidate=source.products.find(p=>p.kind!=='bundle'&&Number(p.stock)>0);
+  const quote=ShopCore.quote([{docId:candidate.docId,qty:1}],source.products,Object.assign({},s,{enabled:true}),'registered',Date.now());
+  console.log(JSON.stringify({event:source.name,eventEditable:source.editable,products:source.products.length,preorders:source.products.filter(p=>ShopCore.productRule(p,s).mode==='preorder').map(p=>p.name),receiver:account.name,shopPaused:!s.enabled,sampleTotalCents:quote.totalCents,notificationEmail:props_().getProperty('NOTIFY_EMAIL')}));
+}
+function enableShop(){
+  const s=configuration_(),source=source_(s);if(!source.editable)throw Error('Stock source is no longer current');account_();s.enabled=true;putConfiguration_(s);
+  props_().setProperty('ADMIN_URL','https://akanemui2314.github.io/Akane_Pos_Web/shop/admin.html');
+  console.log('POS shop enabled; existing orders and stock were not changed');
+}
+function sendShopTestNotification(){
+  if(props_().getProperty('SETUP_TEST_SENT'))return;
+  MailApp.sendEmail({to:'dyzaza077@gmail.com',subject:'TEST — ระบบแจ้งออร์เดอร์ร้านเก็บตก POS',body:'นี่คืออีเมลทดสอบระบบแจ้งออร์เดอร์ ไม่ใช่คำสั่งซื้อจริง และไม่ได้หักสต็อก\n\nหลังร้าน: https://akanemui2314.github.io/Akane_Pos_Web/shop/admin.html'});
+  props_().setProperty('SETUP_TEST_SENT',String(Date.now()));console.log('Setup notification sent');
+}

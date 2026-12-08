@@ -8,7 +8,8 @@
     "test:browser-fixture": "node tests/browser-server.cjs",
     "test:report": "node tests/build-report.cjs",
     "test:security": "node --test tests/security-not-in-scope.test.cjs",
-    "test:qr-scan": "node tests/check-rendered-qr.cjs"
+    "test:qr-scan": "node tests/check-rendered-qr.cjs",
+    "test:shop": "node --test shop/tests/*.test.cjs"
   },
   "devDependencies": {
     "jpeg-js": "^0.4.4",

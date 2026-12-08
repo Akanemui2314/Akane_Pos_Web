@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="694" height="694" viewBox="0 26 694 694" role="img" aria-labelledby="title">
+  <title id="title">แมวส้มในตะกร้าสีแดง</title>
+  <defs>
+    <path id="cat" d="M169 342 Q166 334 175 322 Q181 301 201 285 Q192 276 201 261 Q193 250 207 239 Q232 222 273 213 Q273 173 294 151 Q309 134 326 149 Q345 163 356 183 Q361 163 377 171 Q405 174 432 183 Q442 184 450 194 Q491 158 510 164 Q531 171 542 247 Q565 262 578 287 L566 343 Z"/>
+    <path id="slot" d="M158 395 C146 395 142 406 142 419 L142 551 C142 565 148 574 158 574 C170 574 175 567 175 553 L173 417 C173 402 168 395 158 395 Z"/>
+    <clipPath id="cat-clip"><use href="#cat"/></clipPath>
+    <clipPath id="slot-clip"><use href="#slot"/></clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Solid fills are clipped to the silhouette; the outline is drawn last. -->
+    <use href="#cat" fill="#f68a00"/>
+    <path d="M380 171 C370 200 369 220 350 239 C328 265 296 275 281 287 C271 298 285 312 275 344 L521 344 C495 308 479 276 467 243 C456 219 451 200 447 188 C425 178 402 173 380 171 Z" fill="#fffaf8" clip-path="url(#cat-clip)"/>
+    <use href="#cat" fill="none" stroke="#86371d" stroke-width="7"/>
+    <path d="M305 178 Q309 166 318 178 L329 194 Q328 199 310 207 Q299 211 302 197 Z" fill="#fffaf8"/>
+    <path d="M480 202 Q497 183 500 199 L504 221 Q504 232 494 225 L477 213 Q472 209 480 202 Z" fill="#fffaf8"/>
+    <g fill="#86371d">
+      <ellipse cx="355" cy="260" rx="10.5" ry="7.5"/>
+      <ellipse cx="440" cy="266" rx="11.5" ry="8"/>
+      <path d="M376 284 Q386 286 395 278 Q403 286 412 287 Q407 302 401 315 Q393 328 386 314 Q382 300 384 288 Z"/>
+    </g>
+    <path d="M373 282 Q380 292 395 279 Q407 291 416 285" fill="none" stroke="#86371d" stroke-width="6"/>
+    <g fill="none" stroke="#86371d" stroke-width="7">
+      <path d="M292 269 L189 217 M263 293 L174 286 M514 290 L570 279 M523 310 L626 328"/>
+    </g>
+    <!-- Apple and leaf -->
+    <path d="M410 132 C388 120 371 137 373 154 C374 176 387 188 406 188 C429 189 448 176 450 157 C451 139 434 124 419 133 Q415 137 410 132 Z" fill="#b52e38" stroke="#681c22" stroke-width="8"/>
+    <path d="M412 133 C403 131 396 117 402 113 C410 108 418 124 416 131 Q415 134 412 133 Z" fill="#2f8b2d"/>
+    <!-- Basket handles -->
+    <path d="M113 346 L44 218 Q35 201 48 193 Q58 187 70 200 L158 346 Z" fill="#b8323c" stroke="#641c22" stroke-width="9"/>
+    <path d="M549 346 L615 205 Q622 188 636 192 Q655 195 649 210 L594 346 Z" fill="#b8323c" stroke="#641c22" stroke-width="9"/>
+    <!-- Basket body -->
+    <path d="M27 378 L665 378 C647 449 611 540 576 606 Q566 628 545 629 L158 629 Q137 629 129 611 C94 547 50 446 27 378 Z" fill="#b4323b" stroke="#591a1e" stroke-width="9"/>
+    <!-- Cat torso continues downward behind the first basket opening. -->
+    <use href="#slot" fill="#fffaf8"/>
+    <g clip-path="url(#slot-clip)">
+      <path d="M155 396 C168 406 150 422 147 443 C143 460 147 474 157 480 C143 485 141 500 150 514 C157 524 169 531 181 535 L184 394 Z" fill="#fffaf8"/>
+      <path d="M155 396 C168 406 150 422 147 443 Q143 458 149 468 C157 461 166 452 184 447 L184 393 Z" fill="#f68a00"/>
+      <path d="M155 399 C166 410 150 424 147 443 C143 460 147 474 157 480 C143 485 141 500 150 514 C157 524 169 531 181 535" fill="none" stroke="#86371d" stroke-width="5"/>
+    </g>
+    <use href="#slot" fill="none" stroke="#681f24" stroke-width="8"/>
+    <g fill="#fffaf8" stroke="#681f24" stroke-width="8">
+      <path d="M277 394 C265 394 258 404 259 419 L260 553 Q260 580 279 580 Q296 580 296 562 L295 417 Q294 396 277 394 Z"/>
+      <path d="M405 397 C393 397 388 407 389 421 L393 555 Q393 579 410 579 Q430 579 429 557 L425 420 Q424 399 405 397 Z"/>
+      <path d="M532 402 C519 400 513 411 513 427 L516 564 Q517 587 534 587 Q552 585 552 563 L548 427 Q547 405 532 402 Z"/>
+    </g>
+    <!-- Continuous rim covers handle and body joins. -->
+    <path d="M37 342 C24 341 19 353 19 369 C18 385 23 392 36 392 L655 392 Q674 392 674 374 C673 351 668 341 653 342 Z" fill="#501719" stroke="#501719" stroke-width="7"/>
+  </g>
+</svg>
