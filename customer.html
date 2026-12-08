@@ -8,15 +8,28 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-
 import {getFirestore,doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 const status=document.getElementById('status'),payment=document.getElementById('payment'),canvas=document.getElementById('qr');
 let room=null,lastSequence=0,lastOwner='',serverReady=false,frame=null,channel=null,unsubscribe=null;
-function hide(message){payment.hidden=true;canvas.hidden=true;canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent=message;}
+let successTimer=null,successKey='',successDeadline=0;
+function hide(message){clearTimeout(successTimer);successTimer=null;payment.hidden=true;canvas.hidden=true;canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent=message;}
 function render(next){
   if(!serverReady||!navigator.onLine||document.hidden||!CustomerDisplay.validFrame(next)||next.writerId!==room?.owner)return;
   if(next.writerId===lastOwner&&next.sequence<lastSequence)return;
+  clearTimeout(successTimer);successTimer=null;
   const unchanged=frame?.qrPayload===next.qrPayload&&frame?.state===next.state;
   lastOwner=next.writerId;lastSequence=next.sequence;frame=next;
   document.getElementById('event-name').textContent=next.eventName || 'ชำระเงิน';
   if(next.state==='idle'){hide('ยินดีต้อนรับ · รอผู้ขายส่งยอดชำระ');return;}
-  if(next.state==='paid'){hide('ชำระเงินสำเร็จ ขอบคุณสำหรับการอุดหนุนนะคะ!');return;}
+  if(next.state==='paid'){
+    const key=next.writerId+':'+next.sequence;
+    if(successKey!==key){successKey=key;successDeadline=Date.now()+60000;}
+    const remaining=successDeadline-Date.now();
+    if(remaining<=0){hide('ยินดีต้อนรับ · รอผู้ขายส่งยอดชำระ');return;}
+    hide('ชำระเงินสำเร็จ ขอบคุณสำหรับการอุดหนุนนะคะ!');
+    successTimer=setTimeout(()=>{
+      if(frame?.state==='paid' && frame.writerId+':'+frame.sequence===key && serverReady && navigator.onLine && !document.hidden)
+        hide('ยินดีต้อนรับ · รอผู้ขายส่งยอดชำระ');
+    },remaining);
+    return;
+  }
   document.getElementById('amount').textContent=new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB'}).format(next.amountCents/100);
   document.getElementById('receiver').textContent=next.state==='cash'?'ชำระเงินสดกับผู้ขาย':'ผู้รับเงิน: '+next.receiverName;
   if(next.state==='payment'){

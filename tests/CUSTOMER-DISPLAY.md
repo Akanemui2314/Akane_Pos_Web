@@ -11,7 +11,7 @@ Implementation: `customer-display.js`, `customer.html`, checkout hooks in `index
 
 ## Automated and browser validation
 
-`npm test` runs 231 existing regression cases and 17 customer-display cases. New tests cover coalescing, exclusive controller, transaction failure/recovery, original payload equality, refresh/cash/cancel, successful versus failed sale, cache/offline, out-of-order delivery and ownership change.
+`npm test` runs 231 existing regression cases and 21 customer-display cases. New tests cover coalescing, exclusive controller, transaction failure/recovery, original payload equality, refresh/cash/cancel, successful versus failed sale, cache/offline, out-of-order delivery and ownership change.
 
 `node tests/customer-browser-server.cjs` serves isolated cashier/customer pages on port 8793; no production Firebase module is used. Browser acceptance: open two pages, send promotion checkout THB90, verify receiver and amount, switch cash and cancel. Actual screenshot QR decoded with jsQR and compared byte-for-byte to the unchanged original generator (`results/customer-display-scan.json`). No bank transfer was made.
 
@@ -24,3 +24,5 @@ On iPad and phone on separate connections: pair the phone display; open checkout
 ## Payment feedback update
 
 The customer heading now uses the event name in both payment and success states. Success is published only after the order/stock transaction commits, without an intermediate idle update or blocking success alert. The cashier sees a non-blocking toast and immediate saving feedback. Independent event checks and stock reads run concurrently within the same guarded transaction. Added tests verify these behaviors and preservation of newer display updates when an older in-flight write fails.
+
+Success text returns to the waiting screen after 60 seconds using a local timer. Duplicate snapshots retain the original deadline. New checkout frames cancel the timer; offline/background handling keeps its safety messages. Four fake-clock cases validate exact timing and races without waiting or changing cloud data.
