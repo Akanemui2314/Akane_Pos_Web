@@ -6,7 +6,7 @@
     preorderOpensAt:'2026-12-09T00:00:00+07:00',preorderClosesAt:'2026-12-13T00:00:00+07:00',
     shippingMessage:'เริ่มจัดส่งตั้งแต่วันที่ 20 ธันวาคม 2569 เป็นต้นไป โดยจัดส่งสินค้าทั้งหมดในออร์เดอร์พร้อมกัน',
     announcement:'เปิดรับออร์เดอร์รอบเก็บตกถึงวันที่ 15 ธันวาคม 2569 เวลา 23:59 น. / โดจินชิเคียงผกาเปิดพรี 9–12 ธันวาคมนี้ค่ะ',
-    announcementEnabled:true,announcementSeconds:28,contact:'Facebook: นุเนะ เตะออกหน้าต่าง / Twitter/X: @Akanezz2314',
+    announcementEnabled:true,announcementSeconds:28,contact:'หากมีคำถามเพิ่มเติม หรือพบเจอปัญหา ติดต่อ Facebook: นุเนะ แมวเม่น | X : @Akanezz2314',
     shipping:{registered:3000,ems:5000},holdMinutes:15,sourceEventId:'',products:{}};
   const fail=(code,message)=>{const e=new Error(message);e.code=code;throw e;};
   function moneyCents(value){const n=Number(value);if(!Number.isFinite(n)||n<0||n>1000000)fail('PRICE','ราคาสินค้าไม่ถูกต้อง');return Math.round(n*100);}
