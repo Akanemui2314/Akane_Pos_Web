@@ -6,7 +6,15 @@ function sheet_(name){const id=props_().getProperty('SHEET_ID');if(!id)throw Err
 function configuration_(){const value=sheet_('Settings').getRange('C6').getValue();return ShopCore.validateSettings(JSON.parse(value));}
 function putConfiguration_(s){sheet_('Settings').getRange('C6').setValue(JSON.stringify(s));CacheService.getScriptCache().remove('catalog');}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
-function doGet(e){try{if((e?.parameter?.action||'catalog')!=='catalog')throw Error('ไม่รองรับคำขอนี้');return json_({ok:true,data:catalog_()});}catch(error){return json_({ok:false,error:publicError_(error)});}}
+function doGet(e){try{const action=e?.parameter?.action||'catalog';if(action==='adminPortal')return adminPortal_();if(action!=='catalog')throw Error('ไม่รองรับคำขอนี้');return json_({ok:true,data:catalog_()});}catch(error){return json_({ok:false,error:publicError_(error)});}}
+function adminPortal_(){
+  // Also deployed with access MYSELF. A public deployment never treats its executing owner as the visiting user.
+  const email=String(Session.getActiveUser().getEmail()||'').toLowerCase();
+  if(email!=='dyzaza077@gmail.com')throw Error('กรุณาเปิดด้วยบัญชี Google ผู้ดูแลร้าน');
+  const session=newAdminSession_();
+  const url='https://akanemui2314.github.io/Akane_Pos_Web/shop/admin.html#session='+encodeURIComponent(session.token);
+  return HtmlService.createHtmlOutput('<!doctype html><html lang="th"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><style>body{font:18px system-ui;text-align:center;background:#fff7fa;color:#6b3449;padding:60px 20px}a{display:inline-block;padding:16px 28px;border-radius:14px;background:#b2375b;color:#fff;text-decoration:none}</style><h1>หลังร้าน Akanezz2314</h1><p>เข้าสู่ระบบด้วยบัญชีผู้ดูแลแล้ว</p><a target="_top" href="'+url+'">เปิด Dashboard ออร์เดอร์</a></html>').setTitle('เข้าสู่หลังร้าน Akanezz2314');
+}
 function doPost(e){
   const lock=LockService.getScriptLock();
   try{
@@ -33,8 +41,9 @@ function login_(input){
   const cache=CacheService.getScriptCache(),key='loginFailures',attempts=Number(cache.get(key)||0);
   if(attempts>=10)throw Error('กรุณารอ 5 นาทีก่อนลองใหม่');
   const secret=props_().getProperty('ADMIN_KEY');if(!secret||!same_(hash_(input.key||''),hash_(secret))){cache.put(key,String(attempts+1),300);throw Error('รหัสผู้ดูแลไม่ถูกต้อง');}
-  cache.remove(key);const expires=Date.now()+8*3600000,nonce=random_();const body=expires+'.'+nonce;return {token:body+'.'+hmac_(body),expires};
+  cache.remove(key);return newAdminSession_();
 }
+function newAdminSession_(){const expires=Date.now()+8*3600000,nonce=random_(),body=expires+'.'+nonce;return {token:body+'.'+hmac_(body),expires};}
 function hmac_(text){return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text,props_().getProperty('ADMIN_KEY'))).replace(/=+$/,'');}
 function authorize_(input){const parts=String(input.token||'').split('.');if(parts.length!==3||Number(parts[0])<=Date.now()||!same_(hmac_(parts[0]+'.'+parts[1]),parts[2]))throw Error('กรุณาเข้าสู่ระบบผู้ดูแลอีกครั้ง');}
 
