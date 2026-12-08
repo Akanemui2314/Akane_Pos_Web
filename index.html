@@ -22,6 +22,7 @@
   <script src="https://unpkg.com/promptpay-qr@oasisfans/index.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
+  <script src="customer-display.js"></script>
   <!-- Firebase SDK (v10.x) -->
   <script type="module">
     try {
@@ -227,7 +228,7 @@
 
   <!-- RIGHT PANEL: CART -->
   <div id="cart-side-panel" class="w-full md:w-80 lg:w-96 bg-white flex flex-col border-l border-slate-100 shadow-xl md:min-h-screen md:sticky md:top-0 md:h-screen">
-    <div class="shrink-0 p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50"><h2 class="font-bold text-pastel-dark text-base"><i class="fa-solid fa-cart-shopping text-pastel-green"></i> ตะกร้าคิดเงิน</h2><button onclick="clearCart()" class="text-xs text-rose-500 font-medium">ล้างตะกร้า</button></div>
+    <div class="shrink-0 p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50"><h2 class="font-bold text-pastel-dark text-base"><i class="fa-solid fa-cart-shopping text-pastel-green"></i> ตะกร้าคิดเงิน</h2><button onclick="openCustomerDisplaySetup()" class="text-xs font-bold border border-pastel-green rounded-lg px-2 py-2 text-pastel-dark" title="เปิดหน้าจอลูกค้ารับ QR ชำระเงิน">QR ลูกค้า</button><button onclick="clearCart()" class="text-xs text-rose-500 font-medium">ล้างตะกร้า</button></div>
     <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[35vh] md:max-h-none"></div>
     <div id="cart-footer" class="shrink-0 p-4 md:p-5 border-t border-slate-100 bg-pastel-yellow/30 space-y-3 mt-auto">
       <div class="flex justify-between items-center text-xs md:text-sm text-pastel-dark/70"><span>จำนวนชิ้นรวม</span><span id="cart-qty-total" class="font-bold text-pastel-dark">0 ชิ้น</span></div>
@@ -236,6 +237,18 @@
     </div>
   </div>
 
+  <dialog id="customer-display-setup" class="m-auto rounded-2xl p-5 max-w-md w-[95%] text-pastel-dark shadow-xl">
+    <h2 class="font-bold text-lg">QR ลูกค้า</h2>
+    <p class="text-sm my-3">เปิดลิงก์นี้บนมือถือหรือไอแพดอีกเครื่อง แล้วค้างหน้านั้นไว้ เมื่อกดชำระเงิน ยอดและ QR จะขึ้นที่จอลูกค้า</p>
+    <p id="customer-display-status" role="status" class="text-sm my-2"></p>
+    <a id="customer-display-link" target="_blank" rel="noopener" class="block border rounded-xl p-3 text-center font-bold">เปิดจอลูกค้า ↗</a>
+    <canvas id="customer-pairing-qr" class="mx-auto my-3" aria-label="สแกนเพื่อเปิดจอลูกค้า"></canvas>
+    <input id="customer-display-url" readonly aria-label="ลิงก์จอลูกค้า" class="border rounded p-2 w-full text-xs" onclick="this.select()">
+    <button onclick="copyCustomerDisplayLink()" class="border rounded p-2 my-2">คัดลอกลิงก์</button>
+    <details class="text-sm my-3"><summary>เปลี่ยนเครื่องคีย์ ใช้จอลูกค้าเดิม</summary><p>วางลิงก์จอลูกค้าเดิม โดยปิดหน้าชำระเงินที่เครื่องเดิมก่อน</p><input id="customer-existing-link" aria-label="ลิงก์จอลูกค้าเดิม" class="border p-2 w-full"><button onclick="connectExistingCustomerDisplay()" class="border p-2 rounded my-2">เชื่อมต่อจอเดิม</button></details>
+    <p class="text-xs my-2">ผู้ขายยังต้องตรวจยอดโอนก่อนยืนยันชำระเงิน จอลูกค้าไม่ยืนยันยอดโอนอัตโนมัติ</p>
+    <button onclick="document.getElementById('customer-display-setup').close()" class="bg-pastel-green text-white rounded-xl px-5 py-2">ปิด</button>
+  </dialog>
   <dialog id="order-note-dialog" aria-labelledby="order-note-title" class="m-auto w-[calc(100%_-_2rem)] max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-pastel-dark shadow-2xl backdrop:bg-black/40">
     <form id="order-note-form" class="space-y-4">
       <header>
@@ -1507,6 +1520,52 @@
       document.getElementById('btn-checkout').disabled = cart.length === 0;
     }
 
+    let customerPublisher = null, customerHeartbeat = null, customerConnecting = false;
+    function customerStatus(message) { document.getElementById('customer-display-status').textContent = message; }
+    async function connectCustomerDisplay(key) {
+      if (customerConnecting) return;
+      customerConnecting = true; customerStatus('กำลังเชื่อมต่อ…');
+      try {
+        if (!window.db || !window.CustomerDisplay) throw Error('ระบบยังไม่พร้อม กรุณาลองอีกครั้ง');
+        const publisher = CustomerDisplay.publisher(window, key, customerStatus);
+        await publisher.start();
+        customerPublisher?.stop(); customerPublisher = publisher;
+        localStorage.setItem('customerDisplayKey', key);
+        const url = new URL('customer.html', location.href); url.hash = key;
+        document.getElementById('customer-display-link').href = url.href;
+        document.getElementById('customer-display-url').value = url.href;
+        new QRious({element:document.getElementById('customer-pairing-qr'),value:url.href,size:220,level:'M'});
+        clearInterval(customerHeartbeat);
+        customerHeartbeat = setInterval(() => { if (paymentIsOpen()) publishCustomerPayment(); }, 10000);
+        publishCustomerPayment();
+      } catch (error) { customerStatus(error.message); }
+      finally { customerConnecting = false; }
+    }
+    function openCustomerDisplaySetup() {
+      document.getElementById('customer-display-setup').showModal();
+      if (!customerPublisher) connectCustomerDisplay(localStorage.getItem('customerDisplayKey') || CustomerDisplay.randomKey());
+    }
+    async function copyCustomerDisplayLink() {
+      try { await navigator.clipboard.writeText(document.getElementById('customer-display-url').value); customerStatus('คัดลอกลิงก์แล้ว'); }
+      catch (_) { document.getElementById('customer-display-url').select(); customerStatus('แตะค้างที่ลิงก์เพื่อคัดลอก'); }
+    }
+    function connectExistingCustomerDisplay() {
+      try {
+        const url = new URL(document.getElementById('customer-existing-link').value);
+        if (url.origin !== location.origin || !CustomerDisplay.validKey(url.hash.slice(1))) throw Error('กรุณาใช้ลิงก์จอลูกค้าของเว็บนี้');
+        connectCustomerDisplay(url.hash.slice(1));
+      } catch (error) { customerStatus(error.message); }
+    }
+    function publishCustomerPayment(state) {
+      if (!customerPublisher) return;
+      try {
+        state = state || (!paymentIsOpen() ? 'idle' : paymentMethod === 'cash' ? 'cash' : canUsePromptPay() ? 'payment' : 'idle');
+        customerPublisher.send({state, amountCents:Math.round(currentTotalAmount * 100),
+          receiverName:String(activeAccount?.name || '').slice(0,200),
+          qrPayload:state === 'payment' ? generatePromptPayPayload(activeAccount.promptpay,currentTotalAmount,qrRefreshToken) : ''});
+      } catch (error) { customerStatus('ส่ง QR ไม่สำเร็จ กรุณาตรวจจอลูกค้า'); }
+    }
+
     let paymentMethod = 'promptpay';
     let savingPayment = false;
     const money = amount => `฿${amount.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
@@ -1523,6 +1582,7 @@
       });
       if (method === 'promptpay') refreshQRCode();
       updateCashChange();
+      publishCustomerPayment();
     }
 
     function sanitizeCashInput(input) {
@@ -1551,6 +1611,7 @@
       document.getElementById('modal-payment').classList.remove('hidden');
       document.getElementById('app-main').inert = document.getElementById('cart-side-panel').inert = true;
       document.getElementById('modal-payment').focus();
+      publishCustomerPayment();
     }
     function closePaymentModal() {
       if (savingPayment || !paymentIsOpen()) return;
@@ -1558,6 +1619,7 @@
       document.getElementById('cash-received').blur();
       document.getElementById('modal-payment').classList.add('hidden');
       document.getElementById('btn-checkout').focus();
+      publishCustomerPayment('idle');
     }
     document.addEventListener('keydown', event => {
       if (!paymentIsOpen()) return;
@@ -1615,7 +1677,7 @@
           transaction.set(saleRef, order);
         });
         if(typeof CONFIG !== 'undefined' && CONFIG.GOOGLE_SHEET_WEBAPP_URL) fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, { method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ timestamp: order.dateStr, id: order.id, items: order.items.map(i => `${escapeHTML(i.name)} (x${i.qty})`).join(', '), totalQty: order.totalQty, totalAmount: order.totalAmount, note: order.paymentMethod === 'cash' ? order.note : `[โอน:${order.accountUsed}]` }) }).catch(error => console.error('Google Sheets export:', error));
-        alert(paymentMethod === 'cash' ? `ชำระเงินสำเร็จ! เงินทอน ${money(change)}` : 'ชำระเงินสำเร็จ!'); savingPayment = false; closePaymentModal(); clearCart();
+        alert(paymentMethod === 'cash' ? `ชำระเงินสำเร็จ! เงินทอน ${money(change)}` : 'ชำระเงินสำเร็จ!'); savingPayment = false; closePaymentModal(); clearCart(); publishCustomerPayment('paid');
       } catch(e) { alert('ผิดพลาด: ' + e.message); }
       finally { savingPayment = false; updateCashChange(); updateEventUI(); }
     }
@@ -1945,6 +2007,7 @@
       if (!ready) { const canvas = document.getElementById('qr-canvas'); canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height); }
       else if (renderQR && paymentIsOpen()) refreshQRCode();
       updateCashChange();
+      publishCustomerPayment();
     }
     function renderAccountDropdown() {
       const select = document.getElementById('acc-select-dropdown'); select.replaceChildren();

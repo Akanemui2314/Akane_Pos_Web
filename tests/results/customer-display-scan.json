@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "receiver": "0812345678",
+  "amount": 90,
+  "method": "Decoded actual customer browser screenshot with jsQR; matches original payload byte for byte; no bank transfer"
+}

@@ -1,0 +1,14 @@
+{
+  "baselineCommit": "59bc394137163701cbc8fb003cd855a85ad8e183",
+  "functions": {
+    "createQRReference": "    function createQRReference() {\n      return ('R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase().slice(0, 20);\n    }",
+    "formatField": "    function formatField(id, value) {\n      return id + String(value.length).padStart(2, '0') + value;\n    }",
+    "crc16": "    function crc16(payload) {\n      let crc = 0xFFFF;\n      for (let i = 0; i < payload.length; i++) {\n        crc ^= (payload.charCodeAt(i) << 8);\n        for (let j = 0; j < 8; j++) {\n          if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;\n          else crc = (crc << 1) & 0xFFFF;\n        }\n      }\n      return crc.toString(16).toUpperCase().padStart(4, '0');\n    }",
+    "generatePromptPayPayload": "    function generatePromptPayPayload(mobileNumber, amount, reference = '') {\n      const cleanNumber = String(mobileNumber || '').replace(/[^0-9]/g, '');\n      const targetTag = `0066${cleanNumber.substring(1)}`;\n      const merchantAccountInfo = formatField('00', 'A000000677010111') + formatField('01', targetTag);\n      \n      let payload = formatField('00', '01') + \n                    formatField('01', amount && Number(amount) > 0 ? '12' : '11') + \n                    formatField('29', merchantAccountInfo) + \n                    formatField('58', 'TH') + \n                    formatField('53', '764');\n\n      if (amount && Number(amount) > 0) {\n        payload += formatField('54', Number(amount).toFixed(2));\n      }\n\n      const ref = String(reference || '').replace(/[^A-Z0-9]/g, '').slice(0, 20);\n      if (ref) {\n        payload += formatField('62', formatField('05', ref));\n      }\n      payload += '6304';\n      return payload + crc16(payload);\n    }",
+    "generatePromptPayQR": "    function generatePromptPayQR(amount, reference = '') {\n      const phone = activeAccount.promptpay.replace(/[- ]/g, '');\n      const payload = generatePromptPayPayload(phone, amount, reference);\n      new QRious({ element: document.getElementById('qr-canvas'), value: payload, size: 250, level: 'M' });\n    }"
+  },
+  "scriptUrls": [
+    "https://unpkg.com/promptpay-qr@oasisfans/index.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"
+  ]
+}
