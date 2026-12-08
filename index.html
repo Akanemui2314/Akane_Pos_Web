@@ -143,6 +143,8 @@
       <label for="event-select" class="font-semibold">งาน</label><select id="event-select" onchange="selectEvent(this.value)" class="border rounded-lg bg-white px-2 py-2 min-w-0 max-w-full" disabled><option>กำลังโหลดงาน…</option></select>
       <button id="event-rename" type="button" onclick="openEventDialog('rename')" class="border rounded-lg px-3 py-2 disabled:opacity-40" disabled>ตั้งชื่องาน</button>
       <button id="event-new" type="button" onclick="openEventDialog('new')" class="bg-pastel-green text-white rounded-lg px-3 py-2 disabled:opacity-40" disabled>เริ่มงานใหม่</button>
+      <button id="stock-import-open" type="button" onclick="openStockImport()" class="border rounded-lg px-3 py-2 disabled:opacity-40" disabled>นำสต็อกจากงานเก่า</button>
+      <button id="event-history-open" type="button" onclick="openEventHistory()" class="border rounded-lg px-3 py-2 disabled:opacity-40" disabled>จัดการประวัติงาน</button>
       <span id="event-status" role="status" class="text-slate-500">กำลังโหลดรายการงาน…</span>
       <button id="event-recover" type="button" class="hidden border border-amber-400 rounded-lg px-3 py-2">กู้คืนงานเดิม</button>
     </section>
@@ -407,6 +409,22 @@
     </form>
   </dialog>
 
+  <dialog id="stock-import-dialog" class="rounded-2xl p-5 w-[min(92vw,560px)] max-h-[85vh] overflow-y-auto backdrop:bg-black/30">
+    <form id="stock-import-form" class="space-y-4">
+      <h2 class="font-bold text-lg">นำสต็อกจากงานเก่ามาใช้</h2>
+      <p class="text-sm text-slate-600">เพิ่มสินค้า รูปภาพ ผู้ขาย และเซ็ตลงในงานปัจจุบัน ข้ามสินค้าที่มีอยู่แล้ว โดยไม่ทับสต็อกเดิมและไม่นำยอดขายเก่ามารวม</p>
+      <label class="block text-sm">งานต้นทาง<select id="stock-import-source" onchange="previewStockImport()" class="block border rounded-xl p-3 w-full mt-1"></select></label>
+      <label class="block text-sm">สต็อกที่จะนำมาใช้<select id="stock-import-mode" onchange="previewStockImport()" class="block border rounded-xl p-3 w-full mt-1"><option value="remaining">ใช้สต็อกคงเหลือจากงานต้นทาง</option><option value="zero">เริ่มสต็อกที่ 0</option></select></label>
+      <div id="stock-import-preview" class="border rounded-xl p-3 max-h-56 overflow-y-auto text-sm" role="status"></div><p id="stock-import-error" class="text-sm text-rose-600" role="alert"></p>
+      <div class="flex justify-end gap-2"><button id="stock-import-cancel" type="button" onclick="stockImportPreviewToken++;document.getElementById('stock-import-dialog').close()" class="px-3 py-2">ยกเลิก</button><button id="stock-import-submit" class="bg-pastel-green text-white rounded-xl px-4 py-2" disabled>นำเข้าสินค้าและสต็อก</button></div>
+    </form>
+  </dialog>
+  <dialog id="event-history-dialog" class="rounded-2xl p-5 w-[min(92vw,600px)] max-h-[85vh] overflow-y-auto backdrop:bg-black/30">
+    <div class="flex justify-between gap-3 mb-3"><h2 class="font-bold text-lg">จัดการประวัติงาน</h2><button type="button" onclick="document.getElementById('event-history-dialog').close()" class="px-3 py-1">ปิด</button></div>
+    <p class="text-sm text-slate-500 mb-3">ลบออกจากรายการย้อนหลังได้โดยข้อมูลยังอยู่ครบ และกู้คืนได้ที่นี่ งานปัจจุบันจะไม่ถูกลบ</p>
+    <div id="event-history-list" class="space-y-2"></div><p id="event-history-error" class="text-sm text-rose-600 mt-2" role="alert"></p>
+  </dialog>
+
   <!-- CORE LOGIC & DEBOUNCE (แก้ปัญหาพิมพ์หน่วงบน PC) -->
   <script>
     function handleLogout() { sessionStorage.clear(); window.location.replace('login.html'); }
@@ -669,7 +687,9 @@
     let eventState = {}, eventDataReady = false, eventWrites = 0, eventTransitionBusy = false;
     let eventUnsubscribers = [], eventSubscriptionVersion = 0, eventSubscriptionPath = '', eventDialogMode = 'rename';
     function eventCollectionName(name, eventId = viewedEventId) {
-      const archive=eventRecords.find(e=>e.docId===eventId)?.archiveSnapshot;
+      const record=eventRecords.find(e=>e.docId===eventId);
+      if(name==='products'&&record?.inventorySnapshot)return `posEvents/${eventId}/inventorySnapshots/${record.inventorySnapshot}/products`;
+      const archive=record?.archiveSnapshot;
       return eventId === LEGACY_EVENT_ID ? (archive ? `posEvents/legacy/snapshots/${archive}/${name}` : name) : `posEvents/${eventId}/${name}`;
     }
     function eventRecord(id = viewedEventId) {
@@ -692,19 +712,21 @@
         if (cart.length) { cart=[]; renderCart(); }
       }
       const select = document.getElementById('event-select');
-      const records = eventRecords.filter(e => ['active','archived'].includes(e.status));
-      if (!records.some(e => e.docId === LEGACY_EVENT_ID)) records.push(eventRecord(LEGACY_EVENT_ID));
+      const records = eventRecords.filter(e => ['active','archived'].includes(e.status)&&!e.deletedAt);
+      if (!eventRecords.some(e => e.docId === LEGACY_EVENT_ID)) records.push(eventRecord(LEGACY_EVENT_ID));
       records.sort((a,b) => Number(b.docId===activeEventId)-Number(a.docId===activeEventId) || (b.createdAt||0)-(a.createdAt||0));
       select.innerHTML = records.map(e => `<option value="${escapeHTML(e.docId)}">${escapeHTML(e.name)}${e.status==='archived'?' · ย้อนหลัง':' · งานปัจจุบัน'}</option>`).join('');
       select.value = viewedEventId;
       select.disabled = eventRegistryStatus !== 'ready' || !!eventOperationBusy();
       document.getElementById('event-status').textContent = eventRegistryStatus === 'error' ? 'โหลดรายการงานไม่สำเร็จ กรุณาโหลดหน้าใหม่'
-        : eventRegistryStatus !== 'ready' ? 'กำลังโหลดรายการงาน…' : eventState.transitionId ? 'กำลังเตรียมงานใหม่ ข้อมูลเดิมยังอยู่ครบ'
+        : eventRegistryStatus !== 'ready' ? 'กำลังโหลดรายการงาน…' : eventState.transitionId ? (eventRecord(eventState.transitionId)?.operation==='stock-import'?'กำลังนำเข้าสินค้า ข้อมูลเดิมยังอยู่ครบ':'กำลังเตรียมงานใหม่ ข้อมูลเดิมยังอยู่ครบ')
         : !eventDataReady ? 'กำลังโหลดข้อมูลของงาน…' : eventIsEditable() ? 'งานปัจจุบัน' : 'ดูย้อนหลัง · ไม่สามารถแก้ไขข้อมูลของงานนี้';
       document.getElementById('event-rename').disabled = !eventIsEditable() || !!eventOperationBusy();
       document.getElementById('event-new').disabled = !eventIsEditable() || !!eventOperationBusy();
       document.getElementById('event-recover').classList.toggle('hidden', !eventState.transitionId);
       document.getElementById('event-recover').disabled = !!eventOperationBusy();
+      document.getElementById('stock-import-open').disabled=!eventIsEditable()||!!eventOperationBusy();
+      document.getElementById('event-history-open').disabled=eventRegistryStatus!=='ready'||!!eventOperationBusy();
       applyEventReadOnly();
     }
     function applyEventReadOnly() {
@@ -715,10 +737,11 @@
       });
       document.getElementById('cart-side-panel').inert = readonly;
     }
-    async function assertEventTransaction(transaction, eventId) {
+    async function assertEventTransaction(transaction, eventId, inventoryRevision = undefined) {
       const state = await transaction.get(window.fbDoc(window.db,'posState','current'));
       const metadata = await transaction.get(window.fbDoc(window.db,'posEvents',eventId));
       const current = state.exists() ? state.data() : {};
+      if(inventoryRevision!==undefined&&(metadata.data()?.inventorySnapshot||'')!==inventoryRevision)throw new Error('รายการสต็อกเปลี่ยนแล้ว กรุณารอให้โหลดข้อมูลใหม่');
       if ((current.activeEventId || LEGACY_EVENT_ID) !== eventId || current.transitionId ||
           (metadata.exists() && metadata.data().status !== 'active') || (!metadata.exists() && eventId !== LEGACY_EVENT_ID)) {
         throw new Error('งานนี้จบแล้วหรือกำลังเปลี่ยนงาน ไม่ได้บันทึกข้อมูล กรุณาโหลดงานปัจจุบันใหม่');
@@ -726,12 +749,16 @@
     }
     async function eventRunTransaction(_db, callback) {
       if (!eventIsEditable()) throw new Error('ไม่สามารถแก้ไขงานย้อนหลังหรือข้อมูลที่ยังโหลดไม่เสร็จ');
-      const eventId = viewedEventId;
+      const eventId = viewedEventId,inventoryRevision=eventRecord()?.inventorySnapshot||'';
+      const productPath=eventCollectionName('products',eventId),salesPath=eventCollectionName('salesHistory',eventId);
+      const validateRef=ref=>{const path=typeof ref==='string'?ref:ref.path;const collection=path?.slice(0,path.lastIndexOf('/'));
+        if((/(^|\/)products\//.test(path)&&collection!==productPath)||(/(^|\/)salesHistory\//.test(path)&&collection!==salesPath))throw new Error('ตำแหน่งข้อมูลของงานเปลี่ยนแล้ว กรุณาลองใหม่');};
       eventWrites++;
       try {
         return await window.fbRunTransaction(window.db, async transaction => {
-          await assertEventTransaction(transaction,eventId);
-          return callback(transaction);
+          await assertEventTransaction(transaction,eventId,inventoryRevision);
+          const guarded={};for(const method of ['get','update','set','delete'])guarded[method]=(ref,...args)=>{validateRef(ref);return transaction[method](ref,...args)};
+          return callback(guarded);
         });
       } finally { eventWrites--; updateEventUI(); }
     }
@@ -776,7 +803,7 @@
     function eventRegistryReady() {
       if(!eventStateLoaded||!eventListLoaded||eventRegistryStatus==='error')return;
       const first=eventRegistryStatus==='loading';eventRegistryStatus='ready';
-      if(first)subscribeEventData(activeEventId);
+      if(first||eventRecord(viewedEventId)?.deletedAt)subscribeEventData(activeEventId);
       else if(eventSubscriptionPath!==eventCollectionName('products',viewedEventId))subscribeEventData(viewedEventId);
       if(!eventIsEditable()&&!savingPayment&&paymentIsOpen())closePaymentModal();
       updateEventUI();
@@ -794,10 +821,11 @@
     }
     function selectEvent(id) {
       if(id===viewedEventId)return;
+      if(eventRecord(id)?.deletedAt){updateEventUI();return;}
       if(eventOperationBusy()||cart.length||paymentIsOpen()||!document.getElementById('modal-product').classList.contains('hidden')||document.getElementById('bundle-dialog').open||document.getElementById('order-note-dialog').open||document.getElementById('seller-revenue-dialog').open){
         alert('กรุณาปิดหน้ารายละเอียดและจัดการตะกร้าให้เสร็จก่อนเปลี่ยนงาน');updateEventUI();return;
       }
-      if(!eventRecords.some(e=>e.docId===id&&['active','archived'].includes(e.status))&&id!==LEGACY_EVENT_ID){updateEventUI();return;}
+      if(!eventRecords.some(e=>e.docId===id&&['active','archived'].includes(e.status)&&!e.deletedAt)&&id!==LEGACY_EVENT_ID){updateEventUI();return;}
       subscribeEventData(id);switchTab(id===activeEventId?'inventory':'report');
     }
     function openEventDialog(mode) {
@@ -905,6 +933,113 @@
       if(!confirm('ยกเลิกการเตรียมงานใหม่ที่ค้างอยู่ และกลับมาใช้งานเดิม? ข้อมูลของงานเดิมจะยังอยู่ครบ'))return;
       eventWrites++;updateEventUI();try{await recoverEventTransition()}catch(error){alert(error.message)}finally{eventWrites--;updateEventUI()}
     });
+
+    let stockImportPreviewToken=0;
+    function archivedEvents(includeDeleted=false) {
+      return eventRecords.filter(e=>e.status==='archived'&&(includeDeleted||!e.deletedAt)).sort((a,b)=>(b.closedAt||0)-(a.closedAt||0));
+    }
+    function openStockImport() {
+      if(!allowEventEdit()||eventOperationBusy())return;
+      if(cart.length||paymentIsOpen()||!document.getElementById('modal-product').classList.contains('hidden')||document.getElementById('bundle-dialog').open){alert('ปิดหน้าสินค้าและจัดการตะกร้าก่อนนำเข้า');return;}
+      document.getElementById('stock-import-source').innerHTML=archivedEvents().map(e=>`<option value="${escapeHTML(e.docId)}">${escapeHTML(e.name)}</option>`).join('');
+      document.getElementById('stock-import-mode').value='remaining';
+      document.getElementById('stock-import-error').textContent='';document.getElementById('stock-import-dialog').showModal();previewStockImport();
+    }
+    async function previewStockImport() {
+      const token=++stockImportPreviewToken,sourceId=document.getElementById('stock-import-source').value;
+      const output=document.getElementById('stock-import-preview'),button=document.getElementById('stock-import-submit');button.disabled=true;
+      if(!sourceId){output.textContent='ยังไม่มีงานย้อนหลังที่นำเข้าได้';return;}
+      output.textContent='กำลังโหลดสินค้า…';
+      try{
+        const snapshot=await window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('products',sourceId)));
+        if(token!==stockImportPreviewToken)return;
+        const existing=new Set(products.map(p=>p.docId)),added=snapshot.docs.filter(d=>!existing.has(d.id));
+        const mode=document.getElementById('stock-import-mode').value;
+        output.innerHTML=`<p class="font-semibold mb-2">เพิ่ม ${added.length} รายการ · ข้ามสินค้าที่มีอยู่แล้ว ${snapshot.docs.length-added.length} รายการ</p>`+added.map(d=>`<p class="flex justify-between gap-3 py-1"><span>${escapeHTML(d.data().name)}</span><strong class="whitespace-nowrap">${d.data().kind==='bundle'?'เซ็ต':(mode==='remaining'?d.data().stock:0)+' ชิ้น'}</strong></p>`).join('');
+        button.disabled=!added.length;
+      }catch(error){if(token===stockImportPreviewToken){output.textContent='โหลดสินค้าไม่สำเร็จ: '+error.message;}}
+    }
+    async function importPreviousStock(sourceId,mode='remaining') {
+      if(!['remaining','zero'].includes(mode))throw new Error('เลือกวิธีใช้สต็อก');
+      if(!eventIsEditable()||eventOperationBusy()||cart.length||paymentIsOpen())throw new Error('เลือกงานปัจจุบันและจัดการตะกร้าให้เสร็จก่อนนำเข้า');
+      const targetId=viewedEventId;
+      if(!archivedEvents().some(e=>e.docId===sourceId)||sourceId===targetId)throw new Error('เลือกงานย้อนหลังที่ยังไม่ถูกลบ');
+      const stateRef=window.fbDoc(window.db,'posState','current'),targetRef=window.fbDoc(window.db,'posEvents',targetId),sourceRef=window.fbDoc(window.db,'posEvents',sourceId);
+      const jobRef=window.fbDoc(window.fbCollection(window.db,'posEvents')),jobId=typeof jobRef==='string'?jobRef.split('/').at(-1):jobRef.id;
+      eventTransitionBusy=true;updateEventUI();let locked=false;
+      try{
+        await window.fbRunTransaction(window.db,async transaction=>{
+          await assertEventTransaction(transaction,targetId);
+          const source=await transaction.get(sourceRef);
+          if(!source.exists()||source.data().status!=='archived'||source.data().deletedAt)throw new Error('งานต้นทางไม่พร้อมให้นำเข้า');
+          transaction.set(jobRef,{status:'preparing',operation:'stock-import',targetEventId:targetId,sourceEventId:sourceId,createdAt:Date.now()});
+          transaction.set(stateRef,{activeEventId:targetId,transitionId:jobId});
+        });locked=true;
+        const [current,previous]=await Promise.all([
+          window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('products',targetId))),
+          window.fbGetDocs(window.fbCollection(window.db,eventCollectionName('products',sourceId)))
+        ]);
+        const catalog=new Map(current.docs.map(d=>[d.id,d.data()]));let added=0;
+        for(const d of previous.docs){
+          if(catalog.has(d.id))continue;
+          const data={...d.data()};
+          if(data.kind==='bundle')delete data.stock;
+          else if(mode==='zero')data.stock=0;
+          else if(!Number.isSafeInteger(data.stock)||data.stock<0)throw new Error('สต็อกต้นทางไม่ถูกต้อง: '+data.name);
+          catalog.set(d.id,data);added++;
+        }
+        if(!added){await recoverEventTransition(jobId);return 0;}
+        for(const [id,data] of catalog)if(data.kind==='bundle'){
+          if(!Array.isArray(data.components)||!data.components.length||data.components.some(part=>!Number.isSafeInteger(part.qty)||part.qty<1||!catalog.has(part.docId)||catalog.get(part.docId).kind==='bundle'))throw new Error('สินค้าในเซ็ตไม่ครบ: '+data.name);
+        }
+        // Build a complete catalog in a new location; expose it only after every chunk succeeds.
+        const entries=[...catalog];
+        for(let i=0;i<entries.length;i+=4){const batch=window.fbWriteBatch(window.db);
+          entries.slice(i,i+4).forEach(([id,data])=>batch.set(window.fbDoc(window.db,`posEvents/${targetId}/inventorySnapshots/${jobId}/products`,id),data));await batch.commit();}
+        await window.fbRunTransaction(window.db,async transaction=>{
+          const state=await transaction.get(stateRef),target=await transaction.get(targetRef),source=await transaction.get(sourceRef),job=await transaction.get(jobRef);
+          if(state.data()?.activeEventId!==targetId||state.data()?.transitionId!==jobId||job.data()?.status!=='preparing'||target.data()?.status!=='active'||source.data()?.deletedAt||source.data()?.status!=='archived')throw new Error('ข้อมูลของงานเปลี่ยนระหว่างนำเข้า กรุณาลองใหม่');
+          transaction.update(targetRef,{inventorySnapshot:jobId});
+          transaction.update(jobRef,{status:'imported',addedProducts:added,completedAt:Date.now(),stockMode:mode});
+          transaction.set(stateRef,{activeEventId:targetId});
+        });return added;
+      }catch(error){if(locked)await recoverEventTransition(jobId).catch(recovery=>console.error('Import recovery:',recovery));throw error;
+      }finally{eventTransitionBusy=false;updateEventUI()}
+    }
+    function renderEventHistory() {
+      const container=document.getElementById('event-history-list'),rows=archivedEvents(true);
+      container.innerHTML=rows.map(e=>`<div class="border rounded-xl p-3 flex flex-wrap justify-between gap-2 items-center"><div><p class="font-semibold">${escapeHTML(e.name)}</p><p class="text-xs text-slate-500">${e.deletedAt?'ลบจากรายการแล้ว · กู้คืนได้':'งานย้อนหลัง'}${e.summary?' · '+(e.summary.orders||0)+' ออร์เดอร์ · ฿'+((e.summary.revenueCents||0)/100).toLocaleString('th-TH',{minimumFractionDigits:2}):''}</p></div><button type="button" data-history-id="${escapeHTML(e.docId)}" data-history-restore="${e.deletedAt?'true':'false'}" class="border rounded-lg px-3 py-2 text-sm ${e.deletedAt?'':'text-rose-600'}">${e.deletedAt?'กู้คืน':'ลบประวัติงาน'}</button></div>`).join('')||'<p class="text-sm text-slate-500">ยังไม่มีงานย้อนหลัง</p>';
+      container.querySelectorAll('[data-history-id]').forEach(button=>button.onclick=async()=>{
+        const restore=button.dataset.historyRestore==='true';
+        if(!restore&&!confirm('ลบงานนี้ออกจากรายการย้อนหลัง? ข้อมูลสินค้าและออร์เดอร์จะยังอยู่ และกู้คืนได้ในหน้านี้'))return;
+        button.disabled=true;document.getElementById('event-history-error').textContent='';
+        try{await setArchivedEventDeleted(button.dataset.historyId,!restore);renderEventHistory();}catch(error){document.getElementById('event-history-error').textContent=error.message;button.disabled=false;}
+      });
+    }
+    function openEventHistory() {
+      if(eventOperationBusy()||eventRegistryStatus!=='ready')return;
+      document.getElementById('event-history-error').textContent='';renderEventHistory();document.getElementById('event-history-dialog').showModal();
+    }
+    async function setArchivedEventDeleted(id,deleted) {
+      if(eventRegistryStatus!=='ready'||eventOperationBusy())throw new Error('รอให้การบันทึกเสร็จก่อน');
+      eventWrites++;updateEventUI();
+      try{
+        await window.fbRunTransaction(window.db,async transaction=>{
+          const state=await transaction.get(window.fbDoc(window.db,'posState','current')),ref=window.fbDoc(window.db,'posEvents',id),record=await transaction.get(ref);
+          if(state.data()?.transitionId)throw new Error('รอให้การเปลี่ยนงานหรือนำเข้าสินค้าเสร็จก่อน');
+          if((state.data()?.activeEventId||LEGACY_EVENT_ID)===id||!record.exists()||record.data().status!=='archived')throw new Error('ลบได้เฉพาะงานย้อนหลังเท่านั้น');
+          transaction.update(ref,{deletedAt:deleted?Date.now():null});
+        });
+        if(deleted&&viewedEventId===id){subscribeEventData(activeEventId);switchTab('report');}
+      }finally{eventWrites--;updateEventUI()}
+    }
+    document.getElementById('stock-import-form').addEventListener('submit',async event=>{
+      event.preventDefault();const submit=document.getElementById('stock-import-submit'),cancel=document.getElementById('stock-import-cancel');submit.disabled=cancel.disabled=true;
+      try{const count=await importPreviousStock(document.getElementById('stock-import-source').value,document.getElementById('stock-import-mode').value);document.getElementById('stock-import-dialog').close();switchTab('inventory');alert('นำเข้าสินค้า '+count+' รายการแล้ว สต็อกเดิมของงานปัจจุบันไม่ถูกเปลี่ยน');}
+      catch(error){document.getElementById('stock-import-error').textContent='นำเข้าไม่สำเร็จ: '+error.message;}
+      finally{cancel.disabled=false;submit.disabled=false;}
+    });
+    document.getElementById('stock-import-dialog').addEventListener('cancel',event=>{if(eventTransitionBusy)event.preventDefault();else stockImportPreviewToken++});
 
     let dataStarted = false;
     function showDataError(error) {
