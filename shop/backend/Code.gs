@@ -223,12 +223,25 @@ function assertSource_(tx,source){
 function sourcePaths_(h){return [...sourceMetaPaths_(h.source),...Object.keys(h.stock).map(id=>h.source.path+'/'+id),'onlineReservations/'+h.id];}
 function salesPath_(o){return o.source.scope==='online'?'onlineInventories/'+o.source.inventoryId+'/salesHistory':o.source.id==='legacy'?'salesHistory':'posEvents/'+o.source.id+'/salesHistory';}
 function account_(){const s=props_().getProperty('ACCOUNT_ID');const all=list_('accounts');const a=all.find(x=>x.docId===s);if(!a||!/^0\d{9}$/.test(String(a.promptpay).replace(/[ -]/g,'')))throw Error('บัญชีรับเงินยังไม่พร้อม');return a;}
+// This descriptor exposes only the already-public product collection, never order/inventory keys.
+function publicStockSource_(config,source){
+  if(!config?.enabled||!source?.sharedStock||!source.editable)return null;
+  const projectId=props_().getProperty('FIREBASE_PROJECT')||'akane-pos-project',eventId=String(source.id||''),revision=String(source.revision||'');
+  if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId)||!/^[A-Za-z0-9_-]{1,128}$/.test(eventId)||(revision&&!/^[A-Za-z0-9_-]{1,128}$/.test(revision))||source.path!==posStockPath_(eventId,revision))return null;
+  return {projectId,path:source.path,eventId,revision};
+}
+function currentPublicStockSource_(config){
+  if(!config.enabled)return null;const id=props_().getProperty('ONLINE_INVENTORY_ID');if(!id)return null;const meta=inventoryMeta_(id);if(meta?.stockMode!=='shared'||meta.status!=='active')return null;
+  let source;try{source=sharedSource_(id,meta);}catch(_){return null;}const state=get_('posState/current')||{},event=get_('posEvents/'+source.id);
+  source.editable=(source.id==='legacy'||!!event)&&(state.activeEventId||'legacy')===source.id&&!state.transitionId&&(event?.status||'active')==='active'&&(event?.inventorySnapshot||'')===source.revision;
+  return publicStockSource_(config,source);
+}
 function catalog_(options){
-  const cache=CacheService.getScriptCache(),cached=cache.get('catalog');if(cached)return publicCatalog_(JSON.parse(cached),options);
+  const cache=CacheService.getScriptCache(),cached=cache.get('catalog');if(cached){const result=JSON.parse(cached);if(result.sharedStock){const config=configuration_(),stockSource=currentPublicStockSource_(config);if(stockSource&&JSON.stringify(stockSource)!==JSON.stringify(result.stockSource)){cache.remove('catalog');return catalog_(options);}return publicCatalog_({...result,stockSource,settings:{...result.settings,enabled:result.settings.enabled&&!!stockSource}},options);}return publicCatalog_({...result,stockSource:null},options);}
   const s=configuration_(),source=source_(s);const publicSettings=Object.assign({},s,{enabled:s.enabled&&source.editable});
   const products=source.products.filter(p=>!ShopCore.productRule(p,s).hidden).map(p=>({docId:p.docId,name:p.name,price:p.price,stock:p.stock,category:p.category,person:p.person,image:p.image,imageVersion:hash_(p.image||''),kind:p.kind||'single',components:p.components||[],sortOrder:p.sortOrder||0}));
   // Undefined values are removed by JSON.stringify. Never return private Sheet or Drive data.
-  const result={settings:publicSettings,products,eventName:source.name,sharedStock:source.sharedStock===true,serverNow:Date.now()};const text=JSON.stringify(result);if(text.length<95000)cache.put('catalog',text,5);return publicCatalog_(result,options);
+  const result={settings:publicSettings,products,eventName:source.name,sharedStock:source.sharedStock===true,stockSource:publicStockSource_(publicSettings,source),serverNow:Date.now()};const text=JSON.stringify(result);if(text.length<95000)cache.put('catalog',text,5);return publicCatalog_(result,options);
 }
 function publicCatalog_(result,options){
   const withoutImages=options?.withoutImages===true;return {...result,serverNow:Date.now(),imagesIncluded:!withoutImages,products:result.products.map(p=>{if(!withoutImages)return p;const {image,...rest}=p;return rest;})};
