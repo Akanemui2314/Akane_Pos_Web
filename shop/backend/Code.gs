@@ -211,6 +211,7 @@ function release_(h,state){
 function cancelReservation_(input){const h=ownedHold_(input);if(findRow_('Orders',h.id))throw Error('การสั่งซื้อนี้ส่งแล้ว กรุณาติดต่อผู้ขาย');release_(h,'cancelled');return {cancelled:true};}
 function validateSlip_(slip){
   if(!slip||typeof slip.base64!=='string'||slip.base64.length>4000000||!['image/jpeg','image/png'].includes(slip.mime)||typeof slip.qrText!=='string'||slip.qrText.trim().length<8||slip.qrText.length>4096)throw Error('กรุณาแนบรูปสลิปที่อ่าน QR สำเร็จ');
+  ShopCore.parseBankSlipQr(slip.qrText);
   const bytes=Utilities.base64Decode(slip.base64);const b=bytes.map(x=>(x+256)%256);if(bytes.length<100||bytes.length>3000000||(slip.mime==='image/jpeg'?!(b[0]===255&&b[1]===216&&b[2]===255):!(b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71)))throw Error('ไฟล์สลิปไม่ถูกต้อง');return bytes;
 }
 function submit_(input){
@@ -219,14 +220,14 @@ function submit_(input){
   const s=configuration_();if(ShopCore.campaignState(s,Date.now())!=='open')throw Error('รอบสั่งซื้อนี้ปิดแล้ว กรุณาติดต่อผู้ขายหากโอนแล้ว');
   // Recheck all product deadlines on the server even if the checkout tab was left open.
   h.items.forEach(i=>{const r=ShopCore.productRule(i,s);if(r.hidden||Date.now()<Date.parse(r.opensAt)||Date.now()>=Date.parse(r.closesAt))throw Error('หมดเวลาสั่งสินค้าบางรายการ กรุณาติดต่อผู้ขายหากโอนแล้ว');});
-  const recipient=ShopCore.recipient(input.recipient),bytes=validateSlip_(input.slip),qrHash=hash_(input.slip.qrText.trim()),imageHash=hash_(input.slip.base64);
+  const recipient=ShopCore.recipient(input.recipient),bytes=validateSlip_(input.slip),bankSlip=ShopCore.parseBankSlipQr(input.slip.qrText),qrHash=hash_('thai-bank-slip:'+bankSlip.sendingBank+':'+bankSlip.transRef),legacyQrHash=hash_(input.slip.qrText.trim()),imageHash=hash_(input.slip.base64);
   if(!recipient.email)throw Error('กรุณากรอกอีเมลสำหรับรับเลขคำสั่งซื้อ');
-  const orders=orders_();if(orders.some(o=>o.id!==h.id&&(o.qrHash===qrHash||o.imageHash===imageHash)))throw Error('ข้อมูลสลิปนี้เคยถูกส่งแล้ว กรุณาติดต่อผู้ขาย');
+  const orders=orders_();if(orders.some(o=>o.id!==h.id&&(o.qrHash===qrHash||o.qrHash===legacyQrHash||o.imageHash===imageHash)))throw Error('ข้อมูลสลิปนี้เคยถูกส่งแล้ว กรุณาติดต่อผู้ขาย');
   transaction_(sourcePaths_(h),tx=>{assertSource_(tx,h.source);if(tx.get('onlineReservations/'+h.id)?.state!=='held')throw Error('การจองไม่พร้อม กรุณาติดต่อผู้ขาย');});
   const folder=DriveApp.getFolderById(props_().getProperty('SLIP_FOLDER_ID'));
   let file=h.slipFileId?DriveApp.getFileById(h.slipFileId):folder.createFile(Utilities.newBlob(bytes,input.slip.mime,h.id+(input.slip.mime==='image/png'?'.png':'.jpg')));
   h.slipFileId=file.getId();saveHold_(h);
-  const order={id:h.id,orderNumber:newOrderNumber_(orders),customerEmailStatus:'pending',lookupReady:false,receivedAt:Date.now(),status:'pending',recipient,items:h.items,goodsCents:h.goodsCents,shippingCents:h.shippingCents,totalCents:h.totalCents,shipping:h.shipping,slipFileId:file.getId(),qrRead:true,qrHash,imageHash,emailStatus:'pending',tracking:'',source:h.source,stock:h.stock};
+  const order={id:h.id,orderNumber:newOrderNumber_(orders),customerEmailStatus:'pending',lookupReady:false,receivedAt:Date.now(),status:'pending',recipient,items:h.items,goodsCents:h.goodsCents,shippingCents:h.shippingCents,totalCents:h.totalCents,shipping:h.shipping,slipFileId:file.getId(),qrRead:true,slipFormat:'thai-bank-mini-qr',qrHash,imageHash,emailStatus:'pending',tracking:'',source:h.source,stock:h.stock};
   writeOrder_(order);h.state='submitted';saveHold_(h);
   // Once the private row exists cleanup will never release this order's stock.
   try{transaction_(['onlineReservations/'+h.id],tx=>tx.update('onlineReservations/'+h.id,{state:'submitted'}));}catch(e){console.error(String(e));}

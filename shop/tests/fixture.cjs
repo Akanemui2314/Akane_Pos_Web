@@ -24,7 +24,8 @@ function harness(options={}){
  const keys=n=>({id:n.toString(16).padStart(32,'0'),reservationToken:(n+1000).toString(16).padStart(64,'0')});
  const reserve=(n,lines=[{docId:'a',qty:1}],shipping='registered')=>call('reserve',{...keys(n),lines,shipping});
  const recipient={email:'customer@example.test',name:'คนทดสอบ',contact:'X @example',phone:'0812345678',address:'123 ตำบลทดสอบ อำเภอทดสอบ กรุงเทพ',postal:'10100',note:'ทดสอบเท่านั้น'};
- const slip=n=>({base64:Buffer.from([255,216,255,...Array(150).fill(n)]).toString('base64'),mime:'image/jpeg',qrText:'SYNTHETIC-QR-'+n});
+ const bankQr=n=>{const ref='TEST'+String(n).padStart(12,'0'),nested='0006000001010301402'+String(ref.length).padStart(2,'0')+ref,body='00'+String(nested.length).padStart(2,'0')+nested+'5102TH9104';return body+C.crc16(body);};
+ const slip=n=>({base64:Buffer.from([255,216,255,...Array(150).fill(n)]).toString('base64'),mime:'image/jpeg',qrText:bankQr(n)});
  const submit=(n)=>call('submit',{...keys(n),recipient,slip:slip(n)});
  const admin=()=>{const result=call('login',{key:'secret-test-key'});assert.equal(result.ok,true);return result.data.token;};
  return {ctx,call,reserve,submit,keys,recipient,slip,admin,docs,sheets,sent,files,settings,calls,properties,googleTokens,advance:n=>clock+=n,setTime:t=>clock=t,failCommit:()=>failCommit=true,failEmail:()=>failEmail=true,failReservationSave:n=>failReservationSave=n,failOrderSave:n=>failOrderSave=n,config:s=>{cache.clear();sheets.Settings.getRange('C6').setValue(JSON.stringify(s));}};

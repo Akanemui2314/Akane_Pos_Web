@@ -54,7 +54,29 @@
   function sellers(items){const result={};for(const i of items){let names=i.kind==='bundle'?[...new Set((i.components||[]).map(c=>String(c.person||'ไม่ระบุ').trim()||'ไม่ระบุ'))].sort((a,b)=>a.localeCompare(b,'th')):[String(i.person||'ไม่ระบุ').trim()||'ไม่ระบุ'];if(!names.length)names=['ไม่ระบุ'];const cents=moneyCents(i.price)*i.qty,each=Math.floor(cents/names.length),extra=cents%names.length;names.forEach((name,index)=>result[name]=(result[name]||0)+each+(index<extra?1:0));}return result;}
   function formatField(id,value){return id+String(value.length).padStart(2,'0')+value;}
   function crc16(payload){let crc=65535;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&32768)?((crc<<1)^4129)&65535:(crc<<1)&65535;}return crc.toString(16).toUpperCase().padStart(4,'0');}
+  // SCB mini-QR specification: https://developer.scb/assets/documents/documentation/qr-payment/extracting-data-from-mini-qr.pdf
+  // Structure/CRC checks do not verify a transfer, the amount, or receipt of money.
+  function parseBankSlipQr(raw){
+    const invalid=()=>fail('SLIP_QR','QR นี้ไม่ใช่ QR สลิปโอนเงินธนาคารไทยที่อ่านได้ครบถ้วน กรุณาแนบสลิปจากแอปธนาคารอีกครั้ง');
+    if(typeof raw!=='string'||!raw.length||raw.length>10300||!/^[\x20-\x7E]+$/.test(raw))invalid();
+    function tlv(text){
+      const fields=new Map();let offset=0;
+      while(offset<text.length){
+        const header=text.slice(offset,offset+4);if(!/^\d{4}$/.test(header))invalid();
+        const tag=header.slice(0,2),length=Number(header.slice(2)),start=offset+4,end=start+length;
+        if(end>text.length||fields.has(tag))invalid();fields.set(tag,{value:text.slice(start,end),start});offset=end;
+      }
+      return fields;
+    }
+    const outer=tlv(raw),tags=[...outer.keys()];
+    if(tags[0]!=='00'||tags[tags.length-1]!=='91'||outer.has('63')||outer.get('51')?.value!=='TH')invalid();
+    const root=outer.get('00').value;if(!root.length||root.length>99)invalid();const nested=tlv(root);
+    const sendingBank=nested.get('01')?.value,transRef=nested.get('02')?.value,checksum=outer.get('91');
+    if(nested.get('00')?.value!=='000001'||!/^\d{3}$/.test(sendingBank||'')||sendingBank==='000'||!transRef||transRef.length>25||!/^[a-fA-F0-9]{1,4}$/.test(checksum.value))invalid();
+    if(parseInt(checksum.value,16)!==parseInt(crc16(raw.slice(0,checksum.start)),16))invalid();
+    return {sendingBank,transRef};
+  }
   function promptpay(phone,cents,reference){const n=String(phone).replace(/[^0-9]/g,'');if(!/^0\d{9}$/.test(n)||!Number.isSafeInteger(cents)||cents<=0)fail('ACCOUNT','บัญชีรับเงินไม่พร้อม');
     let p=formatField('00','01')+formatField('01','12')+formatField('29',formatField('00','A000000677010111')+formatField('01','0066'+n.substring(1)))+formatField('58','TH')+formatField('53','764')+formatField('54',(cents/100).toFixed(2));const ref=String(reference||'').replace(/[^A-Z0-9]/g,'').slice(0,20);if(ref)p+=formatField('62',formatField('05',ref));p+='6304';return p+crc16(p);}
-  return {defaults,settings,validateSettings,campaignState,productRule,productState,requirements,available,quote,recipient,sellers,moneyCents,promptpay,crc16,fail};
+  return {defaults,settings,validateSettings,campaignState,productRule,productState,requirements,available,quote,recipient,sellers,moneyCents,promptpay,crc16,parseBankSlipQr,fail};
 });
