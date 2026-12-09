@@ -1,0 +1,28 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {JSDOM,VirtualConsole}=require('jsdom'),{harness}=require('./fixture.cjs');
+async function app(h,options={}){
+ const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../admin.html'),'utf8'),{url:'https://example.test/shop/admin.html',runScripts:'outside-only',virtualConsole:new VirtualConsole()}),w=dom.window,requests=[];
+ w.SHOP_CONFIG={apiUrl:'https://api.invalid'};w.Date.now=()=>Date.parse('2026-12-09T12:00:00+07:00');w.structuredClone=structuredClone;w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.confirm=()=>true;
+ w.sessionStorage.setItem('leftover-admin-token',h.admin());w.fetch=async(url,init)=>{const input=JSON.parse(init.body);requests.push(input);return {ok:true,json:async()=>h.call(input.action,input)}};
+ for(const file of (options.noText?['core.js','admin.js']:['core.js','text.js','admin.js']))w.eval(fs.readFileSync(path.join(__dirname,'../'+file),'utf8'));
+ const flush=()=>new Promise(r=>setTimeout(r,15));await flush();return {w,requests,flush,el:id=>w.document.getElementById(id),click:s=>w.document.querySelector(s).click(),input:el=>el.dispatchEvent(new w.Event('input',{bubbles:true})),close:()=>dom.window.close()};
+}
+test('settings live previews format safely while saving original raw announcement/shipping/contact',async()=>{
+ const h=harness(),a=await app(h);a.click('#settings-open');await a.flush();const f=a.el('settings-form'),raw='**ข้อความหนา**\n_ตัวเอียง_ <img src=x onerror=alert(1)>';
+ for(const field of ['announcement','shippingMessage','contact']){f.elements[field].value=raw;a.input(f.elements[field]);assert.equal(f.elements[field].value,raw);}
+ for(const id of ['announcement-preview','shipping-preview','contact-preview']){const preview=a.el(id);assert.equal(preview.querySelector('strong').textContent,'ข้อความหนา');assert.equal(preview.querySelector('em').textContent,'ตัวเอียง');assert.ok(preview.querySelector('br'));assert.equal(preview.querySelector('img'),null);assert.match(preview.textContent,/<img src=x onerror=alert\(1\)>/);}
+ assert.match(a.w.document.querySelector('.formatting-help').textContent,/Enter/);f.dispatchEvent(new a.w.Event('submit',{bubbles:true,cancelable:true}));await a.flush();const saved=h.ctx.configuration_();for(const field of ['announcement','shippingMessage','contact'])assert.equal(saved[field],raw);a.close();
+});
+test('formatted product note previews preserve raw drafts across settings pagination and save',async()=>{
+ const h=harness();for(let n=0;n<10;n++)h.docs.set('onlineInventories/test/products/extra'+n,{docId:'extra'+n,name:'สินค้า '+n,category:'sticker',person:'Akane',price:20,stock:3});const a=await app(h);a.click('#settings-open');await a.flush();
+ const raw='**หมายเหตุ**\n_ส่งพร้อมกัน_ <script>alert(1)</script>',row=a.w.document.querySelector('[data-setting-id="a"]'),input=row.querySelector('[data-note]');input.value=raw;a.input(input);assert.equal(row.querySelector('[data-note-preview] strong').textContent,'หมายเหตุ');assert.equal(row.querySelector('[data-note-preview] em').textContent,'ส่งพร้อมกัน');assert.equal(row.querySelector('[data-note-preview] script'),null);
+ a.click('[aria-label="หน้าสินค้า 2"]');a.click('[aria-label="หน้าสินค้า 1"]');const restored=a.w.document.querySelector('[data-setting-id="a"]');assert.equal(restored.querySelector('[data-note]').value,raw);assert.equal(restored.querySelector('[data-note-preview] strong').textContent,'หมายเหตุ');
+ a.el('settings-form').dispatchEvent(new a.w.Event('submit',{bubbles:true,cancelable:true}));await a.flush();assert.equal(h.ctx.configuration_().products.a.note,raw);assert.equal(a.requests.filter(i=>i.action==='adminList'&&i.includeCatalog===true).length,1);a.close();
+});
+test('admin formats only product note and keeps recipient-controlled fields plain escaped text',async()=>{
+ const h=harness();assert.equal(h.reserve(1).ok,true);assert.equal(h.submit(1).ok,true);const order=h.ctx.orders_()[0];order.recipient.name='**ชื่อผู้รับ**<img src=x onerror=alert(1)>';order.recipient.address='**ที่อยู่**<script>bad()</script>';order.recipient.note='**หมายเหตุลูกค้า**<img src=x>';order.items[0].note='**หมายเหตุสินค้า**\n_ตัวเอียง_ <img src=x>';h.ctx.writeOrder_(order);
+ const a=await app(h);a.click('[data-detail]');await a.flush();const detail=a.el('detail'),name=detail.querySelector('h3'),itemNote=detail.querySelector('.cart-line small');assert.equal(name.textContent,order.recipient.name);assert.equal(name.querySelector('strong'),null);assert.equal(detail.querySelector('.address').textContent.includes('**ที่อยู่**'),true);assert.match(detail.textContent,/\*\*หมายเหตุลูกค้า\*\*/);assert.equal(itemNote.querySelector('strong').textContent,'หมายเหตุสินค้า');assert.equal(itemNote.querySelector('em').textContent,'ตัวเอียง');assert.ok(itemNote.querySelector('br'));assert.equal(detail.querySelectorAll('img').length,1);assert.equal(detail.querySelector('script'),null);a.close();
+});
+test('legacy fallback escapes HTML and renders real newlines without formatter loaded',async()=>{
+ const h=harness(),a=await app(h,{noText:true});a.click('#settings-open');await a.flush();const input=a.el('settings-form').elements.shippingMessage;input.value='**ข้อความ**\nบรรทัดสอง <img src=x>';a.input(input);const preview=a.el('shipping-preview');assert.ok(preview.querySelector('br'));assert.equal(preview.querySelector('strong'),null);assert.equal(preview.querySelector('img'),null);assert.match(preview.textContent,/\*\*ข้อความ\*\*/);a.close();
+});
