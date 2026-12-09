@@ -41,3 +41,17 @@ function configureSharedAdminIdentity(){
   props_().setProperty('GOOGLE_IDENTITY_AUDIENCE','556616698843-orjqejloebkvukvg2h9nltcq4g1otikv.apps.googleusercontent.com');
   console.log('Shared Google sign-in configured for the two allowed administrator accounts; order data unchanged');
 }
+
+// Read-only preflight: counts and shortages only, never addresses, email or slips.
+function inspectSharedOnlineStock(){beginRequest_();try{const report=inspectSharedStockPlan_();console.log(JSON.stringify(report));return report;}finally{requestCache_=null;}}
+// Pause first, deploy the shared-stock-aware public backend, then allow old requests to drain.
+function prepareSharedStock(){const lock=LockService.getScriptLock();if(!lock.tryLock(20000))throw Error('กำลังบันทึกออร์เดอร์ กรุณาลองใหม่');beginRequest_();try{const config=configuration_();if(!props_().getProperty('SHARED_STOCK_PAUSE_PREVIOUS'))props_().setProperty('SHARED_STOCK_PAUSE_PREVIOUS',config.enabled?'enabled':'disabled');config.enabled=false;putConfiguration_(config);props_().setProperty('SHARED_STOCK_PREPARED_AT',String(Date.now()));return {shopPaused:true};}finally{requestCache_=null;lock.releaseLock();}}
+// Invoke only after public deployment and a further >=30s drain; never reopen automatically.
+function shareOnlineStockWithPos(){
+  const lock=LockService.getScriptLock();if(!lock.tryLock(20000))throw Error('กำลังบันทึกออร์เดอร์ กรุณาลองใหม่');beginRequest_();
+  try{const prepared=Number(props_().getProperty('SHARED_STOCK_PREPARED_AT')||0);if(configuration_().enabled||!prepared||Date.now()-prepared<30000)throw Error('กรุณาพักร้าน เผยแพร่ backend ใหม่ และรอคำสั่งเดิมสิ้นสุดก่อนรวมสต็อก');const result=shareOnlineStock_();console.log(JSON.stringify(result));return result;}finally{requestCache_=null;lock.releaseLock();}
+}
+function resumeSharedOnlineShop(){
+  const lock=LockService.getScriptLock();if(!lock.tryLock(20000))throw Error('กำลังบันทึกออร์เดอร์ กรุณาลองใหม่');beginRequest_();
+  try{const config=configuration_(),source=source_(config);if(!source.sharedStock||!source.editable)throw Error('สต็อกร่วมยังไม่พร้อม');bindSharedStockRecords_(source.inventoryId);config.enabled=props_().getProperty('SHARED_STOCK_PAUSE_PREVIOUS')!=='disabled';putConfiguration_(config);return {sharedStock:true,shopEnabled:config.enabled};}finally{requestCache_=null;lock.releaseLock();}
+}
