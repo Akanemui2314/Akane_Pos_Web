@@ -28,7 +28,7 @@ test('tracking limits repeated guesses for a missing code without locking unrela
 async function page(respond,hash=''){
  const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../track.html'),'utf8'),{url:'https://example.test/shop/track.html'+hash,runScripts:'outside-only',virtualConsole:new VirtualConsole()}),w=dom.window,requests=[];
  w.SHOP_CONFIG={apiUrl:'https://api.test/exec'};w.fetch=async(url,init)=>{requests.push({url,input:JSON.parse(init.body)});return {ok:true,json:async()=>respond(requests.at(-1).input)}};
- w.eval(fs.readFileSync(path.join(__dirname,'../track.js'),'utf8'));
+ w.eval(fs.readFileSync(path.join(__dirname,'../core.js'),'utf8'));w.eval(fs.readFileSync(path.join(__dirname,'../track.js'),'utf8'));
  const form=w.document.querySelector('form'),submit=()=>{form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));return new Promise(r=>setTimeout(r,5));};
  return {w,dom,form,requests,submit,el:id=>w.document.getElementById(id)};
 }
@@ -48,4 +48,7 @@ test('editing credentials while a lookup is pending never reveals its stale resu
  const submitted=p.submit();p.el('tracking-code').value='YLZZ12CD34TH';p.el('tracking-code').dispatchEvent(new p.w.Event('input',{bubbles:true}));
  resolve({ok:true,data:{orderNumber:'YLAB12CD34TH',status:'shipped',tracking:'PRIVATE-OLD',items:[],totalCents:100,goodsCents:100,shippingCents:0}});await submitted;
  assert.equal(p.el('tracking-result').hidden,true);assert.equal(p.el('tracking-result').textContent,'');assert.equal(p.el('tracking-submit').disabled,false);p.dom.window.close();
+});
+test('customer tracking shows combined-shipping method without mislabelling it registered or EMS',async()=>{
+ const p=await page(()=>({ok:true,data:{orderNumber:'YLAB12CD34TH',status:'pending',shipping:'combined',tracking:'',items:[{name:'Sticker A',qty:1,mode:'stock'}],goodsCents:1500,shippingCents:0,totalCents:1500}}));p.el('tracking-code').value='YLAB12CD34TH';await p.submit();const text=p.el('tracking-result').textContent;assert.match(text,/วิธีจัดส่ง: ส่งพร้อมพรีออร์เดอร์ก่อนหน้า/);assert.equal(text.includes('ไปรษณีย์ลงทะเบียน'),false);assert.equal(text.includes('EMS'),false);assert.match(text,/ค่าจัดส่ง.*0\.00/s);assert.match(text,/ยอดรวม.*15/s);p.dom.window.close();
 });

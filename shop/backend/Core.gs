@@ -7,11 +7,14 @@
     shippingMessage:'เริ่มจัดส่งตั้งแต่วันที่ 20 ธันวาคม 2569 เป็นต้นไป โดยจัดส่งสินค้าทั้งหมดในออร์เดอร์พร้อมกัน',
     announcement:'เปิดรับออร์เดอร์รอบเก็บตกถึงวันที่ 15 ธันวาคม 2569 เวลา 23:59 น. / โดจินชิเคียงผกาเปิดพรี 9–12 ธันวาคมนี้ค่ะ',
     announcementEnabled:true,announcementSeconds:28,contact:'หากมีคำถามเพิ่มเติม หรือพบเจอปัญหา ติดต่อ Facebook: นุเนะ แมวเม่น | X : @Akanezz2314',
-    shipping:{registered:3000,ems:5000},holdMinutes:15,sourceEventId:'',products:{}};
+    shipping:{registered:3000,ems:5000,combined:0},holdMinutes:15,sourceEventId:'',products:{}};
   const fail=(code,message)=>{const e=new Error(message);e.code=code;throw e;};
   function moneyCents(value){const n=Number(value);if(!Number.isFinite(n)||n<0||n>1000000)fail('PRICE','ราคาสินค้าไม่ถูกต้อง');return Math.round(n*100);}
   function ms(value){const n=Date.parse(value);if(!Number.isFinite(n))fail('DATE','วันเปิด–ปิดไม่ถูกต้อง');return n;}
-  function settings(input){const s=Object.assign({},defaults,input||{});s.shipping=Object.assign({},defaults.shipping,input?.shipping);s.products=input?.products||{};return s;}
+  function settings(input){const s=Object.assign({},defaults,input||{});s.shipping=Object.assign({},defaults.shipping,input?.shipping,{combined:0});s.products=input?.products||{};return s;}
+  const shippingLabels={registered:'ไปรษณีย์ลงทะเบียน',ems:'EMS',combined:'ส่งพร้อมพรีออร์เดอร์ก่อนหน้า'};
+  function shippingLabel(method){return Object.hasOwn(shippingLabels,method)?shippingLabels[method]:'ไม่ระบุวิธีจัดส่ง';}
+  function shippingCost(config,method){const s=settings(config);if(typeof method!=='string'||!Object.hasOwn(shippingLabels,method)||!Number.isSafeInteger(s.shipping[method])||s.shipping[method]<0)fail('SHIPPING','กรุณาเลือกวิธีจัดส่ง');return s.shipping[method];}
   function windowState(opensAt,closesAt,now){return now<ms(opensAt)?'upcoming':now>=ms(closesAt)?'closed':'open';}
   function campaignState(config,now){const s=settings(config);return !s.enabled?'paused':windowState(s.opensAt,s.closesAt,now);}
   function productRule(product,config){const s=settings(config),r=s.products[product.docId]||{};const preorder=r.mode==='preorder';return {mode:preorder?'preorder':'stock',note:r.note||'',hidden:r.hidden===true,opensAt:r.opensAt|| (preorder?s.preorderOpensAt:s.opensAt),closesAt:r.closesAt||(preorder?s.preorderClosesAt:s.closesAt)};}
@@ -28,7 +31,7 @@
   function quote(lines,all,config,shipping,now){
     const s=settings(config);if(campaignState(s,now)!=='open')fail('CLOSED','รอบสั่งซื้อนี้ยังไม่เปิดหรือปิดรับแล้ว');
     if(!Array.isArray(lines)||!lines.length||lines.length>80)fail('CART','กรุณาเลือกสินค้า');
-    if(!Object.hasOwn(s.shipping,shipping)||!Number.isSafeInteger(s.shipping[shipping])||s.shipping[shipping]<0)fail('SHIPPING','กรุณาเลือกวิธีจัดส่ง');
+    const shippingCents=shippingCost(s,shipping);
     const seen=new Set(),stock={},items=[];let goodsCents=0,expiresAt=Math.min(now+s.holdMinutes*60000,ms(s.closesAt));
     for(const line of lines){
       if(!line||typeof line.docId!=='string'||seen.has(line.docId)||!Number.isSafeInteger(line.qty)||line.qty<1||line.qty>99)fail('CART','จำนวนสินค้าไม่ถูกต้อง');seen.add(line.docId);
@@ -38,7 +41,7 @@
       items.push({docId:p.docId,name:String(p.name),price:priceCents/100,qty:line.qty,category:p.category||'ทั่วไป',person:p.person||'',mode:r.mode,note:r.note,...(p.kind==='bundle'?{kind:'bundle',components:p.components.map(c=>({...c,name:all.find(x=>x.docId===c.docId)?.name||c.docId,person:all.find(x=>x.docId===c.docId)?.person||''}))}:{})});
     }
     for(const [id,q] of Object.entries(stock)){const remaining=Number(all.find(p=>p.docId===id)?.stock);if(!Number.isSafeInteger(remaining)||remaining<q)fail('STOCK','สินค้ามีไม่พอกับจำนวนที่เลือก กรุณาตรวจตะกร้าใหม่');}
-    const shippingCents=s.shipping[shipping];return {items,stock,shipping,goodsCents,shippingCents,totalCents:goodsCents+shippingCents,expiresAt};
+    return {items,stock,shipping,goodsCents,shippingCents,totalCents:goodsCents+shippingCents,expiresAt};
   }
   function recipient(input){const r={};for(const [key,max] of Object.entries({name:150,contact:200,phone:30,address:1500,postal:5,note:1000})){r[key]=String(input?.[key]||'').trim();if(r[key].length>max)fail('RECIPIENT','ข้อมูลผู้รับยาวเกินกำหนด');}
     const email=String(input?.email||'').trim().toLowerCase();if(email){if(email.length>254||!/^([^\s@]+)@([^\s@]+)\.([^\s@]+)$/.test(email))fail('RECIPIENT','กรุณากรอกอีเมลให้ถูกต้อง');r.email=email;}
@@ -78,5 +81,5 @@
   }
   function promptpay(phone,cents,reference){const n=String(phone).replace(/[^0-9]/g,'');if(!/^0\d{9}$/.test(n)||!Number.isSafeInteger(cents)||cents<=0)fail('ACCOUNT','บัญชีรับเงินไม่พร้อม');
     let p=formatField('00','01')+formatField('01','12')+formatField('29',formatField('00','A000000677010111')+formatField('01','0066'+n.substring(1)))+formatField('58','TH')+formatField('53','764')+formatField('54',(cents/100).toFixed(2));const ref=String(reference||'').replace(/[^A-Z0-9]/g,'').slice(0,20);if(ref)p+=formatField('62',formatField('05',ref));p+='6304';return p+crc16(p);}
-  return {defaults,settings,validateSettings,campaignState,productRule,productState,requirements,available,quote,recipient,sellers,moneyCents,promptpay,crc16,parseBankSlipQr,fail};
+  return {defaults,settings,shippingLabel,shippingCost,validateSettings,campaignState,productRule,productState,requirements,available,quote,recipient,sellers,moneyCents,promptpay,crc16,parseBankSlipQr,fail};
 });

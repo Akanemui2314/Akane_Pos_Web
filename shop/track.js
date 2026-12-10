@@ -12,7 +12,7 @@
     result.replaceChildren();add('h2','คำสั่งซื้อ '+order.orderNumber).id='result-heading';
     add('p',labels[order.status]||'กำลังตรวจสอบสถานะ',result,'status');
     add('h3','เลขพัสดุ');add('p',order.tracking|| (order.status==='cancelled'?'คำสั่งซื้อนี้ถูกยกเลิกแล้ว':'ยังไม่มีเลขพัสดุ กรุณาตรวจสอบอีกครั้งภายหลังค่ะ'),result,'address');
-    add('p','วิธีจัดส่ง: '+(order.shipping==='ems'?'EMS':'ไปรษณีย์ลงทะเบียน'));
+    add('p','วิธีจัดส่ง: '+ShopCore.shippingLabel(order.shipping||'registered'));
     add('h3','รายการสินค้า');for(const item of order.items||[])add('p',item.name+' × '+item.qty+(item.mode==='preorder'?' (พรีออร์เดอร์)':''));
     const money=c=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB'}).format(c/100);
     for(const [label,cents] of [['ค่าสินค้า',order.goodsCents],['ค่าจัดส่ง',order.shippingCents],['ยอดรวม',order.totalCents]]){
